@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsere Familien-Cloud – gemeinsam speichern, gemeinsam sparen</title>
+<meta name="description" content="Eine kleine Gemeinschaft, die Fotos und Dokumente privat und verschlüsselt speichert. Kosten und Speicher werden fair durch alle geteilt.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root{--ink:#2b3a4a;--soft:#5b6b7a;--bg:#fffaf0;--card:#fff;--gelb:#ffd84d;--orange:#ff9f43;--blau:#7fb8e6;--gruen:#3aa56b}
+  *{box-sizing:border-box}
+  body{margin:0;font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header{text-align:center;padding:40px 0 24px}
+  header img{width:140px;height:140px}
+  h1{font-size:2rem;line-height:1.2;margin:12px 0 8px}
+  h2{font-size:1.5rem;margin:0 0 12px}
+  .lead{font-size:1.2rem;color:var(--soft)}
+  section{background:var(--card);border-radius:18px;padding:24px;margin:20px 0;box-shadow:0 2px 0 rgba(43,58,74,.08)}
+  ul{padding-left:1.2em}li{margin:6px 0}
+  .ziel{background:var(--gelb);text-align:center}
+  .ziel .gross{font-size:1.6rem;font-weight:700}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:1rem}
+  th,td{padding:8px 6px;border-bottom:1px solid #e6e1d4;text-align:left}
+  td.r,th.r{text-align:right}
+  tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
+  .rechner label{display:block;margin:14px 0 4px;font-weight:600}
+  .rechner input[type=range]{width:100%;accent-color:var(--orange)}
+  .ergebnis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .box{background:#fff4cc;border-radius:12px;padding:12px;text-align:center}
+  .box b{display:block;font-size:1.6rem}
+  .hinweis{font-size:.9rem;color:var(--soft)}
+  .cta{background:var(--gruen);color:#fff;text-align:center}
+  .cta a{display:inline-block;margin-top:8px;background:#fff;color:var(--ink);padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none}
+  footer{text-align:center;color:var(--soft);font-size:.9rem;padding:20px 0 40px}
+  @media(max-width:480px){.ergebnis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <img src="logo.svg" alt="Gezeichnete gelbe Ente">
+  <h1>Unsere Familien-Cloud</h1>
+  <p class="lead">Fotos und wichtige Dokumente sicher aufbewahren – gemeinsam mit anderen, fair geteilt, ohne Werbung und ohne dass jemand mitliest.</p>
+</header>
+
+<section>
+  <h2>Worum geht es?</h2>
+  <p>Wir betreiben einen eigenen kleinen Speicher im Internet, ähnlich wie Google Fotos oder OneDrive. Der Unterschied: Er gehört uns allen und niemand verdient daran. Jeder, der mitmacht, hat ein eigenes Konto mit eigenem Speicherplatz für Fotos, Videos und wichtige Papiere.</p>
+  <p>Als Grundlage nutzen wir <strong>Ente</strong>, eine freie Software für verschlüsselte Fotospeicherung. Wir betreiben sie selbst auf einem gemieteten Server in Europa.</p>
+</section>
+
+<section>
+  <h2>Was bedeutet „Zero-Knowledge“?</h2>
+  <p>Stell dir einen Tresor vor, zu dem nur du den Schlüssel hast. Wir stellen zwar den Tresorraum, aber wir können ihn nicht öffnen.</p>
+  <ul>
+    <li>Deine Fotos werden <strong>schon auf deinem Handy verschlüsselt</strong>, bevor sie hochgeladen werden.</li>
+    <li>Auf dem Server liegt nur unlesbarer Datensalat. Wir als Betreiber können nichts ansehen.</li>
+    <li>Den Schlüssel hast nur du (Passwort und Wiederherstellungsschlüssel auf Papier).</li>
+    <li><strong>Wichtig:</strong> Wer beides verliert, kommt nicht mehr an die Daten. Auch wir können dann nicht helfen.</li>
+  </ul>
+</section>
+
+<section class="ziel">
+  <h2>Unser Ziel</h2>
+  <p class="gross">20 Menschen × 2 € im Monat</p>
+  <p>Das sind 40 € im Monat, also 480 € im Jahr (jeder kann gern jährlich überweisen: 24 €). Damit sind die Kosten für Server und Speicher gedeckt. Kein Gewinn, kein Abo-Trick – nur die Rechnung, fair geteilt.</p>
+</section>
+
+<section>
+  <h2>So rechnen wir – ganz einfach</h2>
+  <p>Wir mieten Server und Speicher bei Hetzner, einem europäischen Anbieter. Das kostet im Monat ungefähr:</p>
+  <table>
+    <tr><th>Posten</th><th class="r">pro Monat</th></tr>
+    <tr><td>Server (der „Computer“, der alles verwaltet) mit Sicherung</td><td class="r">8,44 €</td></tr>
+    <tr><td>Sicherungskopie der Datenbank</td><td class="r">3,81 €</td></tr>
+    <tr><td>Eigener Internet-Name (Domain)</td><td class="r">1,00 €</td></tr>
+    <tr><td>Speicherplatz, erstes Terabyte (TB)</td><td class="r">7,72 €</td></tr>
+    <tr class="sum"><td>Zusammen für 1 TB</td><td class="r">ca. 21 €</td></tr>
+    <tr><td>Jedes weitere TB</td><td class="r">+ ca. 7,74 €</td></tr>
+  </table>
+  <p class="hinweis">Preise inklusive Mehrwertsteuer, Stand 19.12.2026, gerundet. 1 TB entspricht etwa 1.000 GB, das sind grob 250.000 Fotos.</p>
+
+  <h3>Die Regel: Speicher nach Beitrag</h3>
+  <p>Jeder entscheidet, wie viel er im Monat beitragen möchte. Es gibt drei Stufen: <strong>2 €, 5 € oder 10 € im Monat</strong>. Bezahlen kannst du gern jährlich, also 24 €, 60 € oder 120 € auf einmal.</p>
+  <p>Wir teilen den gemieteten Speicher nicht durch die Anzahl der Mitglieder, sondern <strong>durch die Euros, die alle zusammen beitragen</strong>. Jeder Euro bringt gleich viel Speicher. Wer mehr zahlt, bekommt entsprechend mehr Platz.</p>
+  <p><strong>Beispiel:</strong> 22 Mitglieder zahlen alle 2 € im Monat, das sind 44 € im Monat (528 € im Jahr). Dafür mieten wir 3 TB, die etwa 36,45 € im Monat kosten; der Rest ist unser Puffer. 3.000 GB geteilt durch 44 € ergibt <strong>etwa 68 GB pro Euro</strong>. Wer 2 € zahlt, bekommt also <strong>etwa 136 GB</strong>.</p>
+  <table>
+    <tr><th>Beitrag</th><th class="r">pro Jahr</th><th class="r">Speicher im Beispiel</th></tr>
+    <tr><td>2 € im Monat</td><td class="r">24 €</td><td class="r">ca. 136 GB</td></tr>
+    <tr><td>5 € im Monat</td><td class="r">60 €</td><td class="r">ca. 341 GB</td></tr>
+    <tr><td>10 € im Monat</td><td class="r">120 €</td><td class="r">ca. 682 GB</td></tr>
+  </table>
+  <p><strong>Gemischtes Beispiel:</strong> 16 Mitglieder zahlen 2 €, 4 zahlen 5 € und 2 zahlen 10 €. Zusammen sind das 72 € im Monat. Dafür können wir 7 TB mieten (etwa 67,41 € im Monat). 7.000 GB geteilt durch 72 € ergibt <strong>etwa 97 GB pro Euro</strong>: also ca. 194 GB für 2 €, ca. 486 GB für 5 € und ca. 972 GB für 10 €.</p>
+  <p>Diesen Anteil legen wir in Ente für jedes Konto als Obergrenze fest. So kann niemand mehr nehmen, als ihm zusteht, und niemand wird überrascht.</p>
+</section>
+
+<section class="rechner">
+  <h2>Probier es selbst aus</h2>
+  <label for="a">Mitglieder mit 2 € im Monat: <span id="av">16</span></label>
+  <input id="a" type="range" min="0" max="40" value="16">
+  <label for="b">Mitglieder mit 5 € im Monat: <span id="bv">4</span></label>
+  <input id="b" type="range" min="0" max="20" value="4">
+  <label for="c">Mitglieder mit 10 € im Monat: <span id="cv">2</span></label>
+  <input id="c" type="range" min="0" max="10" value="2">
+  <label for="t">Gemieteter Speicher: <span id="tv">7</span> TB</label>
+  <input id="t" type="range" min="1" max="12" value="7">
+  <div class="ergebnis">
+    <div class="box">Speicher pro Euro<b id="proeuro">–</b>GB im Monat</div>
+    <div class="box">Mit 2 € im Monat<b id="g2">–</b>Gigabyte</div>
+    <div class="box">Mit 5 € im Monat<b id="g5">–</b>Gigabyte</div>
+    <div class="box">Mit 10 € im Monat<b id="g10">–</b>Gigabyte</div>
+  </div>
+  <p class="hinweis" id="monat"></p>
+  <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt. Die Beispiele oben gelten auch ohne.</p></noscript>
+</section>
+
+<section>
+  <h2>Je mehr mitmachen, desto besser für alle</h2>
+  <ul>
+    <li>Die Grundkosten (Server, Sicherung, Domain) sind immer gleich. Mehr Beiträge teilen sie auf mehr Schultern.</li>
+    <li>Mit jedem neuen Euro Beitrag können wir mehr Speicher mieten, oder es bleibt ein größerer Puffer.</li>
+    <li>Springen wir über die nächste Terabyte-Grenze, bekommt jeder mehr Platz.</li>
+    <li>Wer mehr braucht, wählt einfach die nächste Stufe: 2 €, 5 € oder 10 € im Monat.</li>
+  </ul>
+  <p class="hinweis">Beispielrechnungen; die tatsächlichen Preise können sich ändern. Ein kleiner Puffer für Preiserhöhungen ist eingeplant.</p>
+</section>
+
+<section>
+  <h2>Fair und ehrlich</h2>
+  <ul>
+    <li>Der Beitrag deckt nur die Kosten, es wird nichts verdient.</li>
+    <li>Wir sind ein privater Zusammenschluss, kein Unternehmen. Es gibt keine Garantie wie bei einem Konzern, dafür auch keine Werbung und keinen Datenverkauf.</li>
+    <li>Es gibt eine regelmäßige Sicherung. Trotzdem gilt: Wichtiges gern zusätzlich selbst aufbewahren.</li>
+  </ul>
+</section>
+
+<section class="cta">
+  <h2>Mach mit!</h2>
+  <p>Werde Teil der Gemeinschaft. Je mehr wir sind, desto günstiger wird es für alle.</p>
+  <a href="https://github.com/JulianCMayer/EnteUnlimited/issues">Interesse melden</a>
+</section>
+
+<footer>
+  Gezeichnete Ente: eigenes Logo, nicht das offizielle Ente-Logo. Ente ist freie Software (ente.io).
+</footer>
+</div>
+
+<script>
+(function(){
+  var FIX=8.44+3.81+1.00, TB1=7.72, TBN=7.74;
+  var ids=['a','b','c','t'],el={};
+  ids.forEach(function(k){el[k]=document.getElementById(k);});
+  function eur(x){return x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+  function gb(x){return Math.round(x).toLocaleString('de-DE');}
+  function calc(){
+    var a=+el.a.value,b=+el.b.value,c=+el.c.value,T=+el.t.value;
+    var einnahmen=2*a+5*b+10*c;
+    var kosten=FIX+TB1+(T-1)*TBN;
+    document.getElementById('av').textContent=a;
+    document.getElementById('bv').textContent=b;
+    document.getElementById('cv').textContent=c;
+    document.getElementById('tv').textContent=T;
+    var pe=einnahmen>0?T*1000/einnahmen:0;
+    document.getElementById('proeuro').textContent=pe.toLocaleString('de-DE',{maximumFractionDigits:1});
+    document.getElementById('g2').textContent=gb(2*pe);
+    document.getElementById('g5').textContent=gb(5*pe);
+    document.getElementById('g10').textContent=gb(10*pe);
+    var txt='Beiträge: '+eur(einnahmen)+' im Monat ('+eur(einnahmen*12)+' im Jahr). Kosten: '+eur(kosten)+' im Monat.';
+    if(einnahmen<kosten) txt+=' Achtung: Die Beiträge decken die Kosten noch nicht, wähle weniger Speicher oder mehr Beiträge.';
+    document.getElementById('monat').textContent=txt;
+  }
+  ids.forEach(function(k){el[k].addEventListener('input',calc);});calc();
+})();
+</script>
+</body>
+</html>
