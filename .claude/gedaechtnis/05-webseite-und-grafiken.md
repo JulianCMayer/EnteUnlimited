@@ -3,7 +3,7 @@
 ## Webseite
 
 - Live: <https://juliancmayer.github.io/EnteUnlimited/> (Quelle `unlimited/website/index.html`, Deploy per `unlimited-pages.yml` bei jedem Push auf `main`, der den Ordner ändert).
-- Aufbau: Kopf mit Entenmarsch-Logo und Cloud-Grafik; weiße Box „Worum geht es?“ (Anrede „An meine Familie, Freunde meiner Familie und die Familien meiner Freunde“, Vorstellung, Angebot); „Wie funktioniert es?“ (Ente als Grundlage, Photos/Locker/Auth mit App-Store- und Play-Store-Symbolen); Kosten mit Treppe, Rechner und Break-even-Grafik; „Mach mit“ als mailto-Link; Hetzner-Links (Server, Object Storage, Storage Box, Rechenzentren in der EU/Falkenstein); Kudos an Ente mit englischem Abschnitt.
+- Aufbau: Kopf mit Entenmarsch-Logo und Cloud-Grafik; weiße Box „Worum geht es?“ (Anrede „An meine Familie, Freunde meiner Familie und die Familien meiner Freunde“, Vorstellung, Angebot); „Wie funktioniert es?“ (Ente als Grundlage, Photos/Locker/Auth mit App-Store- und Play-Store-Symbolen); Kosten mit Treppe, Rechner und Break-even-Grafik; „Mach mit“ als mailto-Link; „So meldest du dich an“ (`#anmelden`, Onboarding in 6 Schritten: App, Server mit `https://`, Konto, Code von Julian, Wiederherstellungsschlüssel, Speicher; Passwort-Tipp); Hetzner-Links (Server, Object Storage, Storage Box, Rechenzentren in der EU/Falkenstein); Kudos an Ente mit englischem Abschnitt.
 - Persönlicher Ton, Ich-Form; „Ich oder einer meiner Admins sorgen dafür“. Aus „Betreiber“ wurde „ich“.
 - Die zwei gelben Slogans unter dem Logo wurden wieder entfernt.
 - Die Seite `https://juliancmayer.github.io/` ist eine schlichte Linkliste aller öffentlichen Projekte (separates Repo `JulianCMayer.github.io`).
