@@ -24,3 +24,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **Limit 25 Mitglieder** (PR 41); Über-/Unterdeckung in der Treppen-Tabelle (PR 42); Zugangsplan T14s + GitHub Actions (PR 43); Object Storage nach Belegung gerechnet, Foto-Sicherung mit Historie (PR 44).
 - CX23 bestätigt (CPX02 zu wenig RAM, Cost-Optimized ist erlaubt).
 - Entscheidung: Claude-Projekte ungeeignet, Wissen als Markdown **im Repo** (dieser Ordner). Projekt-Memory war aus.
+- **Projekt-Abschluss (20.12.2026):** Claude Doc „Self-hosted Ente-Backend“ als `09-konzept-selfhosted-backend.md` übernommen. Grafiken in `unlimited/assets/` waren bereits identisch vorhanden. Screenshots aus `uploads/` (Cloudflare-Checkout mit Privatadresse, Hetzner-Preisseite, Webseiten-Entwürfe, 404-Seite) bewusst nicht ins Repo übernommen (persönliche Daten, überholt). Chat-Verlauf bleibt nur im alten Claude-Projekt.
