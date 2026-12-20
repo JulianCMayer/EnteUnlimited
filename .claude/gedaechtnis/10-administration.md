@@ -50,3 +50,4 @@ Login-Daten im Sinne von Passwörtern gibt es keine: Ente nutzt SRP (`srp_auth`)
 - [x] Ente-CLI 0.4.9 auf dem T14s installiert (20.12.2026): offizielles Release von GitHub, Prüfsumme geprüft, in `~/.local/opt/ente-cli/bin` (im PATH über `~/.bashrc`; `/usr/bin/ente` ist die Desktop-App). Als Admin angemeldet (20.12.2026, CLI-Konto `home-server`, j24.mayer@…).
 - [x] Zweites Konto zum Üben: Julians Nutzerkonto julian.c.mayer@… (ID 1580559962386439), Kontingent mit `set-quota.sh … 1` auf 100 GB gesetzt, später auf 300 GB (3 €) erhöht (20.12.2026). Erstes Mitglied: ID 1580559962386440, 500 GB (5 €).
 - [ ] Registrierung hart schließen (`ENTE_INTERNAL_DISABLE_REGISTRATION=true`) erst beim 25. Konto oder bei vielen fremden Code-Anfragen im Log. Bis dahin bleibt sie offen (Entscheidung 20.12.2026, siehe `01-…`).
+- [x] Admin-Konto (ID 1580559962386438) nur für Verwaltung: Kontingent 1 MB (20.12.2026). Genau 0 lehnt die CLI ab (`size must be positive`).

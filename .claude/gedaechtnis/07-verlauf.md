@@ -55,3 +55,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **Hinweiskasten App-Menüs (20.12.2026):** Infoseite und Skill `neues-mitglied` erklären, welche ente-Menüs Mitglieder nicht nutzen sollen. Korrektur: „Familie“ funktioniert auf unserem Server (Server wertet alle Konten als bezahlt, `IsLikelySelfHosted`); Julian: bitte nicht nutzen.
 - **Anfragen an Ente (20.12.2026):** Neue Datei `12-anfragen-an-ente.md`. Erster Punkt: Locker-Handy-App soll `fileLimit` aus `/users/locker-usage` nutzen wie die Web-App. Entwurf auf Englisch; Julian reicht über sein eigenes Konto ein.
 - **Erstes Mitglied (20.12.2026):** Konto `1580559962386440` registriert, Code über das Log, Kontingent 500 GB (5 € Speicherbeitrag). Julians Nutzerkonto auf 300 GB (3 €). Damit 3 Konten.
+- **Admin-Konto 1 MB (20.12.2026):** Kontingent des Admin-Kontos j24.mayer@… von 10 GB auf 1 MB gesetzt (0 lehnt die CLI ab). Das Admin-Konto ist nur für Verwaltung, nicht für eigene Daten.
