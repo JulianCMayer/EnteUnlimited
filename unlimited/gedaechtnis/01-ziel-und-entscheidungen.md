@@ -26,6 +26,7 @@ Ursprünglich: „eigener Server mit Docker als Backend für Ente“.
 | Server-Typ | CX23 reicht für ≤25 Mitglieder (Fotos laufen direkt zum Object Storage, Rechenarbeit machen die Geräte). CPX02 nicht (nur 1 GB RAM). Cost-Optimized ist von Hetzner auch für Produktion erlaubt. |
 | Namensgebung Web | Auf der Seite „Julian C. Mayer“ (Zweitname mit C, weil es viele mit dem Namen gibt). Mail-Knopf öffnet `mailto:` an juliancmayer@gmail.com. |
 | Kudos an Ente | Webseite verlinkt Ente, spricht Dank aus, hat einen kurzen englischen Abschnitt und lädt Ente zur Zusammenarbeit ein (gern auch mit eigenem Angebot, dann müssten wir nicht selbst betreiben). |
+| Kein Mailversand (SMTP) | Bewusst **kein** automatischer Mailversand (20.12.2026). Bestätigungscodes stehen nur im Server-Log; Julian holt sie und gibt sie selbst per Signal, WhatsApp oder Mail weiter. So entscheidet er bei jeder Registrierung, wer reinkommt. Ablauf: `11-neues-mitglied.md`. |
 | Signal-Satz | „Ich möchte Fotos und Daten sicher, privat und günstig speichern. Das geht nur gemeinsam. Machst du mit?“ (plus Link, Alternative: „…und das möglichst günstig. Das klappt nur als Gemeinschaft. Machst du mit?“) |
 
 ## Verworfene oder überholte Varianten

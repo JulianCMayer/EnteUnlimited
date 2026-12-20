@@ -35,3 +35,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **Erstes Konto (20.12.2026):** Julian hat sich über `fotos.enten.download` registriert (Code aus dem Log) und ist als Admin eingetragen.
 - **`.env` gesichert (20.12.2026):** die vier Schlüssel der `.env` im Passwortmanager von Julian.
 - **Ablauf neues Mitglied (20.12.2026):** `11-neues-mitglied.md` angelegt: Code mit festem Befehl aus dem Log, nur an die Adresse aus der Logzeile, Mail aus Julians Postfach nur nach seiner Freigabe, danach Kontingent und Zählen. Julian hat zum Üben ein zweites, normales Nutzerkonto angelegt (Admin-Konto nur zur Verwaltung). Ente-CLI 0.4.9: `admin list-users` heißt jetzt `admin user list --all`.
+- **Kein Mailversand (20.12.2026):** Entscheidung gegen SMTP. Codes bleiben im Log, Julian gibt sie selbst weiter (Signal, WhatsApp, Mail) und kontrolliert so jede Aufnahme.

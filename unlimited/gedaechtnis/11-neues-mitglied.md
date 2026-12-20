@@ -4,7 +4,7 @@ Fester Ablauf für Claude-Sitzungen und für Julian, wenn sich jemand registrier
 
 **Auslöser:** Julian sagt zum Beispiel „Hat jemand einen Code angefordert?“, „Neues Mitglied …“ oder „XY wartet auf den Code“.
 
-Solange museum keine Mails verschicken kann (kein SMTP, siehe unten), landen die Bestätigungscodes nur im Server-Log und müssen von Hand weitergegeben werden.
+museum verschickt bewusst keine Mails (siehe unten). Die Bestätigungscodes landen nur im Server-Log, Julian gibt sie von Hand weiter.
 
 ## 1. Code holen
 
@@ -32,7 +32,7 @@ museum-1  | INFO[0676]email.go:100 Send Skipping sending email to anna@example.c
 
 ## 3. Mail entwerfen
 
-Absender: Julians eigenes Postfach (Gmail), nur wenn die Sitzung einen Mail-Zugang dafür hat. Sonst gibt Julian den Code selbst weiter (Signal, Telefon, eigene Mail).
+Meist gibt Julian den Code selbst weiter (Signal, WhatsApp, Telefon, eigene Mail). Eine Mail über Claude nur, wenn er das will und die Sitzung einen Zugang zu seinem Postfach (Gmail) hat.
 
 Vorlage (Platzhalter in spitzen Klammern ersetzen):
 
@@ -66,6 +66,8 @@ Claude zeigt Julian **Empfänger, Betreff und Text** und sendet erst nach seinem
 2. **Mitglieder zählen:** `ente admin user list --all --account home-server`. Beim 25. Konto Registrierung schließen: `ENTE_INTERNAL_DISABLE_REGISTRATION=true` in der `.env` auf dem Server, dann `docker compose --profile web up -d`.
 3. Mitglied und Beitrag in Julians Übersicht eintragen (wo genau: noch offen).
 
-## Später: SMTP statt Handarbeit
+## Kein automatischer Mailversand (Entscheidung)
 
-Besser auf Dauer: museum verschickt die Codes selbst. Die Einstellungen stehen schon vorbereitet in der `.env` (`ENTE_SMTP_HOST`, `_PORT`, `_USERNAME`, `_PASSWORD`, `_EMAIL`, `_SENDER_NAME`), zum Beispiel mit Julians Gmail und einem Google-App-Passwort (Host `smtp.gmail.com`, Port 587). Das App-Passwort trägt Julian selbst in die `.env` ein. Dann entfallen die Schritte 1 bis 4; Schritt 5 bleibt.
+Julian will **bewusst keinen** automatischen Versand über SMTP (20.12.2026): Der Code aus dem Log ist unsere Einlasskontrolle. Julian sieht jede Registrierung, weiß, wer es ist, und gibt den Code selbst weiter, je nach Person per **Signal, WhatsApp oder Mail**. Schritt 3 und 4 (Mail über Claude) sind nur eine Möglichkeit davon.
+
+Folge: Auch andere Codes von Ente (zum Beispiel E-Mail-Bestätigung bei Anmeldung auf einem neuen Gerät) stehen nur im Log und laufen über diesen Ablauf. Der Befehl aus Schritt 1 findet sie ebenso.
