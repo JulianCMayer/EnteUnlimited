@@ -67,21 +67,22 @@ You can import your pictures from Google Takeout or from other services to Ente 
 
 You can import your codes from other authenticator providers to Ente Auth. Check out our [migration guide](/auth/migration/) for more information.
 
-## Kostenteilung: Speicher nach Beitrag {#kostenteilung}
+## Kostenteilung: 1 € = 100 GB {#kostenteilung}
 
-Bei unserer Community-Instanz zahlt niemand ein Abo bei Ente. Stattdessen teilen wir **alle Betriebskosten** über die Beiträge der Mitglieder und verteilen den **gesamten verfügbaren Speicher nach Beitrag**. Es gibt keinen Gewinn: Jeder Euro bringt gleich viel Speicher, wer mehr beiträgt, bekommt entsprechend mehr.
+Bei unserer Community-Instanz zahlt niemand ein Abo bei Ente. Der Betreiber garantiert: **1 € im Monat = 100 GB Speicher**, egal wie viele mitmachen. Wir teilen die Betriebskosten über die Beiträge der Mitglieder. Es gibt keinen Gewinn.
 
 ### Das Prinzip
 
-Jedes Mitglied wählt eine Stufe: **2 €, 5 € oder 10 € im Monat**. Bezahlt werden kann gern jährlich (24 €, 60 € oder 120 € auf einmal).
+Jedes Mitglied wählt eine Stufe: **2 €, 5 € oder 10 € im Monat** (jährlich 24 €, 60 € oder 120 €).
 
-- **Speicher pro Euro** = gemieteter Speicher ÷ Summe aller monatlichen Beiträge
-- **Speicher pro Mitglied** = Speicher pro Euro × eigener Monatsbeitrag
+| Beitrag | Pro Jahr | Speicher |
+| ------- | -------- | -------- |
+| 2 € im Monat | 24 € | 200 GB |
+| 5 € im Monat | 60 € | 500 GB |
+| 10 € im Monat | 120 € | 1.000 GB |
 
-Jeder weitere Euro hilft allen:
-
-- Mit mehr Beiträgen können wir mehr Speicher mieten, oder es bleibt ein größerer Puffer.
-- Wird der Speicher auf das nächste Terabyte erweitert, bekommt jeder mehr Speicher.
+- **Vergebener Speicher** = 100 GB × Summe aller monatlichen Beiträge
+- Der Speicher wird passend zur Vergabe gemietet. Das Risiko trägt der Betreiber.
 
 ### Die Kosten
 
@@ -92,46 +93,31 @@ Grundlage ist die Kostenrechnung unseres Servers (brutto, inklusive Steuern):
 | 1 TB | ca. 20,97 € |
 | jedes weitere TB | ca. 7,74 € dazu |
 
-Daraus ergibt sich zum Beispiel für 3 TB: 20,97 € + 2 × 7,74 € = ca. 36,45 € im Monat, also ca. **437 € im Jahr**.
+Die Fixkosten (Server mit Sicherung 8,44 €, Datenbank-Sicherung 3,81 €, Domain 1,00 €) betragen ca. 13 € im Monat.
 
-### Unser Ziel: 20 Mitglieder zu je 2 € im Monat
+### Wie sich die Kosten verteilen
 
-20 × 2 € = 40 € im Monat, also 480 € im Jahr (24 € pro Mitglied). Das deckt die Serverkosten für 2 TB (ca. 345 € im Jahr) und lässt einen Puffer. Je mehr Beiträge zusammenkommen, desto mehr Speicher können wir mieten.
+- Jedes zusätzlich vergebene TB kostet ca. 7,74 € und bringt bei 100 GB pro Euro 10 € Beitrag ein. Es trägt sich selbst und zahlt gut 2 € an die Fixkosten.
+- Ab ca. **6 TB vergebenem Speicher** (rund 60 € Beiträge im Monat) ist alles gedeckt.
+- Kommt weniger zusammen, legt der Betreiber drauf (im schlimmsten Fall etwa 21 € im Monat).
+- Ein Überschuss bleibt nicht beim Betreiber, sondern geht an die Gruppe zurück, als Rücklage oder für günstigere Beiträge.
+- Bei sehr vielen Mitgliedern kann ein größerer Server nötig werden, das kostet ein paar Euro mehr.
 
-### Beispielrechnung: 22 Mitglieder zahlen alle 2 €, 3 TB
-
-- Beiträge: 22 × 2 € = 44 € im Monat (528 € im Jahr)
-- Kosten: ca. 36,45 € im Monat, der Rest ist Puffer
-- Speicher pro Euro: 3.000 GB ÷ 44 € = ca. **68 GB pro Euro**
-
-| Beitrag | Pro Jahr | Speicher |
-| ------- | -------- | -------- |
-| 2 € im Monat | 24 € | ca. 136 GB |
-| 5 € im Monat | 60 € | ca. 341 GB |
-| 10 € im Monat | 120 € | ca. 682 GB |
-
-### Gemischtes Beispiel: 7 TB
-
-16 Mitglieder zahlen 2 €, 4 zahlen 5 € und 2 zahlen 10 €. Zusammen sind das 72 € im Monat. Dafür können wir 7 TB mieten (20,97 € + 6 × 7,74 € = ca. 67,41 € im Monat).
-
-- Speicher pro Euro: 7.000 GB ÷ 72 € = ca. **97 GB pro Euro**
-- 2 €: ca. 194 GB, 5 €: ca. 486 GB, 10 €: ca. 972 GB
-
-Die Werte sind gerundet und gelten für den Stand der Kostenrechnung. Ändern sich die Serverpreise, ändern sich auch die Beiträge.
+Die Werte sind gerundet und gelten für den Stand der Kostenrechnung. Ändern sich die Serverpreise, passen wir die Rechnung an.
 
 ### Speichergrenze pro Nutzer in Ente festlegen
 
 Damit niemand mehr als seinen Anteil belegt, setzen wir die Grenze entsprechend dem Beitrag für jedes Konto auf dem Server selbst. Das geht mit dem [Ente CLI](/cli/admin#change-a-free-subscription) als Admin:
 
 ```sh
-ente admin user update-subscription alice@example.com --storage 136GB --account home-server
+ente admin user update-subscription alice@example.com --storage 200GB --account home-server
 ```
 
-- `--storage` ist der Speicheranteil des Mitglieds, also Speicher pro Euro × Monatsbeitrag (im Beispiel 68 GB × 2 € ≈ 136 GB; bei 5 € wären es `--storage 341GB`).
+- `--storage` ist der Speicheranteil des Mitglieds, also 100 GB × Monatsbeitrag (bei 2 € sind es 200 GB, bei 5 € `--storage 500GB`, bei 10 € `--storage 1000GB`).
 - Mit `--expires 2027-12-31` kann zusätzlich ein Ablaufdatum gesetzt werden, zum Beispiel passend zum Beitragsjahr. Ohne diese Angabe bleibt der bisherige Wert.
 - Wer sein Limit erreicht hat, kann nichts mehr hochladen, bis Platz frei wird. So kann kein Konto über seine Grenze hinausgehen.
 
-Ändern sich die Beiträge oder der Speicher, rechnen wir den Wert pro Euro neu aus und setzen den Anteil für **alle** Konten mit demselben Befehl neu. Bei einem Sprung auf das nächste Terabyte bekommen so alle automatisch mehr Speicher.
+Ändert sich ein Beitrag, setzen wir den Anteil dieses Kontos mit demselben Befehl neu.
 
 ## If I self-host Ente, do I still pay a subscription? {#self-host-subscription}
 
