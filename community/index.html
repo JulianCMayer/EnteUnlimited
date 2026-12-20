@@ -64,8 +64,8 @@
 
 <section class="ziel">
   <h2>Unser Ziel</h2>
-  <p class="gross">20 Menschen × 20 € im Jahr</p>
-  <p>Das sind 400 € im Jahr. Damit sind die Kosten für Server und Speicher gedeckt. Kein Gewinn, kein Abo-Trick – nur die Rechnung, fair geteilt.</p>
+  <p class="gross">20 Menschen × 2 € im Monat</p>
+  <p>Das sind 40 € im Monat, also 480 € im Jahr (jeder kann gern jährlich überweisen: 24 €). Damit sind die Kosten für Server und Speicher gedeckt. Kein Gewinn, kein Abo-Trick – nur die Rechnung, fair geteilt.</p>
 </section>
 
 <section>
@@ -82,40 +82,48 @@
   </table>
   <p class="hinweis">Preise inklusive Mehrwertsteuer, Stand 19.12.2026, gerundet. 1 TB entspricht etwa 1.000 GB, das sind grob 250.000 Fotos.</p>
 
-  <h3>Die Regel: alles wird durch alle geteilt</h3>
-  <p>Wir teilen <strong>die Kosten</strong> und den <strong>Speicherplatz</strong> einfach durch die Anzahl der Mitglieder. Jeder zahlt gleich viel und bekommt gleich viel Platz.</p>
-  <p><strong>Beispiel:</strong> 22 Mitglieder und 3 TB Speicher. Das kostet etwa 36,45 € im Monat, also rund 437 € im Jahr. Geteilt durch 22 sind das <strong>knapp 20 € pro Person und Jahr</strong>. Jeder bekommt <strong>etwa 136 GB</strong> Platz.</p>
+  <h3>Die Regel: Speicher nach Beitrag</h3>
+  <p>Jeder entscheidet, wie viel er im Monat beitragen möchte. Es gibt drei Stufen: <strong>2 €, 5 € oder 10 € im Monat</strong>. Bezahlen kannst du gern jährlich, also 24 €, 60 € oder 120 € auf einmal.</p>
+  <p>Wir teilen den gemieteten Speicher nicht durch die Anzahl der Mitglieder, sondern <strong>durch die Euros, die alle zusammen beitragen</strong>. Jeder Euro bringt gleich viel Speicher. Wer mehr zahlt, bekommt entsprechend mehr Platz.</p>
+  <p><strong>Beispiel:</strong> 22 Mitglieder zahlen alle 2 € im Monat, das sind 44 € im Monat (528 € im Jahr). Dafür mieten wir 3 TB, die etwa 36,45 € im Monat kosten; der Rest ist unser Puffer. 3.000 GB geteilt durch 44 € ergibt <strong>etwa 68 GB pro Euro</strong>. Wer 2 € zahlt, bekommt also <strong>etwa 136 GB</strong>.</p>
+  <table>
+    <tr><th>Beitrag</th><th class="r">pro Jahr</th><th class="r">Speicher im Beispiel</th></tr>
+    <tr><td>2 € im Monat</td><td class="r">24 €</td><td class="r">ca. 136 GB</td></tr>
+    <tr><td>5 € im Monat</td><td class="r">60 €</td><td class="r">ca. 341 GB</td></tr>
+    <tr><td>10 € im Monat</td><td class="r">120 €</td><td class="r">ca. 682 GB</td></tr>
+  </table>
+  <p><strong>Gemischtes Beispiel:</strong> 16 Mitglieder zahlen 2 €, 4 zahlen 5 € und 2 zahlen 10 €. Zusammen sind das 72 € im Monat. Dafür können wir 7 TB mieten (etwa 67,41 € im Monat). 7.000 GB geteilt durch 72 € ergibt <strong>etwa 97 GB pro Euro</strong>: also ca. 194 GB für 2 €, ca. 486 GB für 5 € und ca. 972 GB für 10 €.</p>
   <p>Diesen Anteil legen wir in Ente für jedes Konto als Obergrenze fest. So kann niemand mehr nehmen, als ihm zusteht, und niemand wird überrascht.</p>
 </section>
 
 <section class="rechner">
   <h2>Probier es selbst aus</h2>
-  <label for="n">Mitglieder: <span id="nv">22</span></label>
-  <input id="n" type="range" min="5" max="60" value="22">
-  <label for="t">Gemieteter Speicher: <span id="tv">3</span> TB</label>
-  <input id="t" type="range" min="1" max="8" value="3">
+  <label for="a">Mitglieder mit 2 € im Monat: <span id="av">16</span></label>
+  <input id="a" type="range" min="0" max="40" value="16">
+  <label for="b">Mitglieder mit 5 € im Monat: <span id="bv">4</span></label>
+  <input id="b" type="range" min="0" max="20" value="4">
+  <label for="c">Mitglieder mit 10 € im Monat: <span id="cv">2</span></label>
+  <input id="c" type="range" min="0" max="10" value="2">
+  <label for="t">Gemieteter Speicher: <span id="tv">7</span> TB</label>
+  <input id="t" type="range" min="1" max="12" value="7">
   <div class="ergebnis">
-    <div class="box">Beitrag pro Person<b id="beitrag">–</b>im Jahr</div>
-    <div class="box">Speicher pro Person<b id="gb">–</b>Gigabyte</div>
+    <div class="box">Speicher pro Euro<b id="proeuro">–</b>GB im Monat</div>
+    <div class="box">Mit 2 € im Monat<b id="g2">–</b>Gigabyte</div>
+    <div class="box">Mit 5 € im Monat<b id="g5">–</b>Gigabyte</div>
+    <div class="box">Mit 10 € im Monat<b id="g10">–</b>Gigabyte</div>
   </div>
   <p class="hinweis" id="monat"></p>
-  <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt. Das Beispiel oben gilt auch ohne.</p></noscript>
+  <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt. Die Beispiele oben gelten auch ohne.</p></noscript>
 </section>
 
 <section>
   <h2>Je mehr mitmachen, desto besser für alle</h2>
   <ul>
-    <li>Die Grundkosten (Server, Sicherung, Domain) sind immer gleich. Mehr Mitglieder teilen sie auf mehr Schultern.</li>
-    <li>Mit jedem neuen Mitglied sinkt der Beitrag für alle, oder wir können gemeinsam mehr Speicher mieten.</li>
+    <li>Die Grundkosten (Server, Sicherung, Domain) sind immer gleich. Mehr Beiträge teilen sie auf mehr Schultern.</li>
+    <li>Mit jedem neuen Euro Beitrag können wir mehr Speicher mieten, oder es bleibt ein größerer Puffer.</li>
     <li>Springen wir über die nächste Terabyte-Grenze, bekommt jeder mehr Platz.</li>
+    <li>Wer mehr braucht, wählt einfach die nächste Stufe: 2 €, 5 € oder 10 € im Monat.</li>
   </ul>
-  <table>
-    <tr><th>Mitglieder</th><th>Speicher</th><th class="r">Beitrag/Jahr</th><th class="r">Platz pro Person</th></tr>
-    <tr><td>20</td><td>2 TB</td><td class="r">ca. 17 €</td><td class="r">100 GB</td></tr>
-    <tr><td>22</td><td>3 TB</td><td class="r">ca. 20 €</td><td class="r">ca. 136 GB</td></tr>
-    <tr><td>30</td><td>3 TB</td><td class="r">ca. 15 €</td><td class="r">100 GB</td></tr>
-    <tr><td>40</td><td>4 TB</td><td class="r">ca. 13 €</td><td class="r">100 GB</td></tr>
-  </table>
   <p class="hinweis">Beispielrechnungen; die tatsächlichen Preise können sich ändern. Ein kleiner Puffer für Preiserhöhungen ist eingeplant.</p>
 </section>
 
@@ -142,18 +150,28 @@
 <script>
 (function(){
   var FIX=8.44+3.81+1.00, TB1=7.72, TBN=7.74;
-  var n=document.getElementById('n'),t=document.getElementById('t');
+  var ids=['a','b','c','t'],el={};
+  ids.forEach(function(k){el[k]=document.getElementById(k);});
   function eur(x){return x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+  function gb(x){return Math.round(x).toLocaleString('de-DE');}
   function calc(){
-    var N=+n.value,T=+t.value;
-    var monat=FIX+TB1+(T-1)*TBN, jahr=monat*12;
-    document.getElementById('nv').textContent=N;
+    var a=+el.a.value,b=+el.b.value,c=+el.c.value,T=+el.t.value;
+    var einnahmen=2*a+5*b+10*c;
+    var kosten=FIX+TB1+(T-1)*TBN;
+    document.getElementById('av').textContent=a;
+    document.getElementById('bv').textContent=b;
+    document.getElementById('cv').textContent=c;
     document.getElementById('tv').textContent=T;
-    document.getElementById('beitrag').textContent=eur(jahr/N);
-    document.getElementById('gb').textContent=Math.round(T*1000/N).toLocaleString('de-DE');
-    document.getElementById('monat').textContent='Gesamtkosten: '+eur(monat)+' im Monat, '+eur(jahr)+' im Jahr.';
+    var pe=einnahmen>0?T*1000/einnahmen:0;
+    document.getElementById('proeuro').textContent=pe.toLocaleString('de-DE',{maximumFractionDigits:1});
+    document.getElementById('g2').textContent=gb(2*pe);
+    document.getElementById('g5').textContent=gb(5*pe);
+    document.getElementById('g10').textContent=gb(10*pe);
+    var txt='Beiträge: '+eur(einnahmen)+' im Monat ('+eur(einnahmen*12)+' im Jahr). Kosten: '+eur(kosten)+' im Monat.';
+    if(einnahmen<kosten) txt+=' Achtung: Die Beiträge decken die Kosten noch nicht, wähle weniger Speicher oder mehr Beiträge.';
+    document.getElementById('monat').textContent=txt;
   }
-  n.addEventListener('input',calc);t.addEventListener('input',calc);calc();
+  ids.forEach(function(k){el[k].addEventListener('input',calc);});calc();
 })();
 </script>
 </body>
