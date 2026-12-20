@@ -31,6 +31,7 @@
   .box b{display:block;font-size:1.6rem}
   .hinweis{font-size:.9rem;color:var(--soft)}
   .cta{background:var(--gruen);color:#fff;text-align:center}
+  section a{color:var(--ink)}
   .cta a{display:inline-block;margin-top:8px;background:#fff;color:var(--ink);padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none}
   footer{text-align:center;color:var(--soft);font-size:.9rem;padding:20px 0 40px}
   @media(max-width:480px){.ergebnis{grid-template-columns:1fr}}
@@ -48,7 +49,7 @@
 <section>
   <h2>Worum geht es?</h2>
   <p>Wir betreiben einen eigenen kleinen Speicher im Internet, ähnlich wie Google Fotos oder OneDrive. Der Unterschied: Er gehört uns allen und niemand verdient daran. Jeder, der mitmacht, hat ein eigenes Konto mit eigenem Speicherplatz für Fotos, Videos und wichtige Papiere.</p>
-  <p>Als Grundlage nutzen wir <strong>Ente</strong>, eine freie Software für verschlüsselte Fotospeicherung. Wir betreiben sie selbst auf einem gemieteten Server in Europa.</p>
+  <p>Als Grundlage nutzen wir <strong><a href="https://ente.io" rel="noopener">Ente</a></strong>, eine freie Software für verschlüsselte Fotospeicherung. Wir betreiben sie selbst auf einem gemieteten Server in Europa.</p>
 </section>
 
 <section>
@@ -70,7 +71,12 @@
 
 <section>
   <h2>So rechnen wir – ganz einfach</h2>
-  <p>Wir mieten Server und Speicher bei Hetzner, einem europäischen Anbieter. Das kostet im Monat ungefähr:</p>
+  <p>Wir mieten Server und Speicher bei <a href="https://www.hetzner.com" rel="noopener">Hetzner</a>, einem deutschen Anbieter mit Rechenzentren in der EU (Deutschland und Finnland). Das kostet im Monat ungefähr:</p>
+  <ul>
+    <li><a href="https://www.hetzner.com/cloud" rel="noopener">Hetzner Cloud-Server (CX23)</a>: der „Computer“, auf dem Ente läuft</li>
+    <li><a href="https://www.hetzner.com/storage/object-storage" rel="noopener">Hetzner Object Storage</a>: hier liegen die verschlüsselten Fotos</li>
+    <li><a href="https://www.hetzner.com/storage/storage-box" rel="noopener">Hetzner Storage Box</a>: für die Sicherungskopie</li>
+  </ul>
   <table>
     <tr><th>Posten</th><th class="r">pro Monat</th></tr>
     <tr><td>Server (der „Computer“, der alles verwaltet) mit Sicherung</td><td class="r">8,44 €</td></tr>
@@ -139,7 +145,13 @@
 <section class="cta">
   <h2>Mach mit!</h2>
   <p>Werde Teil der Gemeinschaft. Je mehr wir sind, desto günstiger wird es für alle.</p>
-  <a href="https://github.com/JulianCMayer/EnteUnlimited/issues">Interesse melden</a>
+  <a href="mailto:juliancmayer@gmail.com?subject=Ich%20m%C3%B6chte%20bei%20der%20Familien-Cloud%20mitmachen&amp;body=Hallo%2C%0A%0Aich%20habe%20Interesse%20an%20der%20Familien-Cloud.%20Ich%20w%C3%BCrde%20gern%202%20%E2%82%AC%20%2F%205%20%E2%82%AC%20%2F%2010%20%E2%82%AC%20im%20Monat%20beitragen.%0A">Interesse melden</a>
+</section>
+
+<section lang="en">
+  <h2>For our friends at Ente (English)</h2>
+  <p>This page is a small, unofficial German-speaking family community built on top of <a href="https://ente.io" rel="noopener">Ente</a>. We self-host Ente for friends and family in Germany, share the running costs fairly, and want to make end-to-end encrypted photo storage easy for non-technical people.</p>
+  <p><strong>A huge thank you to the Ente team.</strong> We think the product and the company behind it are great, and we hope this German community can be a friendly "branch" of the Ente family. We are not affiliated with Ente; the duck logo here is our own drawing.</p>
 </section>
 
 <footer>
