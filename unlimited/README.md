@@ -7,3 +7,4 @@ Dieses Repository ist eine Kopie von [Ente](https://github.com/ente-io/ente), mi
 - [website/](website/): Die Community-Webseite, veröffentlicht unter <https://juliancmayer.github.io/EnteUnlimited/>.
 - [patches/](patches/): Die wenigen Code-Änderungen an Ente, die beim Bauen angewendet werden.
 - [scripts/](scripts/): Server bauen, Patches anwenden, Speicherkontingente setzen.
+- [server/](server/): Docker-Compose-Setup für den Server auf Hetzner, mit Anleitung, Sicherung und lokalem Testlauf.
