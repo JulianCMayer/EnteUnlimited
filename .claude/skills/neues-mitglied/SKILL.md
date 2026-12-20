@@ -108,6 +108,16 @@ docker compose --profile web up -d
 
 Bestehende Konten melden sich danach weiter normal an.
 
+## Menüs, die Mitglieder nicht nutzen sollen
+
+Die Apps sind die normalen Apps von ente. Entscheidung Julian (20.12.2026): **bitte nicht nutzen, an Julian wenden.** Steht auch auf der Infoseite im Kasten unter „So meldest du dich an“. Bei Rückfragen so antworten:
+
+- **Abo / Speicher kaufen** (hinter der Speicheranzeige): nichts kaufen. Ein Kauf ginge über Google Play oder App Store an ente, unser Server merkt davon nichts, es gibt keinen Speicher dazu. Mehr Speicher: Julian fragen, dann Schritt 5.
+- **„Familie“:** funktioniert auf unserem Server (er wertet alle Konten als bezahlt, `IsLikelySelfHosted`), aber Mitglieder nutzen dann den Speicher des Einladenden statt ihres eigenen Kontingents. Nicht nutzen; zum Teilen geteilte Alben. Gemeinsamer Haushalts-Speicher nur nach Absprache mit Julian.
+- **„Empfehlungen“:** bringt keinen Speicher (Bonus gibt es nur bei einem Kauf bei ente).
+- **Speicheranzeige 10 GB:** normal, bis Schritt 5 erledigt ist.
+- **Locker am Handy „x von 1000“:** fest in der Handy-App eingebaut, nicht änderbar. Für mehr Dateien `locker.enten.download` im Browser.
+
 ## Andere Codes
 
 Auch die E-Mail-Bestätigung bei Anmeldung auf einem neuen Gerät (falls ein Mitglied sie eingeschaltet hat) landet nur im Log. Schritt 2 findet sie genauso; dieselben Regeln gelten.

@@ -38,3 +38,4 @@ Ursprünglich: „eigener Server mit Docker als Backend für Ente“.
 - Temporäre SSH-Schlüssel pro Sitzung: verworfen (Henne-Ei-Problem), stattdessen dauerhafter Schlüssel als Secret mit GitHub-Actions-Abläufen.
 - Direkter SSH-Zugang aus Cloud-Sitzungen: nicht empfohlen (Netzwerk, Schlüssel im flüchtigen Container, Geheimnisse im Chat).
 - Zusätzlich: Eigene Ente-Apps zu bauen, um das Locker-Limit (~1000 Dateien) zu heben: nicht geplant. Nachtrag 20.12.2026: Die Locker-Web-App übernimmt die Server-Grenze; die Locker-Handy-App bleibt bei fest eingebauten 1000 Dateien.
+- **App-Menüs für ente-Kunden (20.12.2026):** Abo/Kaufen, „Familie“ und „Empfehlungen“ sollen Mitglieder nicht nutzen, sondern sich an Julian wenden. „Familie“ funktioniert auf unserem Server zwar (alle Konten gelten als bezahlt), teilt aber den Speicher des Einladenden. Hinweiskasten auf der Infoseite, Antworten im Skill `neues-mitglied`.

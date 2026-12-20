@@ -52,3 +52,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **Webseite Anmelden (20.12.2026):** Onboarding in Laptop-Weg und Handy-Weg aufgeteilt, gemeinsame Schritte darunter.
 - **Webseite Reihenfolge (20.12.2026):** Anmelde-Abschnitt nach oben verschoben (dritter Abschnitt), auf Julians Wunsch.
 - **Korrektur Locker-Handy-App (20.12.2026):** Die Handy-App liest die Dateigrenze nicht vom Server, sondern hat 100/1000 fest eingebaut (bei eigenem Server mindestens 1000). Julian sieht „1 von 1000“. Nur die Web-App übernimmt die 1.000.000 des Patches. Die frühere Aussage „Handy-App übernimmt Server-Grenze“ war falsch.
+- **Hinweiskasten App-Menüs (20.12.2026):** Infoseite und Skill `neues-mitglied` erklären, welche ente-Menüs Mitglieder nicht nutzen sollen. Korrektur: „Familie“ funktioniert auf unserem Server (Server wertet alle Konten als bezahlt, `IsLikelySelfHosted`); Julian: bitte nicht nutzen.
