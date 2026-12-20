@@ -51,7 +51,7 @@ Ente-Updates kommen nachts ins Repo (Sync). Auf dem Server: `git pull`, `unlimit
 ## Upstream-Sync
 
 - Workflow `.github/workflows/unlimited-upstream-sync.yml`, nachts, manuell startbar. Merged `ente-io/ente` `main` in unser `main`, prüft Patches, deaktiviert neue Ente-Workflows.
-- Secret **`UPSTREAM_SYNC_TOKEN`**: Fine-grained PAT, nur für dieses Repo, Contents + Workflows „Read and write“. **Läuft am 20.03.2027 ab, vorher erneuern** (Kalendereintrag!). Ohne Token scheitert der Sync, sobald Upstream Workflow-Dateien ändert. Fehlschläge melden sich per Mail.
+- Secret **`UPSTREAM_SYNC_TOKEN`**: Fine-grained PAT, nur für dieses Repo, Contents + Workflows „Read and write“. **Vor dem 19.01.2027 erneuern** (Kalendereintrag!; Datum nach Julians Erinnerung, früher notiert: 20.03.2027, auf GitHub noch zu prüfen). Ohne Token scheitert der Sync, sobald Upstream Workflow-Dateien ändert. Fehlschläge melden sich per Mail.
 - Testlauf war erfolgreich (20.12.2026).
 - Weitere Workflows: `unlimited-pages.yml` (Webseite auf GitHub Pages, Pages-Source „GitHub Actions“), `unlimited-patch-check.yml`.
 - Ein hängender Alt-Lauf #1 des Pages-Workflows steht auf „Queued“ und stört nicht.

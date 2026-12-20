@@ -7,7 +7,6 @@
 3. ~~Foto-Backup testen, Snapshot-Plan anlegen~~ erledigt 20.12.2026. Rücksicherung geübt (20.12.2026, Test-Datenbank, Zahlen identisch); Ablauf in `unlimited/server/README.md`. Gelegentlich wiederholen.
 4. ~~SMTP~~ **entschieden: kein Mailversand** (siehe `01-…`). Folge: Auch Codes für eine Anmeldung auf neuen Geräten (falls E-Mail-Bestätigung an ist) kommen nur ins Log und laufen über Julian.
 5. **GitHub-Actions-Workflows bauen** (Update einspielen, Status prüfen, Backup anstoßen, Konto anlegen), sobald der Server läuft; SSH-Schlüssel als Secret.
-6. **`UPSTREAM_SYNC_TOKEN` erneuern vor dem 20.03.2027.**
 
 - **Locker im Browser:** läuft seit 20.12.2026 unter `locker.enten.download`. Im Code geprüft: Die Web-App sperrt nach den Werten des Servers (`/users/locker-usage`: `fileLimit` aus unserem Patch = 1.000.000, Speicher = Kontingent). Die Konstanten 1000 Dateien / 10 GB in `web/apps/locker/src/services/locker-limits.ts` wählen nur den Fehlertext. Fest bleibt 10 GB pro Einzeldatei. **Kein Web-Patch nötig.** Test mit echtem Upload steht aus.
 
@@ -26,3 +25,4 @@
 - Überlegen, Ente selbst anzufragen, ob sie ein solches Angebot machen würden (Hinweis steht auf der Seite).
 - Signal-Status mit dem Kurzsatz und Link teilen (Text siehe `01-…`).
 - Weitere Admins/Patenonkel einbinden: Zugriff, Passwort-/Notfallplan, Wer hat `.env`-Backup.
+- **`UPSTREAM_SYNC_TOKEN` erneuern, vor dem 19.01.2027.** Nach Julians Erinnerung läuft das Token schon am 19.01.2027 ab; früher notiert war der 20.03.2027. Genaues Datum auf GitHub prüfen: *Settings → Developer settings → Fine-grained tokens*.
