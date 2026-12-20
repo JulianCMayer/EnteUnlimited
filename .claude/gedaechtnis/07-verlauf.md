@@ -57,3 +57,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **Erstes Mitglied (20.12.2026):** Konto `1580559962386440` registriert, Code über das Log, Kontingent 500 GB (5 € Speicherbeitrag). Julians Nutzerkonto auf 300 GB (3 €). Damit 3 Konten.
 - **Admin-Konto 1 MB (20.12.2026):** Kontingent des Admin-Kontos j24.mayer@… von 10 GB auf 1 MB gesetzt (0 lehnt die CLI ab). Das Admin-Konto ist nur für Verwaltung, nicht für eigene Daten.
 - **Token-Ablauf (20.12.2026):** `UPSTREAM_SYNC_TOKEN` läuft nach Julians Erinnerung schon am 19.01.2027 ab, nicht erst am 20.03.2027. To-do ans Ende von `06-offene-punkte.md` gesetzt, Datum auf GitHub noch zu prüfen.
+- **Mail an Ente (20.12.2026):** Anfrage zur festen 1000-Dateien-Grenze der Locker-Handy-App an den Ente-Support geschickt, mit Angebot eines Pull Requests. Antwort steht aus.

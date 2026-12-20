@@ -10,7 +10,7 @@
 
 - **Locker im Browser:** läuft seit 20.12.2026 unter `locker.enten.download`. Im Code geprüft: Die Web-App sperrt nach den Werten des Servers (`/users/locker-usage`: `fileLimit` aus unserem Patch = 1.000.000, Speicher = Kontingent). Die Konstanten 1000 Dateien / 10 GB in `web/apps/locker/src/services/locker-limits.ts` wählen nur den Fehlertext. Fest bleibt 10 GB pro Einzeldatei. **Kein Web-Patch nötig.** Test mit echtem Upload steht aus.
 
-- **Anfrage an Ente: Locker-Handy-App soll die Dateigrenze vom Server nehmen** (statt fest 1000). Entwurf in [12-anfragen-an-ente.md](12-anfragen-an-ente.md); Julian reicht selbst ein.
+- **Anfrage an Ente: Locker-Handy-App soll die Dateigrenze vom Server nehmen** (statt fest 1000). Mail an den Ente-Support am 20.12.2026 geschickt, Antwort steht aus; Stand in [12-anfragen-an-ente.md](12-anfragen-an-ente.md).
 
 ## Administration
 

@@ -4,7 +4,7 @@ Dinge, die wir mit Ente klären oder als Feature-Wunsch einreichen wollen. **Jul
 
 ## 1. Locker-Handy-App: Dateigrenze vom Server übernehmen
 
-- **Status:** offen, Entwurf fertig (20.12.2026). Noch nicht eingereicht.
+- **Status:** per Mail an den Ente-Support geschickt (20.12.2026, von Julian freigegeben): Gibt es Pläne dafür, und wäre ein Pull Request willkommen? **Antwort steht aus.** Vor einem PR die Antwort abwarten (Ente will Änderungen vorher absprechen, siehe `CONTRIBUTING.md`). Verwandt: Julians GitHub-Diskussion zu konfigurierbaren Server-Grenzen, https://github.com/ente/ente/discussions/15483 (am 20.12.2026 noch ohne Antwort).
 - **Wo:** GitHub `ente-io/ente` (Issue oder Discussion), alternativ Mail an das Ente-Team.
 - **Problem:** Die Locker-Handy-App hat die Dateigrenze fest eingebaut (`mobile/packages/accounts/lib/models/user_details.dart`: `_lockerFileLimitFree = 100`, `_lockerFileLimitPaid = 1000`; bei eigenem Server mindestens 1000 in `mobile/apps/locker/lib/services/files/upload/file_upload_service.dart` und `ui/components/usage_card_widget.dart`). Sie zeigt „x von 1000“ und sperrt Uploads, egal was der Server erlaubt.
 - **Argument:** Der Server liefert die Grenze schon: `GET /users/locker-usage` gibt `fileLimit` zurück, und die **Locker-Web-App** nutzt diesen Wert bereits (`web/apps/locker/src/services/user-details.ts`). Die Handy-App müsste nur dasselbe tun. Das hilft allen, die Ente selbst betreiben, und hält auch für ente.com die Grenzen an einer Stelle.
