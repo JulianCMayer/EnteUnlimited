@@ -28,6 +28,36 @@ Domain: `enten.download` (bei Cloudflare).
 
 Die Fotos selbst laden die Apps direkt in den Object Storage hoch (`<bucket>.fsn1.your-objectstorage.com`), nicht über unseren Server.
 
+## Zugang zum Server (geplant)
+
+Dieser Abschnitt hält fest, wie wir auf den Server kommen. Die Abläufe unten sind **geplant, noch nicht gebaut**. Die Workflows entstehen, sobald der Server läuft.
+
+### Ersteinrichtung vom T14s
+
+Die Ersteinrichtung macht der Laptop T14s, am besten in einer Remote-Sitzung mit Kommandozeile:
+
+1. Auf dem T14s entsteht ein SSH-Schlüssel. Der private Schlüssel bleibt auf dem Laptop, nur der öffentliche Teil geht an den Server.
+2. In der Hetzner Console legt man einmal ein API-Token an. Das ist der einzige Schritt, der im Browser gemacht werden muss.
+3. Mit dem Werkzeug `hcloud` werden Server, Object Storage und Storage Box vom Terminal aus angelegt. Der SSH-Schlüssel wird dabei gleich hinterlegt.
+4. Die Einrichtung per SSH folgt dem getesteten Ablauf aus den Schritten 3 bis 7 dieser Anleitung. Danach prüft man `https://api.enten.download/ping`.
+5. Mieten und Bezahlen bestätigt der Nutzer selbst. Die DNS-Einträge bei Cloudflare geht man gemeinsam durch.
+
+### Laufender Betrieb über GitHub Actions
+
+Nach der Ersteinrichtung läuft der Betrieb über GitHub Actions. Der Laptop muss dafür nicht eingeschaltet sein.
+
+- Der SSH-Schlüssel für den Server liegt als Repository-Secret, so wie schon das Sync-Token.
+- Es gibt feste, von Hand startbare Abläufe (`workflow_dispatch`): **Update einspielen**, **Status prüfen**, **Backup anstoßen**, **Konto anlegen**.
+- Gestartet werden sie aus Cloud-Sitzungen oder in der GitHub-App.
+- Jeder Lauf ist in den Actions protokolliert.
+- Keine Geheimnisse im Chat. Zugangsdaten stehen nur in den Repository-Secrets und in `.env` auf dem Server.
+
+### Warum kein direkter Zugang aus der Cloud und keine temporären Schlüssel
+
+- **Direkt per SSH aus einer Cloud-Sitzung:** Ob eine Cloud-Sitzung einen fremden Server erreichen darf, hängt von den Netzwerkregeln der Umgebung ab. Oft ist das gesperrt. Zudem lägen Schlüssel und Token in einem Container, der spätestens nach 30 Tagen gelöscht wird. Ist er weg, bleibt nur die Hetzner Console.
+- **Temporäre Schlüssel, die pro Sitzung erzeugt und wieder gelöscht werden:** Um einen neuen Schlüssel auf den Server zu bringen, braucht man schon einen Zugang. Am Ende landet man bei einem dauerhaften Schlüssel, der irgendwo liegt. Deshalb nehmen wir gleich einen dauerhaften Schlüssel, als Secret im Repository, mit protokollierten Läufen.
+- **Geheimnisse im Chat:** Token und Schlüssel werden nie in einen Chat geschrieben, weil der Verlauf sie dauerhaft speichert.
+
 ## Schritt für Schritt
 
 ### 1. Bei Hetzner mieten
