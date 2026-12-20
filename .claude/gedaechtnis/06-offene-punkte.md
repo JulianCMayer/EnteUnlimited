@@ -4,7 +4,7 @@
 
 1. **Server läuft** (`api.enten.download/ping`). Als Nächstes: AAAA-Eintrag bei Cloudflare. Registrierung bleibt bewusst offen, der Code aus dem Log ist die Einlasskontrolle (siehe `01-…`). Storage Box und nächtliche Sicherung laufen seit 20.12.2026 (siehe `03-…`); damit stimmt auch das Versprechen auf der Webseite.
 2. **Test mit den echten Apps** (Photos, Locker, Auth) gegen den laufenden Server, auch ob die Apps die Quotas wie erwartet anzeigen. Bekannt: Die Locker-App erlaubt bei selbst betriebenen Servern höchstens etwa 1000 Dateien pro Konto.
-3. ~~Foto-Backup testen, Snapshot-Plan anlegen~~ erledigt 20.12.2026. Offen: einmal eine Rücksicherung üben (`restore-db.sh` mit einem Archiv von der Box).
+3. ~~Foto-Backup testen, Snapshot-Plan anlegen~~ erledigt 20.12.2026. Rücksicherung geübt (20.12.2026, Test-Datenbank, Zahlen identisch); Ablauf in `unlimited/server/README.md`. Gelegentlich wiederholen.
 4. ~~SMTP~~ **entschieden: kein Mailversand** (siehe `01-…`). Folge: Auch Codes für eine Anmeldung auf neuen Geräten (falls E-Mail-Bestätigung an ist) kommen nur ins Log und laufen über Julian.
 5. **GitHub-Actions-Workflows bauen** (Update einspielen, Status prüfen, Backup anstoßen, Konto anlegen), sobald der Server läuft; SSH-Schlüssel als Secret.
 6. **`UPSTREAM_SYNC_TOKEN` erneuern vor dem 20.03.2027.**

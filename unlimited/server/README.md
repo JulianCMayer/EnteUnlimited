@@ -174,6 +174,17 @@ Dann jede Nacht um 3 Uhr laufen lassen (`crontab -e`):
 
 Zurückspielen: `./restore-db.sh backups/ente-<datum>.tar.gz`. Auf einem neuen Server zuerst die `.env` aus der Sicherung übernehmen.
 
+**Rücksicherung üben, ohne etwas zu überschreiben:** Archiv von der Box holen und in eine eigene Test-Datenbank spielen, dann mit der echten vergleichen und wieder löschen (zuletzt geübt am 20.12.2026, Zahlen identisch):
+
+```sh
+scp -P 23 u123456@u123456.your-storagebox.de:ente-backup/ente-<datum>.tar.gz /tmp/ && tar -xzf /tmp/ente-<datum>.tar.gz -C /tmp
+docker compose exec -T postgres psql -U ente -d postgres -c "create database ente_restore_test"
+docker compose exec -T postgres pg_restore -U ente -d ente_restore_test --no-owner < /tmp/ente-<datum>/ente_db.dump
+# zählen, z. B. select count(*) from users; / files; in ente_db und ente_restore_test vergleichen
+docker compose exec -T postgres psql -U ente -d postgres -c "drop database ente_restore_test"
+rm -rf /tmp/ente-<datum>*
+```
+
 Was wo gesichert ist:
 
 - **Datenbank und `.env`:** nachts auf die Storage Box, 30 Tage lang.
