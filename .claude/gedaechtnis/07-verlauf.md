@@ -59,3 +59,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **Token-Ablauf (20.12.2026):** `UPSTREAM_SYNC_TOKEN` läuft nach Julians Erinnerung schon am 19.01.2027 ab, nicht erst am 20.03.2027. To-do ans Ende von `06-offene-punkte.md` gesetzt, Datum auf GitHub noch zu prüfen.
 - **Mail an Ente (20.12.2026):** Anfrage zur festen 1000-Dateien-Grenze der Locker-Handy-App an den Ente-Support geschickt, mit Angebot eines Pull Requests. Antwort steht aus.
 - **Keine Personen im Repo (20.12.2026):** Mitglieder stehen im öffentlichen Repo nur noch mit ihrer Konto-ID; Namen, Adressen und Verwandtschaft entfernt. Regel in `04-arbeitsregeln.md`. Danach die letzten 6 Commits auf `main` bereinigt ersetzt (Inhalt gleich, neue Commit-Nummern). Ältere Klone müssen frisch ziehen.
+- **iPhone-Zugang (20.12.2026):** Termius-Schlüssel von Julians iPhone auf dem Server eingetragen (root).
