@@ -69,6 +69,7 @@
   <h2>Unser Versprechen</h2>
   <p class="gross">2 € im Monat = 100 GB</p>
   <p>Der Betreiber garantiert diesen Satz, egal wie viele mitmachen. Kein Gewinn, kein Abo-Trick – nur die Rechnung, fair geteilt.</p>
+  <p><strong>Überschuss geht an alle zurück:</strong> Sollte am Jahresende ein Überschuss übrig bleiben, erstatten wir ihn allen gleichmäßig pro eingezahltem Euro. Beispiel: Wer im Jahr 24 € bezahlt hat und wir erwirtschaften 10 Cent Überschuss pro Beitragseuro, bekommt am Jahresende 2,40 € zurück.</p>
 </section>
 
 <section>
@@ -101,7 +102,7 @@
     <tr><td>10 € im Monat</td><td class="r">120 €</td><td class="r">500 GB</td></tr>
   </table>
   <p>Diesen Anteil legen wir in Ente für jedes Konto als Obergrenze fest. So kann niemand mehr nehmen, als ihm zusteht, und niemand wird überrascht.</p>
-  <p><strong>Wer trägt das Risiko?</strong> Der Betreiber. Wir vergeben den Speicher zuerst und mieten dann so viel dazu, wie nötig ist. Jedes zusätzlich vergebene Terabyte kostet uns ca. 7,74 € im Monat und bringt bei 100 GB pro 2 € rund 20 € Beitrag ein. Es trägt sich also selbst und zahlt gut 12 € an die Fixkosten von ca. 13 € (Server, Sicherung, Domain). Ab etwa <strong>1,5 TB vergebenem Speicher</strong> (rund 29 € Beiträge im Monat) ist alles gedeckt. Wenn weniger zusammenkommt, legt der Betreiber drauf. Ein Überschuss bleibt nicht beim Betreiber, sondern geht an die Gruppe zurück, als Rücklage oder für günstigere Beiträge.</p>
+  <p><strong>Wer trägt das Risiko?</strong> Der Betreiber. Wir vergeben den Speicher zuerst und mieten dann so viel dazu, wie nötig ist. Jedes zusätzlich vergebene Terabyte kostet uns ca. 7,74 € im Monat und bringt bei 100 GB pro 2 € rund 20 € Beitrag ein. Es trägt sich also selbst und zahlt gut 12 € an die Fixkosten von ca. 13 € (Server, Sicherung, Domain). Ab etwa <strong>1,5 TB vergebenem Speicher</strong> (rund 29 € Beiträge im Monat) ist alles gedeckt. Wenn weniger zusammenkommt, legt der Betreiber drauf. Ein Überschuss bleibt nicht beim Betreiber, sondern wird gleichmäßig pro eingezahltem Euro an alle zurückerstattet (siehe „Unser Versprechen“).</p>
 </section>
 
 <section class="rechner">
@@ -127,7 +128,7 @@
   <h2>Je mehr mitmachen, desto besser für alle</h2>
   <ul>
     <li>Die Grundkosten (Server, Sicherung, Domain) sind immer gleich. Mehr Beiträge teilen sie auf mehr Schultern.</li>
-    <li>Ab etwa 1,5 TB vergebenem Speicher (ca. 29 € Beiträge im Monat) ist alles gedeckt. Darüber entsteht ein Überschuss, der an die Gruppe zurückgeht.</li>
+    <li>Ab etwa 1,5 TB vergebenem Speicher (ca. 29 € Beiträge im Monat) ist alles gedeckt. Darüber entsteht ein Überschuss, der gleichmäßig pro eingezahltem Euro an alle zurückerstattet wird.</li>
     <li>Wer mehr braucht, wählt einfach die nächste Stufe: 2, 4, 6, 8 oder 10 € im Monat.</li>
   </ul>
   <p class="hinweis">Die tatsächlichen Preise können sich ändern. Ein kleiner Puffer für Preiserhöhungen ist eingeplant.</p>
@@ -179,7 +180,7 @@
     document.getElementById('kost').textContent=eur(kosten);
     document.getElementById('saldo').textContent=(saldo>=0?'+ ':'− ')+eur(Math.abs(saldo));
     var txt='Vergeben werden '+(einnahmen*50).toLocaleString('de-DE')+' GB. ';
-    txt+=saldo>=0?'Die Beiträge decken die Kosten. Der Überschuss geht an die Gruppe zurück.':'Die Beiträge decken die Kosten noch nicht. Den Fehlbetrag trägt der Betreiber.';
+    txt+=saldo>=0?'Die Beiträge decken die Kosten. Der Überschuss wird an alle zurückerstattet.':'Die Beiträge decken die Kosten noch nicht. Den Fehlbetrag trägt der Betreiber.';
     document.getElementById('monat').textContent=txt;
   }
   ids.forEach(function(k){el[k].addEventListener('input',calc);});calc();
