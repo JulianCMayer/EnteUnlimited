@@ -32,10 +32,10 @@ type UsageController struct {
 }
 
 const softPhotosFileLimit = 50_000
-const lockerFreeFileLimit = 100_000 // self-hosted: raised from 100
-const lockerPaidFileLimit = 100_000 // self-hosted: raised from 1000
-const lockerFreeStorageLimit = 500 * 1024 * 1024 * 1024 // self-hosted: raised from 1 GB
-const lockerPaidStorageLimit = 500 * 1024 * 1024 * 1024 // self-hosted: raised from 10 GB
+const lockerFreeFileLimit = 100
+const lockerPaidFileLimit = 1000
+const lockerFreeStorageLimit = 1 * 1024 * 1024 * 1024
+const lockerPaidStorageLimit = 10 * 1024 * 1024 * 1024
 
 const hundredMBInBytes = 100 * 1024 * 1024
 

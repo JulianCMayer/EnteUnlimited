@@ -1,0 +1,125 @@
+# Code-Governance für EnteUnlimited
+
+Dieses Repository ist unsere eigene Kopie von [Ente](https://github.com/ente-io/ente) (Upstream). Wir betreiben damit einen eigenen Ente-Server für Familie und Freunde. Dieses Dokument legt fest, wie wir Ente-Code und unsere eigenen Ergänzungen sauber trennen, damit Updates und Security-Fixes von Ente jederzeit ohne Konflikte bei uns ankommen.
+
+Es ist zugleich die Anleitung für jede künftige Arbeit an diesem Repository, auch für Claude-Sessions. **Vor jeder Änderung lesen.**
+
+## Die Regeln in Kürze
+
+1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream.
+2. **Alles Eigene liegt in `unlimited/`.** Webseite, Doku, Skripte, Patches, Server-Konfiguration.
+3. **Konfiguration und Admin-Skripte vor Code.** Was sich über `museum.yaml`, Umgebungsvariablen oder die Ente-CLI einstellen lässt, wird so eingestellt.
+4. **Code-Änderungen nur als Patch, angewendet beim Bauen.** Patches liegen in `unlimited/patches/` und werden erst beim Bau des Docker-Images auf eine Kopie des Codes angewendet. Im Repository selbst bleibt der Ente-Code unverändert.
+5. **Upstream wird automatisch nachgezogen.** Ein nächtlicher Workflow merged `ente-io/ente` `main` in unseren `main`.
+
+## Aufbau
+
+```
+unlimited/
+├── GOVERNANCE.md          dieses Dokument
+├── KOSTENTEILUNG.md       Kostenrechnung und Speicherstufen (2 € = 100 GB)
+├── README.md              Kurzüberblick über den Ordner
+├── website/               die Community-Webseite (GitHub Pages)
+├── patches/
+│   └── server/            Patches für server/ (museum), nummeriert 0001-…, 0002-…
+└── scripts/
+    ├── apply-patches.sh   wendet alle Patches auf ein Verzeichnis an (oder prüft nur)
+    ├── build-server.sh    baut das museum-Docker-Image mit unseren Patches
+    └── set-quota.sh       setzt das Speicherkontingent eines Kontos nach Beitrag
+
+.github/workflows/
+├── unlimited-pages.yml          veröffentlicht unlimited/website/ auf GitHub Pages
+├── unlimited-upstream-sync.yml  holt nachts Ente-Updates und deaktiviert Ente-Workflows
+└── unlimited-patch-check.yml    prüft, dass die Patches noch passen und der Server baut
+```
+
+Die Workflows müssen in `.github/workflows/` liegen, weil GitHub sie nur dort findet. Das Präfix `unlimited-` macht sie als unsere kenntlich. Ente hat keine Dateien mit diesem Präfix, deshalb gibt es auch dort keine Konflikte.
+
+## Upstream-Sync
+
+- **Quelle:** `https://github.com/ente-io/ente`, Branch `main`.
+- **Ablauf:** `unlimited-upstream-sync.yml` läuft jede Nacht und lässt sich in GitHub unter *Actions* auch von Hand starten. Er holt Upstream, merged in unseren `main`, prüft die Patches (siehe unten) und pusht.
+- **Warum es konfliktfrei ist:** Wir ändern keine Ente-Datei. Ente ändert nichts in `unlimited/`. Ein Merge kann also nur dann scheitern, wenn diese Regel verletzt wurde. Dann ist die Regelverletzung der Fehler, nicht der Sync.
+- **Token:** GitHub verbietet dem Standard-Token (`GITHUB_TOKEN`), Dateien unter `.github/workflows/` zu ändern. Upstream ändert dort regelmäßig etwas. Der Sync braucht deshalb ein eigenes Token als Repository-Secret `UPSTREAM_SYNC_TOKEN`: ein *Fine-grained Personal Access Token* nur für dieses Repository mit den Rechten **Contents: Read and write** und **Workflows: Read and write**. Fehlt es, versucht der Workflow es mit dem Standard-Token. Das klappt, solange Upstream keine Workflow-Dateien ändert, und schlägt sonst mit einer klaren Meldung fehl.
+- **Fehler:** Schlägt der Sync fehl, schickt GitHub eine Mail an den Repository-Besitzer. Ente-Updates kommen dann erst wieder an, wenn das Problem behoben ist. Also zeitnah ansehen.
+
+### Ente-Workflows im Fork
+
+Das Ente-Repository bringt rund 60 eigene Workflows mit (Builds, Releases, Deployments auf Entes Infrastruktur, Übersetzungen, Linter). Bei uns sind sie nutzlos und teils schädlich, weil sie Secrets erwarten, die wir nicht haben, oder Minuten verbrauchen. Deshalb gilt:
+
+- **Alle Workflows, deren Datei nicht mit `unlimited-` beginnt, sind auf GitHub deaktiviert.** Die Dateien bleiben unverändert im Repository (Regel 1), sie laufen nur nicht.
+- Neue Workflows, die Upstream hinzufügt, sind auf GitHub zunächst **aktiv**. Der Sync-Workflow deaktiviert deshalb bei jedem Lauf zuerst alle Workflows ohne `unlimited-`-Präfix über die GitHub-API. Ein neuer Ente-Workflow ist also spätestens nach dem nächsten Sync wieder aus.
+- Von Hand geht das unter *Actions → Workflow auswählen → … → Disable workflow*.
+- Ente-Workflow-Dateien werden **nicht gelöscht oder geändert**, auch wenn sie stören. Sonst gäbe es bei jedem Sync Konflikte.
+
+## Konfiguration statt Code
+
+Bevor eine Code-Änderung erwogen wird, prüfen, ob es einen dieser Wege gibt:
+
+1. **`museum.yaml` / Umgebungsvariablen** des Servers (siehe Entes Self-Hosting-Doku unter `docs/docs/self-hosting/`).
+2. **Ente-CLI als Admin**, zum Beispiel `ente admin user update-subscription` für Speicherkontingente.
+3. **Eigene Skripte in `unlimited/scripts/`**, die die CLI oder die Admin-API aufrufen.
+
+Unsere eigene Server-Konfiguration (Docker-Compose, `museum.yaml` ohne Geheimnisse) gehört nach `unlimited/server/`. **Geheimnisse wie Passwörter, Schlüssel und Tokens kommen nie ins Repository.**
+
+## Speicherkontingent: 50 GB pro Euro
+
+Das ist die einzige fachliche Abweichung von Ente.
+
+- Jedes Mitglied zahlt in Stufen von 2 €: 2, 4, 6, 8, 10 € im Monat, auf Wunsch auch mehr.
+- **Pro 2 € gibt es 100 GB**, also 50 GB pro Euro: 2 € = 100 GB, 4 € = 200 GB, 10 € = 500 GB.
+- Das Kontingent gilt **gemeinsam für Photos und Locker**. Es gibt keine getrennten, künstlichen Grenzen pro App.
+- Gesetzt wird es pro Konto mit `unlimited/scripts/set-quota.sh <email> <euro>`. Das Skript rechnet den Beitrag in Speicher um und ruft die Ente-CLI auf.
+- Die Kostenrechnung dahinter steht in [KOSTENTEILUNG.md](KOSTENTEILUNG.md).
+
+### Warum dafür ein Patch nötig ist
+
+Ente zählt Locker getrennt: Der Server erlaubt in Locker nur 1 GB und 100 Dateien (Gratis-Konto) beziehungsweise 10 GB und 1000 Dateien (zahlendes Konto), und zwar zusätzlich zum Kontingent. Was in Locker liegt, wird bei der Photos-Grenze nicht mitgezählt. Per Admin gesetzte Kontingente gelten bei Ente als Gratis-Plan, unsere Mitglieder hätten in Locker also nur 1 GB. Das lässt sich nicht konfigurieren.
+
+Der Patch `unlimited/patches/server/0001-locker-teilt-kontingent.patch` ändert deshalb zwei Stellen in `server/`:
+
+- `pkg/controller/usage.go`: Locker bekommt keine eigene Grenze mehr. Uploads aus Photos und Locker werden gegen dasselbe Kontingent geprüft, und Locker-Dateien zählen dabei mit.
+- `pkg/controller/user/locker_usage.go`: Die Locker-App bekommt als Grenze das gemeinsame Kontingent und die gemeinsame Belegung gemeldet.
+
+Grenze der Lösung: Die offiziellen Ente-Apps aus den App-Stores haben eigene, fest eingebaute Prüfungen. Die Locker-App erlaubt bei selbst betriebenen Servern höchstens etwa 1000 Dateien pro Konto. Das können wir ohne eigene Apps nicht ändern. Die Speichergrenze prüfen die Apps dagegen über das Kontingent, das passt.
+
+## Patches
+
+- **Ort:** `unlimited/patches/<ordner>/NNNN-kurzer-name.patch`, wobei `<ordner>` der Ente-Ordner ist, auf den der Patch wirkt (zurzeit nur `server`). Patches werden in Nummernreihenfolge angewendet.
+- **Format:** normales `git diff` relativ zur Wurzel des Repositorys (Pfade `a/server/...`, `b/server/...`).
+- **Anwenden:** Nur beim Bauen. `unlimited/scripts/build-server.sh` kopiert `server/` in ein temporäres Verzeichnis, wendet die Patches dort an und baut daraus das Docker-Image. Im Repository bleibt der Ente-Code unverändert.
+- **Wenn ein Patch nach einem Ente-Update nicht mehr passt:** Der Sync und `unlimited-patch-check.yml` schlagen fehl, und der Server-Build bricht ab, statt still etwas Falsches zu bauen. Der laufende Server bleibt dabei auf dem alten Image.
+- **So wird ein Patch erstellt oder erneuert:**
+
+  ```sh
+  git switch -c patch-arbeit
+  unlimited/scripts/apply-patches.sh .          # bestehende Patches anwenden (falls vorhanden)
+  # ... Änderungen in server/ machen, bauen und testen ...
+  git diff -- server/pkg/controller/usage.go > unlimited/patches/server/0001-locker-teilt-kontingent.patch
+  git checkout -- server                         # Ente-Dateien wieder auf Upstream-Stand
+  git switch main && git branch -D patch-arbeit
+  ```
+
+  Danach nur die Patch-Datei committen, nie die geänderte Ente-Datei.
+- **Patches klein halten.** Ein Patch soll eine Sache tun und kurz kommentieren, warum (Kommentar mit `unlimited:` im Code). Je kleiner, desto seltener bricht er bei Ente-Updates.
+- **Vor jedem neuen Patch fragen:** Geht es auch über Konfiguration oder die CLI? Gibt es das bei Ente vielleicht schon oder bald? Lohnt ein Issue oder Pull Request bei Ente, damit der Patch überflüssig wird?
+
+## Server bauen und betreiben
+
+```sh
+unlimited/scripts/build-server.sh            # baut das Image ente-unlimited/museum:latest
+```
+
+Das Image ersetzt in der Docker-Compose-Datei des Servers das offizielle `ghcr.io/ente-io/server`. Nach einem Ente-Update wird neu gebaut und der Container neu gestartet.
+
+## Webseite
+
+Die Community-Webseite liegt in `unlimited/website/` und wird bei jedem Push auf `main`, der diesen Ordner ändert, von `unlimited-pages.yml` auf GitHub Pages veröffentlicht. Die Adresse bleibt `https://juliancmayer.github.io/EnteUnlimited/`.
+
+## Checkliste für jede Änderung
+
+- [ ] Liegt alles Geänderte in `unlimited/` oder in `.github/workflows/unlimited-*.yml`?
+- [ ] `git diff --stat upstream/main -- . ':!unlimited' ':!.github/workflows/unlimited-*'` ist leer (Ente-Dateien unverändert).
+- [ ] Code-Änderung an Ente nötig? Dann als Patch in `unlimited/patches/` und `unlimited/scripts/apply-patches.sh --check .` läuft durch.
+- [ ] Keine Geheimnisse im Repository.
+- [ ] Doku in `unlimited/` angepasst, wenn sich am Verfahren etwas ändert.

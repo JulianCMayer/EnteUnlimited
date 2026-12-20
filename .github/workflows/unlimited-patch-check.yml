@@ -1,0 +1,60 @@
+name: "Unlimited: Patches prüfen"
+
+# Prüft, dass unsere Patches (unlimited/patches/) noch auf den Ente-Code
+# passen und der gepatchte Server baut und seine Tests besteht.
+# Siehe unlimited/GOVERNANCE.md.
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - ".github/workflows/unlimited-patch-check.yml"
+            - "unlimited/patches/**"
+            - "unlimited/scripts/**"
+            - "server/**"
+    pull_request:
+        paths:
+            - ".github/workflows/unlimited-patch-check.yml"
+            - "unlimited/patches/**"
+            - "unlimited/scripts/**"
+            - "server/**"
+    workflow_dispatch:
+    workflow_call:
+        inputs:
+            ref:
+                description: "Branch oder Commit, der geprüft wird"
+                type: string
+                default: ""
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ inputs.ref }}
+                  persist-credentials: false
+
+            - name: Apply patches to a copy of server/
+              run: |
+                  work="$RUNNER_TEMP/patched"
+                  mkdir -p "$work"
+                  cp -a server "$work/server"
+                  unlimited/scripts/apply-patches.sh "$work"
+                  echo "PATCHED=$work/server" >> "$GITHUB_ENV"
+
+            - name: Setup go
+              uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+              with:
+                  go-version-file: server/go.mod
+                  cache-dependency-path: server/go.sum
+
+            - name: Build and test patched server
+              working-directory: ${{ env.PATCHED }}
+              run: |
+                  go build ./...
+                  go test ./pkg/controller/
