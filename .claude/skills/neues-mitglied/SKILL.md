@@ -75,7 +75,7 @@ Zeigt alle Konten mit ID, E-Mail und Anlagedatum. Das neue Konto muss dort stehe
 
 ## Schritt 5: Kontingent setzen
 
-Ein neues Konto hat nur **10 GB**. Das Kontingent richtet sich nach dem Speicherbeitrag: **1 € = 100 GB**, der Grundbeitrag von 1 € zählt nicht mit. Es gilt für Photos und Locker gemeinsam.
+Ein neues Konto startet mit **100 GB** (unser Patch 0002, seit 20.12.2026) und kann sofort hochladen. Das Kontingent richtet sich nach dem Speicherbeitrag: **1 € = 100 GB**, der Grundbeitrag von 1 € zählt nicht mit. Es gilt für Photos und Locker gemeinsam.
 
 Einmalig vorher: Die Ente-CLI muss mit dem **Admin-Konto** angemeldet sein (ID `1580559962386438`, nicht mit Julians Nutzerkonto):
 
@@ -94,7 +94,7 @@ unlimited/scripts/set-quota.sh anna@example.com 2
 - `anna@example.com`: die Adresse des Mitglieds
 - `2`: Speicherbeitrag in Euro, also 200 GB
 
-Die CLI zeigt alt → neu (`Storage: 10 GB -> 200 GB`) und fragt nach. Mit `y` bestätigen. `Plan free` und `Expires 2126-…` sind richtig so: Ente rechnet nichts ab, die Beiträge sammeln wir selbst.
+Die CLI zeigt alt → neu (`Storage: 100 GB -> 200 GB`) und fragt nach. Mit `y` bestätigen. `Plan free` und `Expires 2126-…` sind richtig so: Ente rechnet nichts ab, die Beiträge sammeln wir selbst.
 
 ## Schritt 6: Mitglieder zählen
 
@@ -116,7 +116,7 @@ Die Apps sind die normalen Apps von ente. Entscheidung Julian (20.12.2026): **bi
 - **Abo / Speicher kaufen** (hinter der Speicheranzeige): nichts kaufen. Ein Kauf ginge über Google Play oder App Store an ente, unser Server merkt davon nichts, es gibt keinen Speicher dazu. Mehr Speicher: Julian fragen, dann Schritt 5.
 - **„Familie“:** funktioniert auf unserem Server (er wertet alle Konten als bezahlt, `IsLikelySelfHosted`), aber Mitglieder nutzen dann den Speicher des Einladenden statt ihres eigenen Kontingents. Nicht nutzen; zum Teilen geteilte Alben. Gemeinsamer Haushalts-Speicher nur nach Absprache mit Julian.
 - **„Empfehlungen“:** bringt keinen Speicher (Bonus gibt es nur bei einem Kauf bei ente).
-- **Speicheranzeige 10 GB:** normal, bis Schritt 5 erledigt ist.
+- **Speicheranzeige 100 GB:** normal, bis Schritt 5 erledigt ist.
 - **Locker am Handy „x von 1000“:** fest in der Handy-App eingebaut, nicht änderbar. Für mehr Dateien `locker.enten.download` im Browser.
 
 ## Andere Codes
