@@ -67,21 +67,23 @@ You can import your pictures from Google Takeout or from other services to Ente 
 
 You can import your codes from other authenticator providers to Ente Auth. Check out our [migration guide](/auth/migration/) for more information.
 
-## Kostenteilung: 1 € = 100 GB {#kostenteilung}
+## Kostenteilung: 2 € = 100 GB {#kostenteilung}
 
-Bei unserer Community-Instanz zahlt niemand ein Abo bei Ente. Der Betreiber garantiert: **1 € im Monat = 100 GB Speicher**, egal wie viele mitmachen. Wir teilen die Betriebskosten über die Beiträge der Mitglieder. Es gibt keinen Gewinn.
+Bei unserer Community-Instanz zahlt niemand ein Abo bei Ente. Der Betreiber garantiert: **2 € im Monat = 100 GB Speicher**, egal wie viele mitmachen. Wir teilen die Betriebskosten über die Beiträge der Mitglieder. Es gibt keinen Gewinn.
 
 ### Das Prinzip
 
-Jedes Mitglied wählt eine Stufe: **2 €, 5 € oder 10 € im Monat** (jährlich 24 €, 60 € oder 120 €).
+Jedes Mitglied wählt eine Stufe: **2, 4, 6, 8 oder 10 € im Monat** (jährlich 24, 48, 72, 96 oder 120 €).
 
 | Beitrag | Pro Jahr | Speicher |
 | ------- | -------- | -------- |
-| 2 € im Monat | 24 € | 200 GB |
-| 5 € im Monat | 60 € | 500 GB |
-| 10 € im Monat | 120 € | 1.000 GB |
+| 2 € im Monat | 24 € | 100 GB |
+| 4 € im Monat | 48 € | 200 GB |
+| 6 € im Monat | 72 € | 300 GB |
+| 8 € im Monat | 96 € | 400 GB |
+| 10 € im Monat | 120 € | 500 GB |
 
-- **Vergebener Speicher** = 100 GB × Summe aller monatlichen Beiträge
+- **Vergebener Speicher** = 50 GB × Summe aller monatlichen Beiträge (in Euro)
 - Der Speicher wird passend zur Vergabe gemietet. Das Risiko trägt der Betreiber.
 
 ### Die Kosten
@@ -97,8 +99,8 @@ Die Fixkosten (Server mit Sicherung 8,44 €, Datenbank-Sicherung 3,81 €, Doma
 
 ### Wie sich die Kosten verteilen
 
-- Jedes zusätzlich vergebene TB kostet ca. 7,74 € und bringt bei 100 GB pro Euro 10 € Beitrag ein. Es trägt sich selbst und zahlt gut 2 € an die Fixkosten.
-- Ab ca. **6 TB vergebenem Speicher** (rund 60 € Beiträge im Monat) ist alles gedeckt.
+- Jedes zusätzlich vergebene TB kostet ca. 7,74 € und bringt bei 100 GB pro 2 € rund 20 € Beitrag ein. Es trägt sich selbst und zahlt gut 12 € an die Fixkosten.
+- Ab ca. **1,5 TB vergebenem Speicher** (rund 29 € Beiträge im Monat) ist alles gedeckt.
 - Kommt weniger zusammen, legt der Betreiber drauf (im schlimmsten Fall etwa 21 € im Monat).
 - Ein Überschuss bleibt nicht beim Betreiber, sondern geht an die Gruppe zurück, als Rücklage oder für günstigere Beiträge.
 - Bei sehr vielen Mitgliedern kann ein größerer Server nötig werden, das kostet ein paar Euro mehr.
@@ -110,10 +112,10 @@ Die Werte sind gerundet und gelten für den Stand der Kostenrechnung. Ändern si
 Damit niemand mehr als seinen Anteil belegt, setzen wir die Grenze entsprechend dem Beitrag für jedes Konto auf dem Server selbst. Das geht mit dem [Ente CLI](/cli/admin#change-a-free-subscription) als Admin:
 
 ```sh
-ente admin user update-subscription alice@example.com --storage 200GB --account home-server
+ente admin user update-subscription alice@example.com --storage 100GB --account home-server
 ```
 
-- `--storage` ist der Speicheranteil des Mitglieds, also 100 GB × Monatsbeitrag (bei 2 € sind es 200 GB, bei 5 € `--storage 500GB`, bei 10 € `--storage 1000GB`).
+- `--storage` ist der Speicheranteil des Mitglieds, also 50 GB × Monatsbeitrag in Euro (bei 2 € sind es 100 GB, bei 4 € `--storage 200GB`, bei 10 € `--storage 500GB`).
 - Mit `--expires 2027-12-31` kann zusätzlich ein Ablaufdatum gesetzt werden, zum Beispiel passend zum Beitragsjahr. Ohne diese Angabe bleibt der bisherige Wert.
 - Wer sein Limit erreicht hat, kann nichts mehr hochladen, bis Platz frei wird. So kann kein Konto über seine Grenze hinausgehen.
 
