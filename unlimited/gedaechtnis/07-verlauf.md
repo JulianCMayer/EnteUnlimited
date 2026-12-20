@@ -31,3 +31,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **Standort Nürnberg, Bucket angelegt (20.12.2026):** Entscheidung: alles in Nürnberg (`nbg1`), wo der Server schon steht. Bucket `enten-download` (statt `enten-fotos`, weil er auch Locker-Dateien aufnimmt; Name passend zur Domain). `museum.yaml`, `.env.example` und Doku auf `nbg1` umgestellt.
 - **Storage Box verschoben (20.12.2026):** Zum Ausprobieren erst ohne eigenes Backup (nur Hetzner-Server-Backups). Storage Box kommt, bevor echte Daten draufkommen.
 - **Ente läuft (20.12.2026):** Image auf dem Server gebaut, `.env` angelegt, CORS gesetzt, Compose gestartet, `/ping` antwortet über HTTPS.
+- **Administration (20.12.2026):** Neue Datei `10-administration.md` (Admin-Sicht, DB-Zugang per psql/SSH-Tunnel, Tabellen). Wunsch von Julian: Postgres-Datenbank auswerten.

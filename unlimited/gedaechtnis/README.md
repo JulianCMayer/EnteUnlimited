@@ -16,6 +16,7 @@ Stand: 20.12.2026. Gepflegt von Julian (GitHub: `GeckoC90`, Repo-Besitzer `Julia
 | [06-offene-punkte.md](06-offene-punkte.md) | Was noch zu tun ist |
 | [07-verlauf.md](07-verlauf.md) | Chronik: was wann und warum entschieden wurde |
 | [08-links.md](08-links.md) | Wichtige Links und Orte |
+| [10-administration.md](10-administration.md) | Administration: was Admins sehen, Datenbank-Zugang, To-dos |
 | [09-konzept-selfhosted-backend.md](09-konzept-selfhosted-backend.md) | Konzept und Repo-Prüfung „Self-hosted Ente-Backend“ (aus dem früheren Claude Doc; Abschnitt 10 überholt) |
 
 ## Wo liegt was im Repo

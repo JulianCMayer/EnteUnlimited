@@ -9,6 +9,10 @@
 5. **GitHub-Actions-Workflows bauen** (Update einspielen, Status prüfen, Backup anstoßen, Konto anlegen), sobald der Server läuft; SSH-Schlüssel als Secret.
 6. **`UPSTREAM_SYNC_TOKEN` erneuern vor dem 20.03.2027.**
 
+## Administration
+
+- **Datenbank auswerten** (Julian, Postgres kennenlernen): siehe [10-administration.md](10-administration.md#to-do-administration).
+
 ## Weitere Punkte
 
 - **Überschuss:** Entscheidung offen (Spende an ente / Auszahlung / günstigere 100 GB).
