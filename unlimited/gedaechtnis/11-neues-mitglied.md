@@ -63,6 +63,8 @@ Claude zeigt Julian **Empfänger, Betreff und Text** und sendet erst nach seinem
    unlimited/scripts/set-quota.sh anna@example.com 2      # 200 GB
    ```
 
+   Ohne diesen Schritt hat ein neues Konto nur **10 GB** (Standard bei eigenem Server, Ablauf nach 100 Jahren). Die CLI zeigt vorher alt → neu und fragt nach; mit `y` bestätigen.
+
 2. **Mitglieder zählen:** `ente admin user list --all --account home-server`. Beim 25. Konto Registrierung schließen: `ENTE_INTERNAL_DISABLE_REGISTRATION=true` in der `.env` auf dem Server, dann `docker compose --profile web up -d`.
 3. Mitglied und Beitrag in Julians Übersicht eintragen (wo genau: noch offen).
 
