@@ -54,21 +54,26 @@ Die erste Storage Box (BX11, 1 TB) gehört zu den Fixkosten. Solange die Foto-Si
 
 ## Die Treppe in Zahlen
 
-Speicherkosten (Object Storage plus Foto-Box ohne die erste Box) gegen Speicherbeiträge zu 10 € pro TB. „Halb“ heißt: das TB ist zur Hälfte vergeben, „voll“: es ist ganz vergeben.
+Speicherkosten (Object Storage plus Foto-Box ohne die erste Box) gegen Speicherbeiträge zu 10 € pro TB. Gerechnet wird ohne Fixkosten und ohne Grundbeitrag, nur Speicher gegen Speicher. Das jeweils letzte TB kann unterschiedlich gefüllt sein, deshalb zeigt die Tabelle zwei Fälle:
 
-| Vergeben bis | Object Storage | Storage Box (zusätzlich) | Kosten | Beiträge halb | Beiträge voll |
-| ------------ | -------------- | ------------------------ | ------ | ------------- | ------------- |
-| 1 TB | 7,72 € | 0 € | 7,72 € | 5 € | 10 € |
-| 2 TB | 15,46 € | 9,16 € | 24,62 € | 15 € | 20 € |
-| 3 TB | 23,20 € | 9,16 € | 32,36 € | 25 € | 30 € |
-| 4 TB | 30,94 € | 9,16 € | 40,10 € | 35 € | 40 € |
-| 5 TB | 38,68 € | 9,16 € | 47,84 € | 45 € | 50 € |
-| 6 TB | 46,42 € | 20,94 € | 67,36 € | 55 € | 60 € |
-| 7 TB | 54,16 € | 20,94 € | 75,10 € | 65 € | 70 € |
-| 8 TB | 61,90 € | 20,94 € | 82,84 € | 75 € | 80 € |
-| 9 TB | 69,64 € | 20,94 € | 90,58 € | 85 € | 90 € |
-| 10 TB | 77,38 € | 20,94 € | 98,32 € | 95 € | 100 € |
-| 11 TB | 85,12 € | 44,50 € | 129,62 € | 105 € | 110 € |
+- **Halb:** Das letzte TB ist erst zur Hälfte vergeben (Auslastung 50 %). Beispiel 2 TB: 1,5 TB vergeben, also Speicherbeiträge von **15 €**.
+- **Voll:** Das letzte TB ist ganz vergeben (Auslastung 100 %). Beispiel 2 TB: 2 TB vergeben, also Speicherbeiträge von **20 €**.
+
+Die Kosten sind in beiden Fällen gleich, weil Hetzner immer das ganze angefangene TB berechnet. Der **Saldo** ist Beiträge minus Kosten. Ein Minus ist eine **Unterdeckung** (der Betreiber legt drauf), ein Plus ein **Überschuss**. Rechenbeispiel 2 TB: Kosten 24,62 €. Bei 15 € Beiträgen fehlen 9,62 € (halb), bei 20 € fehlen 4,62 € (voll).
+
+| Vergeben bis | Object Storage | Storage Box (zusätzlich) | Kosten | Beiträge halb | Saldo halb | Beiträge voll | Saldo voll |
+| ------------ | -------------- | ------------------------ | ------ | ------------- | ---------- | ------------- | ---------- |
+| 1 TB | 7,72 € | 0 € | 7,72 € | 5 € | −2,72 € | 10 € | +2,28 € |
+| 2 TB | 15,46 € | 9,16 € | 24,62 € | 15 € | −9,62 € | 20 € | −4,62 € |
+| 3 TB | 23,20 € | 9,16 € | 32,36 € | 25 € | −7,36 € | 30 € | −2,36 € |
+| 4 TB | 30,94 € | 9,16 € | 40,10 € | 35 € | −5,10 € | 40 € | −0,10 € |
+| 5 TB | 38,68 € | 9,16 € | 47,84 € | 45 € | −2,84 € | 50 € | +2,16 € |
+| 6 TB | 46,42 € | 20,94 € | 67,36 € | 55 € | −12,36 € | 60 € | −7,36 € |
+| 7 TB | 54,16 € | 20,94 € | 75,10 € | 65 € | −10,10 € | 70 € | −5,10 € |
+| 8 TB | 61,90 € | 20,94 € | 82,84 € | 75 € | −7,84 € | 80 € | −2,84 € |
+| 9 TB | 69,64 € | 20,94 € | 90,58 € | 85 € | −5,58 € | 90 € | −0,58 € |
+| 10 TB | 77,38 € | 20,94 € | 98,32 € | 95 € | −3,32 € | 100 € | +1,68 € |
+| 11 TB | 85,12 € | 44,50 € | 129,62 € | 105 € | −24,62 € | 110 € | −19,62 € |
 
 Die Beiträge liegen bei voller Vergabe ungefähr auf den Kosten und bei halber Vergabe darunter. Im Mittel bleibt eine Lücke von ca. 7 € im Monat. Genau diese Lücke deckt der Grundbeitrag zusätzlich zu den 12,65 € Fixkosten. Das macht zusammen ca. 20 €, also etwa **20 Mitglieder** mit 1 € Grundbeitrag. Ab dieser Größe geht die Beitragsgerade ungefähr mittig durch die Stufen. Darunter legt der Betreiber drauf.
 
