@@ -1,0 +1,14 @@
+diff --git a/server/ente/billing.go b/server/ente/billing.go
+index 423a65feae..8664bded90 100644
+--- a/server/ente/billing.go
++++ b/server/ente/billing.go
+@@ -10,7 +10,8 @@ import (
+ )
+ 
+ const (
+-	FreePlanStorage       int64 = 10 * 1024 * 1024 * 1024
++	// unlimited: new accounts start with 100 GB instead of 10 GB.
++	FreePlanStorage       int64 = 100 * 1024 * 1024 * 1024
+ 	FreePlanProductID           = "free"
+ 	FreePlanTransactionID       = "none"
+ 	TrialPeriodDuration         = 100

@@ -74,7 +74,7 @@ Unsere eigene Server-Konfiguration (Docker-Compose, `museum.yaml` ohne Geheimnis
 
 ## Speicherkontingent: 100 GB pro Euro
 
-Das ist die einzige fachliche Abweichung von Ente.
+Das ist, zusammen mit dem Startkontingent (siehe unten), die einzige fachliche Abweichung von Ente.
 
 - **Limit: höchstens 25 Mitglieder (Konten)**, vorerst und generell. Bei Erreichen schließen wir die Registrierung (`ENTE_INTERNAL_DISABLE_REGISTRATION=true`). Eine Anhebung entscheiden wir gemeinsam.
 - Jedes Mitglied zahlt einen Grundbeitrag von 1 € im Monat plus den Speicherbeitrag (z. B. 1, 2, 5, 10 €, jeder volle Euro geht).
@@ -93,6 +93,10 @@ Der Patch `unlimited/patches/server/0001-locker-teilt-kontingent.patch` ändert 
 - `pkg/controller/user/locker_usage.go`: Die Locker-App bekommt als Grenze das gemeinsame Kontingent und die gemeinsame Belegung gemeldet.
 
 Grenze der Lösung: Die offiziellen Ente-Apps prüfen auch selbst, übernehmen aber die Werte des Servers. Die Locker-Web-App sperrt nach `fileLimit` und Kontingent vom Server (im Code geprüft, 20.12.2026); ihre Konstanten 1000 Dateien / 10 GB wählen nur den Fehlertext. Die **Locker-Handy-App** dagegen hat die Grenze fest eingebaut: 1000 Dateien pro Konto (`mobile/packages/accounts/lib/models/user_details.dart`, `_lockerFileLimitPaid`; bei eigenen Servern hebt sie die 100 für Gratis-Konten auf 1000). Sie zeigt „x von 1000“ und blockiert Uploads ab 1000, egal was der Server meldet. Ändern ginge nur mit einer selbst gebauten App. Ausweg: größere Mengen über `locker.enten.download` im Browser hochladen, dort gilt die Server-Grenze. Speicher prüft auch die Handy-App über das Kontingent. Fest bleibt überall 10 GB pro Einzeldatei.
+
+### Startkontingent für neue Konten
+
+Neue Konten starten mit **100 GB** statt der 10 GB von Ente, damit Mitglieder sofort hochladen können, bevor Julian ihr Kontingent mit `set-quota.sh` setzt. Der Wert ist im Server fest eingebaut (`server/ente/billing.go`, `FreePlanStorage`) und nicht konfigurierbar, deshalb der Patch `unlimited/patches/server/0002-startkontingent-100-gb.patch`. Bestehende Konten ändert er nicht.
 
 ## Patches
 
