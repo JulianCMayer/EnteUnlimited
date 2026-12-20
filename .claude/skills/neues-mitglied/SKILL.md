@@ -25,10 +25,12 @@ Alle Befehle laufen auf Julians Laptop (T14s) im Repo-Ordner `~/Repo/JulianCMaye
 
 Das Mitglied macht das selbst:
 
-- **App (Ente Photos oder Locker):** Auf dem Startbildschirm 7-mal tippen, als Server `https://api.enten.download` eintragen, dann „Konto erstellen“.
+- **App (Ente Photos oder Locker):** Auf dem Startbildschirm 7-mal tippen, als Server `https://api.enten.download` eintragen, **mit `https://`** (ohne hängt die App beim Verbinden), dann „Konto erstellen“ oder bei bestehendem Konto „Anmelden“.
 - **Browser:** `https://fotos.enten.download` öffnen, „Signup“.
 
 E-Mail und Passwort eingeben. Die App wartet dann auf den Bestätigungscode.
+
+**Passwort-Trick:** Wer sich zuerst im Browser auf `fotos.enten.download` registriert, hat das Passwort im Passwortmanager unter `enten.download` gespeichert. Die Handy-App gehört aber zu Ente und wird mit `ente.io` verknüpft, das automatische Ausfüllen schlägt das Passwort dort deshalb nicht vor. Lösung: Passwort im Passwortmanager öffnen, kopieren und in der App einfügen (oder beim ersten App-Login einen zweiten Eintrag für die App speichern lassen). Das allen Mitgliedern gleich mitsagen.
 
 ## Schritt 2: Code aus dem Log holen
 
