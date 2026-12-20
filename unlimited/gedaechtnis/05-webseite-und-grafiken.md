@@ -1,0 +1,26 @@
+# Webseite, Logos und Grafiken
+
+## Webseite
+
+- Live: <https://juliancmayer.github.io/EnteUnlimited/> (Quelle `unlimited/website/index.html`, Deploy per `unlimited-pages.yml` bei jedem Push auf `main`, der den Ordner ändert).
+- Aufbau: Kopf mit Entenmarsch-Logo und Cloud-Grafik; weiße Box „Worum geht es?“ (Anrede „An meine Familie, Freunde meiner Familie und die Familien meiner Freunde“, Vorstellung, Angebot); „Wie funktioniert es?“ (Ente als Grundlage, Photos/Locker/Auth mit App-Store- und Play-Store-Symbolen); Kosten mit Treppe, Rechner und Break-even-Grafik; „Mach mit“ als mailto-Link; Hetzner-Links (Server, Object Storage, Storage Box, Rechenzentren in der EU/Falkenstein); Kudos an Ente mit englischem Abschnitt.
+- Persönlicher Ton, Ich-Form; „Ich oder einer meiner Admins sorgen dafür“. Aus „Betreiber“ wurde „ich“.
+- Die zwei gelben Slogans unter dem Logo wurden wieder entfernt.
+- Die Seite `https://juliancmayer.github.io/` ist eine schlichte Linkliste aller öffentlichen Projekte (separates Repo `JulianCMayer.github.io`).
+
+## Logos und Grafiken
+
+Alle Entwürfe liegen unter `unlimited/assets/` (SVG plus PNG-Vorschauen):
+
+| Ordner | Inhalt |
+| --- | --- |
+| `assets/logo/familien-logo*.svg` | Europäisch-deutsche Familien-Ente (EU-Sterne, Fahnen), Versionen v1–v7; die Seite nutzte zuletzt diese Linie |
+| `assets/logo/entenmarsch*/` | Entenmarsch-Entwürfe: vorne die IT-Ente mit Krawatte und Brille, dahinter Oma, Opa mit Stock, Kinder und Freunde; v4 enthält `generator.py` und `entenmarsch-cloud.svg` (Entenschlange vor der Cloud, aktuelles Header-Bild) |
+| `assets/grafik/` | „Sichere Cloud“: Wolke mit Schloss, darin Aktenschrank „Locker“, Fotogalerie „Photos“ und Schlüssel „Auth“; Varianten A–C |
+| `assets/preise/treppe-neu.png` | Break-even-Treppe der gestaffelten Preisvariante (überholt, Rechenbasis siehe `02-…`) |
+
+Die im Betrieb verwendeten Dateien liegen in `unlimited/website/` (`logo.svg`, `entenmarsch-cloud.svg`, `sichere-cloud.svg`, Store-Badges).
+
+## Gestaltungswünsche
+
+Einfach, gezeichnet, simplifiziert; Logo soll auch klein funktionieren; Familienaspekt, Zero-Knowledge, kein kommerzielles Angebot; Boxen einheitlich weiß; Ente (das Unternehmen) im Fließtext kleingeschrieben.

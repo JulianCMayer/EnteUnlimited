@@ -6,7 +6,7 @@ Es ist zugleich die Anleitung für jede künftige Arbeit an diesem Repository, a
 
 ## Die Regeln in Kürze
 
-1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream.
+1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream. Einzige Ausnahme: die kleine `CLAUDE.md` im Root, die auf `unlimited/gedaechtnis/` verweist (Ente hat keine; legt Ente je eine an, zugunsten von Ente auflösen und den Verweis nach `unlimited/` verlegen).
 2. **Alles Eigene liegt in `unlimited/`.** Webseite, Doku, Skripte, Patches, Server-Konfiguration.
 3. **Konfiguration und Admin-Skripte vor Code.** Was sich über `museum.yaml`, Umgebungsvariablen oder die Ente-CLI einstellen lässt, wird so eingestellt.
 4. **Code-Änderungen nur als Patch, angewendet beim Bauen.** Patches liegen in `unlimited/patches/` und werden erst beim Bau des Docker-Images auf eine Kopie des Codes angewendet. Im Repository selbst bleibt der Ente-Code unverändert.
@@ -19,6 +19,8 @@ unlimited/
 ├── GOVERNANCE.md          dieses Dokument
 ├── KOSTENTEILUNG.md       Kostenrechnung, Grundbeitrag und Speicherstufen
 ├── README.md              Kurzüberblick über den Ordner
+├── gedaechtnis/           Projektwissen, Entscheidungen, offene Punkte (Markdown)
+├── assets/                Logos, Grafiken, Preisbild (Entwürfe und Varianten)
 ├── website/               die Community-Webseite (GitHub Pages)
 ├── patches/
 │   └── server/            Patches für server/ (museum), nummeriert 0001-…, 0002-…
