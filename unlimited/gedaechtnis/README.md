@@ -17,7 +17,7 @@ Stand: 20.12.2026. Gepflegt von Julian (GitHub: `GeckoC90`, Repo-Besitzer `Julia
 | [07-verlauf.md](07-verlauf.md) | Chronik: was wann und warum entschieden wurde |
 | [08-links.md](08-links.md) | Wichtige Links und Orte |
 | [10-administration.md](10-administration.md) | Administration: was Admins sehen, Datenbank-Zugang, To-dos |
-| [11-neues-mitglied.md](11-neues-mitglied.md) | **Ablauf: neues Mitglied** (Code aus dem Log, Mail nach Freigabe, Kontingent, Limit 25) |
+| [11-neues-mitglied.md](11-neues-mitglied.md) | Entscheidungen zur Aufnahme neuer Mitglieder; der Ablauf selbst ist der Skill [`../skills/neues-mitglied/SKILL.md`](../skills/neues-mitglied/SKILL.md) |
 | [09-konzept-selfhosted-backend.md](09-konzept-selfhosted-backend.md) | Konzept und Repo-Prüfung „Self-hosted Ente-Backend“ (aus dem früheren Claude Doc; Abschnitt 10 überholt) |
 
 ## Wo liegt was im Repo
@@ -26,6 +26,7 @@ Stand: 20.12.2026. Gepflegt von Julian (GitHub: `GeckoC90`, Repo-Besitzer `Julia
 - `unlimited/KOSTENTEILUNG.md`: die maßgebliche Kostenrechnung (Zahlen im Zweifel dort nachsehen).
 - `unlimited/server/README.md`: Anleitung zum Server (Hetzner, Docker, Backup).
 - `unlimited/website/`: die Community-Webseite.
+- `unlimited/skills/`: Abläufe als Claude-Code-Skills (lesbar für Menschen, über `.claude/skills` automatisch erkannt). Bisher: `neues-mitglied`.
 - `unlimited/assets/`: Logos, Grafiken und Preisbild aus dem früheren Projekt (Entwürfe und Varianten).
 - `CLAUDE.md` im Repo-Root verweist auf diesen Ordner, damit jede Claude-Code-Sitzung ihn automatisch lädt.
 

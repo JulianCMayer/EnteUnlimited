@@ -6,8 +6,8 @@ Es ist zugleich die Anleitung für jede künftige Arbeit an diesem Repository, a
 
 ## Die Regeln in Kürze
 
-1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream. Einzige Ausnahme: die kleine `CLAUDE.md` im Root, die auf `unlimited/gedaechtnis/` verweist (Ente hat keine; legt Ente je eine an, zugunsten von Ente auflösen und den Verweis nach `unlimited/` verlegen).
-2. **Alles Eigene liegt in `unlimited/`.** Webseite, Doku, Skripte, Patches, Server-Konfiguration.
+1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream. Einzige Ausnahmen: die kleine `CLAUDE.md` im Root, die auf `unlimited/gedaechtnis/` verweist, und der Verweis (Symlink) `.claude/skills` → `unlimited/skills/`, damit Claude Code unsere Skills findet. Ente hat beides nicht; legt Ente je eines davon an, zugunsten von Ente auflösen und den Verweis nach `unlimited/` verlegen.
+2. **Alles Eigene liegt in `unlimited/`.** Webseite, Doku, Skripte, Patches, Server-Konfiguration, Skills (`unlimited/skills/<name>/SKILL.md`).
 3. **Konfiguration und Admin-Skripte vor Code.** Was sich über `museum.yaml`, Umgebungsvariablen oder die Ente-CLI einstellen lässt, wird so eingestellt.
 4. **Code-Änderungen nur als Patch, angewendet beim Bauen.** Patches liegen in `unlimited/patches/` und werden erst beim Bau des Docker-Images auf eine Kopie des Codes angewendet. Im Repository selbst bleibt der Ente-Code unverändert.
 5. **Upstream wird automatisch nachgezogen.** Ein nächtlicher Workflow merged `ente-io/ente` `main` in unseren `main`.
