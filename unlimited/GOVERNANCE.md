@@ -66,12 +66,12 @@ Bevor eine Code-Änderung erwogen wird, prüfen, ob es einen dieser Wege gibt:
 
 Unsere eigene Server-Konfiguration (Docker-Compose, `museum.yaml` ohne Geheimnisse) gehört nach `unlimited/server/`. **Geheimnisse wie Passwörter, Schlüssel und Tokens kommen nie ins Repository.**
 
-## Speicherkontingent: 90 GB pro Euro
+## Speicherkontingent: 100 GB pro Euro
 
 Das ist die einzige fachliche Abweichung von Ente.
 
-- Jedes Mitglied zahlt einen Grundbeitrag von 1 € im Monat plus den Speicherbeitrag (z. B. 1, 2, 4, 8 €, jeder volle Euro geht).
-- **Pro Euro Speicherbeitrag gibt es 90 GB** (ca. 11,11 € pro TB): 1 € = 90 GB, 2 € = 180 GB, 8 € = 720 GB.
+- Jedes Mitglied zahlt einen Grundbeitrag von 1 € im Monat plus den Speicherbeitrag (z. B. 1, 2, 5, 10 €, jeder volle Euro geht).
+- **Pro Euro Speicherbeitrag gibt es 100 GB** (10 € pro TB): 1 € = 100 GB, 2 € = 200 GB, 10 € = 1000 GB.
 - Das Kontingent gilt **gemeinsam für Photos und Locker**. Es gibt keine getrennten, künstlichen Grenzen pro App.
 - Gesetzt wird es pro Konto mit `unlimited/scripts/set-quota.sh <email> <euro>`. Das Skript rechnet den Beitrag in Speicher um und ruft die Ente-CLI auf.
 - Die Kostenrechnung dahinter steht in [KOSTENTEILUNG.md](KOSTENTEILUNG.md).
