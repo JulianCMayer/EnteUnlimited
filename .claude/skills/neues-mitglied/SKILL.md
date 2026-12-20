@@ -7,7 +7,7 @@ description: Neues Mitglied in EnteUnlimited aufnehmen – Bestätigungscode aus
 
 Ablauf für Julian und für Claude-Sitzungen. Zum Nachlesen für Menschen ebenso gedacht wie zum Ausführen mit Claude. Erstmals durchgespielt am 20.12.2026 mit Julians eigenem Nutzerkonto.
 
-Hintergrund und Entscheidungen: `unlimited/gedaechtnis/11-neues-mitglied.md`.
+Hintergrund und Entscheidungen: `.claude/gedaechtnis/11-neues-mitglied.md`.
 
 ## Grundregeln
 

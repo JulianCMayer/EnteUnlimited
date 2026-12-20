@@ -1,6 +1,6 @@
 # Self-hosted Ente-Backend: Konzept und Repo-Prüfung
 
-> Übernommen am 20.12.2026 aus dem Claude Doc „Self-hosted Ente-Backend: Konzept und Repo-Prüfung“ (früheres Claude-Projekt „Cloud-Storage“). Abschnitt 10 ist überholt (siehe dort). Die zwei Diagramme in Abschnitt 10 ließen sich nicht exportieren; ihre Aussage steht im Text darunter. Maßgeblich für aktuelle Zahlen bleibt [`../KOSTENTEILUNG.md`](../KOSTENTEILUNG.md).
+> Übernommen am 20.12.2026 aus dem Claude Doc „Self-hosted Ente-Backend: Konzept und Repo-Prüfung“ (früheres Claude-Projekt „Cloud-Storage“). Abschnitt 10 ist überholt (siehe dort). Die zwei Diagramme in Abschnitt 10 ließen sich nicht exportieren; ihre Aussage steht im Text darunter. Maßgeblich für aktuelle Zahlen bleibt [`../KOSTENTEILUNG.md`](../../unlimited/KOSTENTEILUNG.md).
 
 Stand: 20.12.2026. Grundlage: Analyse „Familien-Cloud: Drei Wege im Vergleich“ (Weg 3, selbst betrieben) und das Repository JulianCMayer/EnteUnlimited.
 

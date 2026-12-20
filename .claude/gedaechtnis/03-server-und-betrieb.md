@@ -1,6 +1,6 @@
 # Server und Betrieb
 
-Detailanleitung: [`unlimited/server/README.md`](../server/README.md). Hier der Überblick.
+Detailanleitung: [`unlimited/server/README.md`](../../unlimited/server/README.md). Hier der Überblick.
 
 ## Architektur
 

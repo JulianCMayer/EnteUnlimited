@@ -8,5 +8,5 @@ Dieses Repository ist eine Kopie von [Ente](https://github.com/ente-io/ente), mi
 - [patches/](patches/): Die wenigen Code-Änderungen an Ente, die beim Bauen angewendet werden.
 - [scripts/](scripts/): Server bauen, Patches anwenden, Speicherkontingente setzen.
 - [server/](server/): Docker-Compose-Setup für den Server auf Hetzner, mit Anleitung, Sicherung und lokalem Testlauf.
-- [gedaechtnis/](gedaechtnis/README.md): Projektgedächtnis (Ziel, Entscheidungen, Preismodell, Betrieb, Arbeitsregeln, offene Punkte, Chronik).
+- [../.claude/gedaechtnis/](../.claude/gedaechtnis/README.md): Projektgedächtnis (Ziel, Entscheidungen, Preismodell, Betrieb, Arbeitsregeln, offene Punkte, Chronik).
 - [assets/](assets/): Logos, Grafiken und Entwürfe.

@@ -1,6 +1,6 @@
 # Preismodell und Kosten
 
-Maßgebliche Quelle mit allen Tabellen: [`unlimited/KOSTENTEILUNG.md`](../KOSTENTEILUNG.md). Hier die Kurzfassung. Preise brutto (19 % MwSt), Stand 20.12.2026; ändern sich Hetzner-/Cloudflare-Preise, wird nachgerechnet.
+Maßgebliche Quelle mit allen Tabellen: [`unlimited/KOSTENTEILUNG.md`](../../unlimited/KOSTENTEILUNG.md). Hier die Kurzfassung. Preise brutto (19 % MwSt), Stand 20.12.2026; ändern sich Hetzner-/Cloudflare-Preise, wird nachgerechnet.
 
 ## Prinzip
 

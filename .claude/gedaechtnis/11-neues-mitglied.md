@@ -1,6 +1,6 @@
 # Ablauf: neues Mitglied aufnehmen
 
-Der Ablauf selbst (Code holen, prüfen, weitergeben, Kontingent setzen, zählen) steht als Skill in **[`unlimited/skills/neues-mitglied/SKILL.md`](../skills/neues-mitglied/SKILL.md)**. Er ist zum Lesen für Menschen gedacht und wird in Claude-Code-Sitzungen automatisch als Skill `neues-mitglied` erkannt (über den Verweis `.claude/skills` im Repo-Root). Angelegt am 20.12.2026, nachdem Julian den Ablauf mit seinem eigenen Nutzerkonto einmal durchgespielt hat.
+Der Ablauf selbst (Code holen, prüfen, weitergeben, Kontingent setzen, zählen) steht als Skill in **[`.claude/skills/neues-mitglied/SKILL.md`](../skills/neues-mitglied/SKILL.md)**. Er ist zum Lesen für Menschen gedacht und wird in Claude-Code-Sitzungen automatisch als Skill `neues-mitglied` erkannt. Angelegt am 20.12.2026, nachdem Julian den Ablauf mit seinem eigenen Nutzerkonto einmal durchgespielt hat.
 
 Hier stehen nur die Entscheidungen dahinter.
 

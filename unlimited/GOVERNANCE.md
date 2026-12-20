@@ -6,8 +6,8 @@ Es ist zugleich die Anleitung für jede künftige Arbeit an diesem Repository, a
 
 ## Die Regeln in Kürze
 
-1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream. Einzige Ausnahmen: die kleine `CLAUDE.md` im Root, die auf `unlimited/gedaechtnis/` verweist, und der Verweis (Symlink) `.claude/skills` → `unlimited/skills/`, damit Claude Code unsere Skills findet. Ente hat beides nicht; legt Ente je eines davon an, zugunsten von Ente auflösen und den Verweis nach `unlimited/` verlegen.
-2. **Alles Eigene liegt in `unlimited/`.** Webseite, Doku, Skripte, Patches, Server-Konfiguration, Skills (`unlimited/skills/<name>/SKILL.md`).
+1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/`, `.claude/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream. Dazu gehört auch die kleine `CLAUDE.md` im Root, die auf `.claude/gedaechtnis/` verweist. Ente hat weder `CLAUDE.md` noch `.claude/` (geprüft 20.12.2026); legt Ente je eines davon an, zugunsten von Ente auflösen.
+2. **Alles Eigene liegt in `unlimited/` oder `.claude/`.** In `unlimited/`: Webseite, Projekt-Doku, Skripte, Patches, Server-Konfiguration. In `.claude/`: alles für die KI-Arbeit, also Gedächtnis (`.claude/gedaechtnis/`) und Skills (`.claude/skills/<name>/SKILL.md`).
 3. **Konfiguration und Admin-Skripte vor Code.** Was sich über `museum.yaml`, Umgebungsvariablen oder die Ente-CLI einstellen lässt, wird so eingestellt.
 4. **Code-Änderungen nur als Patch, angewendet beim Bauen.** Patches liegen in `unlimited/patches/` und werden erst beim Bau des Docker-Images auf eine Kopie des Codes angewendet. Im Repository selbst bleibt der Ente-Code unverändert.
 5. **Upstream wird automatisch nachgezogen.** Ein nächtlicher Workflow merged `ente-io/ente` `main` in unseren `main`.
@@ -19,7 +19,6 @@ unlimited/
 ├── GOVERNANCE.md          dieses Dokument
 ├── KOSTENTEILUNG.md       Kostenrechnung, Grundbeitrag und Speicherstufen
 ├── README.md              Kurzüberblick über den Ordner
-├── gedaechtnis/           Projektwissen, Entscheidungen, offene Punkte (Markdown)
 ├── assets/                Logos, Grafiken, Preisbild (Entwürfe und Varianten)
 ├── website/               die Community-Webseite (GitHub Pages)
 ├── patches/
@@ -29,6 +28,10 @@ unlimited/
 │   ├── build-server.sh    baut das museum-Docker-Image mit unseren Patches
 │   └── set-quota.sh       setzt das Speicherkontingent eines Kontos nach Beitrag
 └── server/                Docker-Compose-Setup für Hetzner (Anleitung: server/README.md)
+
+.claude/
+├── gedaechtnis/          Projektwissen, Entscheidungen, offene Punkte (Markdown)
+└── skills/               Abläufe als Claude-Code-Skills (z. B. neues-mitglied)
 
 .github/workflows/
 ├── unlimited-pages.yml          veröffentlicht unlimited/website/ auf GitHub Pages
