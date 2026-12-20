@@ -17,7 +17,7 @@ db:
 
 s3:
     # Hetzner Object Storage spricht HTTPS und nutzt Bucket-Subdomains
-    # (bucket.fsn1.your-objectstorage.com).
+    # (bucket.nbg1.your-objectstorage.com).
     are_local_buckets: false
     use_path_style_urls: false
     # Wir nutzen nur einen Bucket. Ente nennt ihn intern "b2-eu-cen"; der Name
@@ -25,8 +25,8 @@ s3:
     b2-eu-cen:
         # key, secret, endpoint, region, bucket: aus .env
         # (ENTE_S3_B2_EU_CEN_KEY, _SECRET, _ENDPOINT, _REGION, _BUCKET)
-        endpoint: fsn1.your-objectstorage.com
-        region: fsn1
+        endpoint: nbg1.your-objectstorage.com
+        region: nbg1
 
 replication:
     enabled: false

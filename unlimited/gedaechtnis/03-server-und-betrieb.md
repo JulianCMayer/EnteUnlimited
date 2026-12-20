@@ -5,13 +5,13 @@ Detailanleitung: [`unlimited/server/README.md`](../server/README.md). Hier der �
 ## Architektur
 
 - **museum** (Ente-Server, aus dem Fork mit unserem Patch gebaut: `unlimited/scripts/build-server.sh`, Image `ente-unlimited/museum:latest`), **Postgres**, **Caddy** (HTTPS, Zertifikate von Let's Encrypt), optional Web-Apps. Docker Compose in `unlimited/server/compose.yaml`, Einstellungen `museum.yaml` (ohne Geheimnisse), `.env` nie im Repo (enthält `key.encryption`, ohne den ist die Datenbank wertlos).
-- Fotos liegen verschlüsselt im Hetzner Object Storage (`<bucket>.fsn1.your-objectstorage.com`), Apps laden direkt dorthin.
+- Fotos liegen verschlüsselt im Hetzner Object Storage (`enten-download.nbg1.your-objectstorage.com`), Apps laden direkt dorthin.
 - Adressen: `api.enten.download` (Server, in der App einzutragen), `fotos.` (Web-Photos), `alben.` (öffentliche Alben), `accounts.` (Passkeys), alle optional.
 - Server-Admin: `ENTE_INTERNAL_ADMIN=<user_id>` in `.env`. Ohne SMTP steht der Bestätigungscode im Log (`docker compose logs museum | grep "Verification code"`).
 
 ## Aufbau bei Hetzner
 
-1. Projekt „EnteUnlimited“, alles in Falkenstein (`fsn1`).
+1. Projekt „Default“, alles in Nürnberg (`nbg1`); ursprünglich war Falkenstein geplant.
 2. Server CX23, Ubuntu 24.04, SSH-Schlüssel, Backups an, Firewall TCP 22/80/443 und UDP 443.
 3. Object Storage Bucket (privat, z. B. `enten-fotos`), S3-Zugangsdaten, CORS aus `s3-cors.json` setzen.
 4. Storage Box BX11 mit SSH-Support.
@@ -25,9 +25,9 @@ Detailanleitung: [`unlimited/server/README.md`](../server/README.md). Hier der �
 - **Hetzner-Projekt** heißt „Default“ (nicht „EnteUnlimited“).
 - **SSH vom T14s:** Schlüssel `~/.ssh/id_ed25519_ente_server`, Eintrag `Host ente` in `~/.ssh/config` (root). `ssh ente` genügt.
 - **Cloud Firewall `ente-firewall`** (seit 20.12.2026, dem Server `ente` zugewiesen): eingehend TCP 22, 80, 443, UDP 443 und ICMP, jeweils IPv4 und IPv6; alles andere blockiert (von außen geprüft: 5432 und 8080 gefiltert). ufw im Server bleibt aus.
-- **Fehlt noch:** Object Storage (kein Bucket), Storage Box (keine).
+- **Object Storage:** Bucket `enten-download` (Nürnberg, privat, ohne Object Lock), seit 20.12.2026. Er nimmt alle Dateien auf, Photos **und** Locker. S3-Zugangsdaten und CORS noch offen.
+- **Storage Box: vorerst nicht gemietet** (Entscheidung 20.12.2026). In der Test- und Probierphase läuft der Server ohne eigenes Backup, nur mit den Hetzner-Server-Backups (7 Tage). `backup-db.sh` und `backup-fotos.sh` werden erst mit der Storage Box eingerichtet, spätestens bevor echte Daten von Mitgliedern draufkommen. `.env` (mit `key.encryption`) solange zusätzlich im Passwortmanager sichern.
 - **DNS bei Cloudflare:** `api.enten.download` und `*.enten.download` als A-Eintrag auf `91.99.101.145`, DNS only. Kein AAAA-Eintrag (IPv6 fehlt noch).
-- **Offen:** Bucket und Storage Box in Nürnberg (`nbg1`, gleicher Standort wie der Server) oder Falkenstein (`fsn1`)? Danach Doku (`server/README.md`, Endpunkt `<bucket>.<ort>.your-objectstorage.com`) anpassen.
 
 ## Backup-Konzept
 

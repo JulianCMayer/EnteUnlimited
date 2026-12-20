@@ -12,7 +12,7 @@ Ursprünglich: „eigener Server mit Docker als Backend für Ente“.
 | --- | --- |
 | Basis | Repo `JulianCMayer/EnteUnlimited` ist ein Fork von `ente-io/ente`. Ente-Code bleibt unverändert, Eigenes liegt in `unlimited/`. |
 | Domain | `enten.download`, gekauft bei **Cloudflare** (4,18 $ im 1. Jahr, danach 5,18 $/Jahr, Auto-Renew an). DNS-Einträge später auf **„DNS only“** (graue Wolke), sonst 100-MB-Upload-Grenze. |
-| Hosting | **Hetzner**: Cloud-Server **CX23** (2 vCPU, 4 GB RAM, Falkenstein `fsn1`), **Object Storage** für die Fotos, **Storage Box BX11** für Backups. Kein MinIO (zu teuer, siehe Kosten). |
+| Hosting | **Hetzner**: Cloud-Server **CX23** (2 vCPU, 4 GB RAM, Nürnberg `nbg1`), **Object Storage** für die Fotos, **Storage Box BX11** für Backups. Kein MinIO (zu teuer, siehe Kosten). |
 | Preismodell | **1 € Grundbeitrag** pro Mitglied und Monat plus **1 € = 100 GB** Speicher (10 € pro TB). Siehe `02-preismodell-und-kosten.md`. |
 | Mitgliederlimit | **Höchstens 25 Mitglieder**, vorerst und generell. Beim 25. Konto Registrierung schließen (`ENTE_INTERNAL_DISABLE_REGISTRATION=true`). Anhebung nur gemeinsam. |
 | Risiko | Das Risiko von Unter-/Überdeckung trägt Julian als Betreiber. Hetzner hat kein Budget-Limit, die Grenze setzen die Ente-Quotas (Summe der Quotas = höchster möglicher Preis). Regel: vergebener Speicher = bezahlte Beiträge. |

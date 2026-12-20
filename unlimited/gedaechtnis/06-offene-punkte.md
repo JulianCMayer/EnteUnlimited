@@ -2,7 +2,7 @@
 
 ## Als Nächstes
 
-1. **Hetzner fertig mieten** (Julian): Server `ente` läuft bereits (Nürnberg, siehe `03-…` „Stand bei Hetzner“). Firewall steht. Es fehlen Object Storage (Bucket + S3-Zugangsdaten + CORS), Storage Box BX11 und der AAAA-Eintrag bei Cloudflare. Vorher entscheiden: Bucket/Storage Box in Nürnberg oder Falkenstein. Dann Ersteinrichtung vom T14s (Repo klonen, bauen, `einrichten.sh`, `.env`).
+1. **Hetzner fertig mieten** (Julian): Server `ente`, Firewall und Bucket `enten-download` stehen (alles Nürnberg, siehe `03-…`). Es fehlen S3-Zugangsdaten + CORS und der AAAA-Eintrag bei Cloudflare. Storage Box BX11 (Nürnberg) bewusst verschoben: **vor echten Daten von Mitgliedern** mieten und `backup-db.sh`/`backup-fotos.sh` einrichten. Dann Ersteinrichtung vom T14s (Repo klonen, bauen, `einrichten.sh`, `.env`).
 2. **Test mit den echten Apps** (Photos, Locker, Auth) gegen den laufenden Server, auch ob die Apps die Quotas wie erwartet anzeigen. Bekannt: Die Locker-App erlaubt bei selbst betriebenen Servern höchstens etwa 1000 Dateien pro Konto.
 3. **Foto-Backup gegen echtes Hetzner testen** (`backup-fotos.sh --probe`), Snapshot-Plan der Storage Box anlegen.
 4. **SMTP fehlt:** ohne E-Mail-Versand kommen Bestätigungscodes nur im Log. Entscheiden, ob und welcher Mailversand (z. B. SMTP-Dienst) eingerichtet wird.

@@ -27,7 +27,7 @@ Domain: `enten.download` (bei Cloudflare).
 | `alben.enten.download` | öffentliche Album-Links für Leute ohne Konto (optional) |
 | `accounts.enten.download` | nur für Passkeys nötig (optional) |
 
-Die Fotos selbst laden die Apps direkt in den Object Storage hoch (`<bucket>.fsn1.your-objectstorage.com`), nicht über unseren Server.
+Die Fotos selbst laden die Apps direkt in den Object Storage hoch (`enten-download.nbg1.your-objectstorage.com`), nicht über unseren Server.
 
 ## Zugang zum Server (geplant)
 
@@ -63,11 +63,11 @@ Nach der Ersteinrichtung läuft der Betrieb über GitHub Actions. Der Laptop mus
 
 ### 1. Bei Hetzner mieten
 
-In der [Hetzner Console](https://console.hetzner.com) ein Projekt anlegen, zum Beispiel „EnteUnlimited“. Alles in **demselben Standort**, wir nehmen Falkenstein (`fsn1`).
+In der [Hetzner Console](https://console.hetzner.com) ein Projekt anlegen, zum Beispiel „EnteUnlimited“. Alles in **demselben Standort**, wir nehmen Nürnberg (`nbg1`). (Ursprünglich war Falkenstein geplant; der Server landete in Nürnberg, deshalb liegt jetzt alles dort.)
 
-1. **Server:** *Server hinzufügen* → Standort Falkenstein → Typ **CX23** (2 vCPU, 4 GB RAM, 40 GB) → Image **Ubuntu 24.04** → eigenen **SSH-Schlüssel** hinterlegen → **Backups** einschalten → IPv4 und IPv6 an.
+1. **Server:** *Server hinzufügen* → Standort Nürnberg → Typ **CX23** (2 vCPU, 4 GB RAM, 40 GB) → Image **Ubuntu 24.04** → eigenen **SSH-Schlüssel** hinterlegen → **Backups** einschalten → IPv4 und IPv6 an.
 2. **Firewall:** *Firewalls* → neue Firewall mit eingehend TCP 22, 80, 443 und UDP 443, dem Server zuweisen.
-3. **Object Storage:** *Object Storage* → *Bucket erstellen* → Standort Falkenstein, Name zum Beispiel `enten-fotos` (muss weltweit eindeutig sein), Sichtbarkeit **privat**. Danach unter *Security → S3-Zugangsdaten* ein Schlüsselpaar erzeugen und Access Key und Secret Key sofort notieren (der Secret Key wird nur einmal angezeigt).
+3. **Object Storage:** *Object Storage* → *Bucket erstellen* → Standort Nürnberg, Name `enten-download` (muss weltweit eindeutig sein; der Bucket nimmt Photos und Locker auf), Sichtbarkeit **privat**. Danach unter *Security → S3-Zugangsdaten* ein Schlüsselpaar erzeugen und Access Key und Secret Key sofort notieren (der Secret Key wird nur einmal angezeigt).
 4. **Storage Box:** *Storage Boxes* → **BX11** → in den Einstellungen **SSH-Support** einschalten und ein Passwort setzen. Benutzername (`u123456`) und Adresse (`u123456.your-storagebox.de`) notieren.
 
 ### 2. Domain bei Cloudflare
