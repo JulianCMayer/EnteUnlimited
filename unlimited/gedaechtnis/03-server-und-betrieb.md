@@ -24,7 +24,8 @@ Detailanleitung: [`unlimited/server/README.md`](../server/README.md). Hier der �
 - **Server `ente` läuft:** CX23 (#181905101), Ubuntu 24.04, IPv4 `91.99.101.145`, IPv6 `2a01:4f8:1c1b:8931::/64` (Server `…::1`). Standort **Nürnberg (`nbg1-dc3`)**, nicht wie geplant Falkenstein. Hetzner-Backups sind an (6,53 €/Monat inkl. Backups). Docker 27.5 und Compose 2.32 sind installiert, Repo noch nicht geklont, Ente läuft noch nicht.
 - **Hetzner-Projekt** heißt „Default“ (nicht „EnteUnlimited“).
 - **SSH vom T14s:** Schlüssel `~/.ssh/id_ed25519_ente_server`, Eintrag `Host ente` in `~/.ssh/config` (root). `ssh ente` genügt.
-- **Fehlt noch:** Cloud Firewall (keine angelegt, ufw im Server aus), Object Storage (kein Bucket), Storage Box (keine).
+- **Cloud Firewall `ente-firewall`** (seit 20.12.2026, dem Server `ente` zugewiesen): eingehend TCP 22, 80, 443, UDP 443 und ICMP, jeweils IPv4 und IPv6; alles andere blockiert (von außen geprüft: 5432 und 8080 gefiltert). ufw im Server bleibt aus.
+- **Fehlt noch:** Object Storage (kein Bucket), Storage Box (keine).
 - **DNS bei Cloudflare:** `api.enten.download` und `*.enten.download` als A-Eintrag auf `91.99.101.145`, DNS only. Kein AAAA-Eintrag (IPv6 fehlt noch).
 - **Offen:** Bucket und Storage Box in Nürnberg (`nbg1`, gleicher Standort wie der Server) oder Falkenstein (`fsn1`)? Danach Doku (`server/README.md`, Endpunkt `<bucket>.<ort>.your-objectstorage.com`) anpassen.
 
