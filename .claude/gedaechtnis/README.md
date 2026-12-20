@@ -18,6 +18,7 @@ Stand: 20.12.2026. Gepflegt von Julian (GitHub: `GeckoC90`, Repo-Besitzer `Julia
 | [08-links.md](08-links.md) | Wichtige Links und Orte |
 | [10-administration.md](10-administration.md) | Administration: was Admins sehen, Datenbank-Zugang, To-dos |
 | [11-neues-mitglied.md](11-neues-mitglied.md) | Entscheidungen zur Aufnahme neuer Mitglieder; der Ablauf selbst ist der Skill [`../skills/neues-mitglied/SKILL.md`](../skills/neues-mitglied/SKILL.md) |
+| [12-anfragen-an-ente.md](12-anfragen-an-ente.md) | Feature-Wünsche und Fragen an das Ente-Team, mit Entwürfen und Status |
 | [09-konzept-selfhosted-backend.md](09-konzept-selfhosted-backend.md) | Konzept und Repo-Prüfung „Self-hosted Ente-Backend“ (aus dem früheren Claude Doc; Abschnitt 10 überholt) |
 
 ## Wo liegt was im Repo
