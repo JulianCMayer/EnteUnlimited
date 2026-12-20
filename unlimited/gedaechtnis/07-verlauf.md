@@ -32,3 +32,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **Storage Box verschoben (20.12.2026):** Zum Ausprobieren erst ohne eigenes Backup (nur Hetzner-Server-Backups). Storage Box kommt, bevor echte Daten draufkommen.
 - **Ente läuft (20.12.2026):** Image auf dem Server gebaut, `.env` angelegt, CORS gesetzt, Compose gestartet, `/ping` antwortet über HTTPS.
 - **Administration (20.12.2026):** Neue Datei `10-administration.md` (Admin-Sicht, DB-Zugang per psql/SSH-Tunnel, Tabellen). Wunsch von Julian: Postgres-Datenbank auswerten.
+- **Erstes Konto (20.12.2026):** Julian hat sich über `fotos.enten.download` registriert (Code aus dem Log) und ist als Admin eingetragen.
