@@ -102,7 +102,8 @@ Die Fixkosten (Server mit Sicherung 8,44 €, Datenbank-Sicherung 3,81 €, Doma
 - Jedes zusätzlich vergebene TB kostet ca. 7,74 € und bringt bei 100 GB pro 2 € rund 20 € Beitrag ein. Es trägt sich selbst und zahlt gut 12 € an die Fixkosten.
 - Ab ca. **1,5 TB vergebenem Speicher** (rund 29 € Beiträge im Monat) ist alles gedeckt.
 - Kommt weniger zusammen, legt der Betreiber drauf (im schlimmsten Fall etwa 21 € im Monat).
-- Ein Überschuss bleibt nicht beim Betreiber, sondern wird am Jahresende an Ente überwiesen, als Dank für die Arbeit des Ente-Teams.
+- Anfangs müssen wir eine kritische Masse erreichen, denn Speicher kann nur in ganzen Terabytes gemietet werden (sprungfixe Kosten). Bei genau 1 TB reichen selbst voll vergebene 20 € Beitrag nicht für die 20,97 € Kosten. Erst ab dem zweiten TB (Kosten 28,71 €) und rund 1,44 TB vergebenem Speicher entsteht ein Überschuss. Eine Grafik dazu und einen frei einstellbaren Rechner gibt es auf der Community-Seite.
+- **Offene Frage:** Was mit einem möglichen Überschuss passiert, ist noch nicht entschieden. Vorschlag: Spende an ente. Alternativen: Auszahlung an die Mitglieder oder niedrigere Kosten pro 100 GB für alle. Beim Betreiber bleibt nichts hängen.
 - Bei sehr vielen Mitgliedern kann ein größerer Server nötig werden, das kostet ein paar Euro mehr.
 
 Die Werte sind gerundet und gelten für den Stand der Kostenrechnung. Ändern sich die Serverpreise, passen wir die Rechnung an.

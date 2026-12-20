@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meine Cloud für enten-Familien – 2 € = 100 GB</title>
+<title>Meine Cloud für ente-Familien – 2 € = 100 GB</title>
 <meta name="description" content="Eine kleine Gemeinschaft, die Fotos und Dokumente privat und verschlüsselt speichert. Kosten und Speicher werden fair durch alle geteilt.">
 <link rel="icon" href="logo.svg?v=4" type="image/svg+xml">
 <style>
@@ -23,7 +23,6 @@
   section{background:var(--card);border-radius:18px;padding:24px;margin:20px 0;box-shadow:0 2px 0 rgba(43,58,74,.08)}
   ul{padding-left:1.2em}li{margin:6px 0}
   .ziel{background:var(--gelb);text-align:center}
-  .slogan{display:inline-block;background:var(--gelb);border-radius:999px;padding:6px 22px;font-size:1.6rem;font-weight:800;margin:4px 0 6px}
   .ziel .gross{font-size:1.6rem;font-weight:700}
   table{width:100%;border-collapse:collapse;margin:12px 0;font-size:1rem}
   th,td{padding:8px 6px;border-bottom:1px solid #e6e1d4;text-align:left}
@@ -34,6 +33,10 @@
   .ergebnis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
   .box{background:#fff4cc;border-radius:12px;padding:12px;text-align:center}
   .box b{display:block;font-size:1.6rem}
+  figure.chart{margin:16px 0}
+  figure.chart svg{width:100%;height:auto;display:block}
+  figure.chart text{font:12px system-ui,sans-serif;fill:#5b6b7a}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
   .hinweis{font-size:.9rem;color:var(--soft)}
   .cta{background:var(--gruen);color:#fff;text-align:center}
   section a{color:var(--ink)}
@@ -50,8 +53,6 @@
   <img src="entenmarsch-cloud.svg?v=1" alt="Entenmarsch in die sichere Cloud: Vorne setzt die IT-Ente mit Brille und Krawatte schon einen Fuß in die Cloud, dahinter stehen Opa mit Stock, Oma, Familie, Kinder und Freunde Schlange. In der Cloud: Locker für Dokumente, Photos für Fotos und Auth für Zwei-Faktor-Codes">
   </div>
   <h1>Meine Cloud für <a class="ente" href="https://ente.com" target="_blank" rel="noopener">ente</a>n-Familien</h1>
-  <div class="slogan">2 € = 100 GB</div>
-  <div class="slogan">Überschuss geht an Ente</div>
 </header>
 
 <section>
@@ -94,7 +95,13 @@
   <h2>Mein Versprechen</h2>
   <p class="gross">2 € im Monat = 100 GB</p>
   <p>Ich garantiere diesen Satz, egal wie viele mitmachen. Kein Gewinn, kein Abo-Trick – nur die Rechnung, fair geteilt.</p>
-  <p><strong>Überschuss geht an Ente:</strong> Sollte am Jahresende ein Überschuss übrig bleiben, überweise ich ihn vollständig an das Unternehmen hinter Ente. Wir nutzen die Arbeit des Ente-Teams mit und wollen, dass es weiter so gute Arbeit leistet. Bei mir bleibt davon nichts hängen.</p>
+  <p><strong>Offene Frage: Was passiert mit einem Überschuss?</strong> Wir werden anfangs vermutlich keinen haben. Falls doch einer entsteht, gibt es drei Möglichkeiten, über die wir gemeinsam entscheiden:</p>
+  <ul style="text-align:left">
+    <li><strong>Spende an ente:</strong> Wir nutzen die Arbeit des ente-Teams mit und könnten den Überschuss an das Unternehmen hinter ente überweisen. Das ist mein Vorschlag.</li>
+    <li><strong>Auszahlung</strong> an die Mitglieder.</li>
+    <li><strong>Günstiger für alle:</strong> Die Kosten pro 100 GB werden für alle gesenkt.</li>
+  </ul>
+  <p>Bei mir bleibt in keinem Fall etwas hängen.</p>
 </section>
 
 <section>
@@ -127,33 +134,37 @@
     <tr><td>10 € im Monat</td><td class="r">120 €</td><td class="r">500 GB</td></tr>
   </table>
   <p>Diesen Anteil lege ich in Ente für jedes Konto als Obergrenze fest. So kann niemand mehr nehmen, als ihm zusteht, und niemand wird überrascht.</p>
-  <p><strong>Wer trägt das Risiko?</strong> Ich. Ich vergebe den Speicher zuerst und miete dann so viel dazu, wie nötig ist. Jedes zusätzlich vergebene Terabyte kostet mich ca. 7,74 € im Monat und bringt bei 100 GB pro 2 € rund 20 € Beitrag ein. Es trägt sich also selbst und zahlt gut 12 € an die Fixkosten von ca. 13 € (Server, Sicherung, Domain). Ab etwa <strong>1,5 TB vergebenem Speicher</strong> (rund 29 € Beiträge im Monat) ist alles gedeckt. Wenn weniger zusammenkommt, lege ich drauf. Ein Überschuss bleibt nicht bei mir, sondern wird am Jahresende an Ente überwiesen (siehe „Mein Versprechen“).</p>
+  <p><strong>Wer trägt das Risiko?</strong> Ich. Ich vergebe den Speicher zuerst und miete dann so viel dazu, wie nötig ist. Jedes zusätzlich vergebene Terabyte kostet mich ca. 7,74 € im Monat und bringt bei 100 GB pro 2 € rund 20 € Beitrag ein. Es trägt sich also selbst und zahlt gut 12 € an die Fixkosten von ca. 13 € (Server, Sicherung, Domain). Ab etwa <strong>1,5 TB vergebenem Speicher</strong> (rund 29 € Beiträge im Monat) ist alles gedeckt. Wenn weniger zusammenkommt, lege ich drauf. Ein möglicher Überschuss bleibt nicht bei mir (siehe „Mein Versprechen“).</p>
 </section>
 
 <section class="rechner">
   <h2>Probier es selbst aus</h2>
-  <p>Der Rechner zeigt, wie sich die Kosten verteilen: Der vergebene Speicher ist 50 GB mal die Summe der Beiträge (in Euro), die Kosten folgen der Tabelle oben.</p>
-  <label for="a">Mitglieder mit 2 € im Monat: <span id="av">10</span></label>
-  <input id="a" type="range" min="0" max="20" value="10">
-  <label for="b">Mitglieder mit 4 € im Monat: <span id="bv">4</span></label>
-  <input id="b" type="range" min="0" max="20" value="4">
-  <label for="c">Mitglieder mit 10 € im Monat: <span id="cv">2</span></label>
-  <input id="c" type="range" min="0" max="20" value="2">
+  <p>Such dir aus, mit welchen Beiträgen du rechnen möchtest, und stelle ein, wie viele Personen es jeweils gibt (bis 20). Der vergebene Speicher ist 50 GB mal die Summe der Beiträge (in Euro), die Kosten folgen der Tabelle oben. Dein Ergebnis erscheint auch als Punkt in der Grafik oben.</p>
+  <div id="regler"></div>
   <div class="ergebnis">
     <div class="box">Vergebener Speicher<b id="vergeben">–</b>Terabyte (aufgerundet)</div>
     <div class="box">Beiträge<b id="ein">–</b>im Monat</div>
     <div class="box">Kosten<b id="kost">–</b>im Monat</div>
-    <div class="box" id="saldobox">Überschuss / Zuschuss<b id="saldo">–</b>im Monat</div>
+    <div class="box" id="saldobox">Überschuss / Unterdeckung<b id="saldo">–</b>im Monat</div>
   </div>
   <p class="hinweis" id="monat"></p>
   <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt. Die Kostentabelle oben gilt auch ohne.</p></noscript>
 </section>
 
 <section>
-  <h2>Je mehr mitmachen, desto besser für alle</h2>
+  <h2>Erst eine kritische Masse, dann trägt es sich selbst</h2>
+  <p>Zu Beginn tragen die Beiträge die Kosten noch nicht. Wir müssen zuerst eine <strong>kritische Masse</strong> erreichen, damit sich die Cloud selbst trägt. Der Grund sind sprungfixe Kosten: Speicher kann ich nur in ganzen Terabytes mieten. Das erste TB kostet mit Server, Sicherung und Domain ca. 20,97 €, jedes weitere ca. 7,74 €. Mit unserem Modell (2 € = 100 GB) bringt ein voll vergebenes TB 20 € Beitrag ein.</p>
+  <figure class="chart" id="chartbox">
+    <svg id="chart" viewBox="0 0 700 380" role="img" aria-labelledby="ct cd">
+      <title id="ct">Break-even: Kosten und Beiträge je vergebenem Speicher</title>
+      <desc id="cd">Die Kosten steigen in Stufen von einem Terabyte, die Beiträge steigen gleichmäßig als Linie. Wo die Linie unter der Treppe liegt, entsteht eine Unterdeckung, wo sie darüber liegt, ein Überschuss.</desc>
+    </svg>
+    <figcaption class="hinweis">Kosten (Treppe) und Beiträge (Linie) je nach vergebenem Speicher, Beträge pro Monat.</figcaption>
+  </figure>
   <ul>
-    <li>Die Grundkosten (Server, Sicherung, Domain) sind immer gleich. Mehr Beiträge teilen sie auf mehr Schultern.</li>
-    <li>Ab etwa 1,5 TB vergebenem Speicher (ca. 29 € Beiträge im Monat) ist alles gedeckt. Darüber entsteht ein Überschuss, der am Jahresende an Ente überwiesen wird.</li>
+    <li><span class="sw" style="background:#e4572e"></span><strong>Unterdeckung:</strong> Die Beiträge liegen unter den Kosten, ich lege drauf. Bei genau 1 TB ist das immer so, denn selbst voll vergeben bringt es nur 20 € gegenüber 20,97 € Kosten.</li>
+    <li><span class="sw" style="background:#3aa56b"></span><strong>Überschuss:</strong> Die Beiträge liegen über den Kosten. Das gelingt erstmals knapp über 1,4 TB, wenn das zweite TB gemietet ist (Kosten 28,71 €).</li>
+    <li>Jedes angefangene weitere TB lässt die Kosten sprunghaft um 7,74 € steigen. Direkt nach einem Sprung ist die Deckung am knappsten, danach wird sie mit jedem Beitrag besser.</li>
     <li>Wer mehr braucht, wählt einfach die nächste Stufe: 2, 4, 6, 8 oder 10 € im Monat.</li>
   </ul>
   <p class="hinweis">Die tatsächlichen Preise können sich ändern. Ein kleiner Puffer für Preiserhöhungen ist eingeplant.</p>
@@ -162,7 +173,7 @@
 <section>
   <h2>Fair und ehrlich</h2>
   <ul>
-    <li>Der Beitrag deckt nur die Kosten, ich verdiene nichts daran. Ein Überschuss geht an Ente.</li>
+    <li>Der Beitrag deckt nur die Kosten, ich verdiene nichts daran. Was mit einem möglichen Überschuss passiert, entscheiden wir gemeinsam.</li>
     <li>Ich bin eine Privatperson, kein Unternehmen. Es gibt keine Garantie wie bei einem Konzern, dafür auch keine Werbung und keinen Datenverkauf.</li>
     <li>Es gibt eine regelmäßige Sicherung. Trotzdem gilt: Wichtiges gern zusätzlich selbst aufbewahren.</li>
   </ul>
@@ -171,14 +182,14 @@
 <section class="cta">
   <h2>Mach mit!</h2>
   <p>Du gehörst zu meiner Familie, zu den Freunden meiner Familie oder zu den Familien meiner Freunde? Dann bist du herzlich willkommen. Je mehr wir teilen, desto günstiger wird es für alle. Schreib mir einfach.</p>
-  <a href="mailto:juliancmayer@gmail.com?subject=Ich%20m%C3%B6chte%20bei%20der%20Familien-Cloud%20mitmachen&amp;body=Hallo%2C%0A%0Aich%20habe%20Interesse%20an%20der%20Familien-Cloud.%20Ich%20w%C3%BCrde%20gern%202%20%E2%82%AC%20%2F%205%20%E2%82%AC%20%2F%2010%20%E2%82%AC%20im%20Monat%20beitragen.%0A">Schreib mir</a>
+  <a href="mailto:juliancmayer@gmail.com?subject=Ich%20m%C3%B6chte%20bei%20der%20Familien-Cloud%20mitmachen&amp;body=Hallo%2C%0A%0Aich%20habe%20Interesse%20an%20der%20Familien-Cloud.%20Ich%20w%C3%BCrde%20gern%202%20%E2%82%AC%20%2F%204%20%E2%82%AC%20%2F%206%20%E2%82%AC%20im%20Monat%20beitragen.%0A">Schreib mir</a>
 </section>
 
 <section lang="en">
   <h2>For my friends at Ente (English)</h2>
   <p>This page is a small, unofficial German-speaking family community built on top of <a href="https://ente.io" rel="noopener">Ente</a>. I self-host Ente for my family and friends in Germany, share the running costs fairly, and want to make end-to-end encrypted photo storage easy for non-technical people.</p>
   <p><strong>A huge thank you to the Ente team.</strong> I think the product and the company behind it are great, and I hope this German community can be a friendly "branch" of the Ente family. I am not affiliated with Ente; my logo is a duck march in the friendly golden style of Ente's artwork: the IT duck with glasses and tie leads the way into the secure cloud, followed by grandpa, grandma, family, kids and friends. It is an unofficial community drawing, not an official Ente logo.</p>
-  <p><strong>Where surplus money goes:</strong> Contributions only cover my costs (servers, backups, domain). If more money comes in than the hosting costs at the end of a year, I will not keep it and I will not pay it back to members. I will transfer the surplus to Ente, because we benefit from your work and want you to keep doing it well.</p>
+  <p><strong>Open question, surplus:</strong> Contributions only cover my costs (servers, backups, domain), and at first we will probably have no surplus. Should one arise, I will not keep it. My proposal is to donate it to ente, because we benefit from your work. The alternatives are paying it out to members or lowering the price per 100 GB for everyone. We will decide together.</p>
   <p><strong>An invitation:</strong> I would love to keep cooperating with you. Even better, I would be happy if Ente itself offered something like this for German-speaking families, for example an official family or community plan with simple shared billing. Then I would not have to run it myself at all, and I would gladly point everyone to your offer. If that is of interest, or if you would like me to do this differently, please write to me at <a href="mailto:juliancmayer@gmail.com">juliancmayer@gmail.com</a>.</p>
 </section>
 
@@ -190,28 +201,71 @@
 
 <script>
 (function(){
-  var FIX=8.44+3.81+1.00, TB1=7.72, TBN=7.74;
-  var ids=['a','b','c'],el={};
-  ids.forEach(function(k){el[k]=document.getElementById(k);});
+  var FIX=8.44+3.81+1.00, TB1=7.72, TBN=7.74, RATE=0.02; // RATE: Euro pro GB (2 € = 100 GB)
+  var STUFEN=[2,4,6,8,10], START={2:10,4:4,6:2}, MAXN=20, XMAX=3000;
+  function kostenFuerTB(T){return FIX+TB1+(T-1)*TBN;}
   function eur(x){return x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+  var NS='http://www.w3.org/2000/svg';
+  function mk(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e;}
+
+  // Rechner
+  var box=document.getElementById('regler'),inp={},val={};
+  STUFEN.forEach(function(st){
+    var lab=document.createElement('label');lab.htmlFor='r'+st;
+    lab.appendChild(document.createTextNode('Personen mit '+st+' € im Monat: '));
+    var sp=document.createElement('span');lab.appendChild(sp);val[st]=sp;
+    var r=document.createElement('input');r.type='range';r.id='r'+st;r.min=0;r.max=MAXN;r.value=START[st]||0;
+    inp[st]=r;box.appendChild(lab);box.appendChild(r);
+    r.addEventListener('input',calc);
+  });
+
+  // Grafik
+  var svg=document.getElementById('chart');
+  var L=56,R=16,T=16,B=48,W=700,H=380,YMAX=60;
+  function X(g){return L+g/XMAX*(W-L-R);}
+  function Y(e){return H-B-e/YMAX*(H-T-B);}
+  function poly(pts,fill){svg.appendChild(mk('polygon',{points:pts.map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1);}).join(' '),fill:fill,opacity:.35}));}
+  // Flächen je Stufe: Linie schneidet die waagerechte Kostenstufe bei x=c/RATE
+  for(var t=1;t<=XMAX/1000;t++){
+    var x0=(t-1)*1000,x1=t*1000,c=kostenFuerTB(t),xc=c/RATE;
+    if(xc<=x0){poly([[x0,c],[x1,c],[x1,x1*RATE],[x0,x0*RATE]],'#3aa56b');}
+    else if(xc>=x1){poly([[x0,c],[x1,c],[x1,x1*RATE],[x0,x0*RATE]],'#e4572e');}
+    else{poly([[x0,c],[xc,c],[x0,x0*RATE]],'#e4572e');poly([[xc,c],[x1,c],[x1,x1*RATE]],'#3aa56b');}
+  }
+  // Achsen und Gitter
+  for(var e=0;e<=YMAX;e+=10){svg.appendChild(mk('line',{x1:L,x2:W-R,y1:Y(e),y2:Y(e),stroke:'#e6e1d4'}));svg.appendChild(mk('text',{x:L-8,y:Y(e)+4,'text-anchor':'end'},e+' €'));}
+  for(var g=0;g<=XMAX;g+=500){svg.appendChild(mk('line',{x1:X(g),x2:X(g),y1:H-B,y2:H-B+5,stroke:'#5b6b7a'}));svg.appendChild(mk('text',{x:X(g),y:H-B+20,'text-anchor':'middle'},g%1000===0?(g/1000)+' TB':''));}
+  for(var t2=1;t2<=3;t2++)svg.appendChild(mk('line',{x1:X(t2*1000),x2:X(t2*1000),y1:T,y2:H-B,stroke:'#e6e1d4','stroke-dasharray':'3 4'}));
+  svg.appendChild(mk('text',{x:(L+W-R)/2,y:H-8,'text-anchor':'middle'},'Vergebener Speicher (Beiträge bei 2 € = 100 GB: 20 € je TB)'));
+  // Kosten als Treppe
+  var d='M'+X(0)+','+Y(FIX);
+  for(var t3=1;t3<=3;t3++){var c3=kostenFuerTB(t3);d+=' L'+X((t3-1)*1000)+','+Y(c3)+' L'+X(t3*1000)+','+Y(c3);}
+  svg.appendChild(mk('path',{d:d,fill:'none',stroke:'#2b3a4a','stroke-width':3,'stroke-linejoin':'round'}));
+  // Einnahmen als Linie
+  svg.appendChild(mk('line',{x1:X(0),y1:Y(0),x2:X(XMAX),y2:Y(XMAX*RATE),stroke:'#ff9f43','stroke-width':3}));
+  svg.appendChild(mk('text',{x:X(2050),y:Y(2050*RATE)+18,fill:'#b8670f',style:'fill:#b8670f;font-weight:700'},'Beiträge'));
+  svg.appendChild(mk('text',{x:X(1180),y:Y(kostenFuerTB(2))-8,style:'fill:#2b3a4a;font-weight:700'},'Kosten (Treppe)'));
+  var punkt=mk('circle',{r:7,fill:'#fff',stroke:'#2b3a4a','stroke-width':3});svg.appendChild(punkt);
+
   function calc(){
-    var a=+el.a.value,b=+el.b.value,c=+el.c.value;
-    var einnahmen=2*a+4*b+10*c;
-    var T=Math.max(1,Math.ceil(einnahmen*50/1000-1e-9));
-    var kosten=FIX+TB1+(T-1)*TBN;
+    var einnahmen=0;
+    STUFEN.forEach(function(st){var n=+inp[st].value;val[st].textContent=n;einnahmen+=st*n;});
+    var gb=einnahmen/RATE;
+    var Tb=Math.max(1,Math.ceil(gb/1000-1e-9));
+    var kosten=kostenFuerTB(Tb);
     var saldo=einnahmen-kosten;
-    document.getElementById('av').textContent=a;
-    document.getElementById('bv').textContent=b;
-    document.getElementById('cv').textContent=c;
-    document.getElementById('vergeben').textContent=T+' TB';
+    document.getElementById('vergeben').textContent=Tb+' TB';
     document.getElementById('ein').textContent=eur(einnahmen);
     document.getElementById('kost').textContent=eur(kosten);
     document.getElementById('saldo').textContent=(saldo>=0?'+ ':'− ')+eur(Math.abs(saldo));
-    var txt='Vergeben werden '+(einnahmen*50).toLocaleString('de-DE')+' GB. ';
-    txt+=saldo>=0?'Die Beiträge decken die Kosten. Der Überschuss geht an Ente.':'Die Beiträge decken die Kosten noch nicht. Den Fehlbetrag trage ich.';
+    var txt='Vergeben werden '+gb.toLocaleString('de-DE')+' GB. ';
+    txt+=saldo>=0?'Die Beiträge decken die Kosten. Über einen Überschuss entscheiden wir gemeinsam.':'Die Beiträge decken die Kosten noch nicht (Unterdeckung). Den Fehlbetrag trage ich.';
     document.getElementById('monat').textContent=txt;
+    var px=Math.min(gb,XMAX),py=Math.min(einnahmen,YMAX);
+    punkt.setAttribute('cx',X(px));punkt.setAttribute('cy',Y(py));
+    punkt.setAttribute('stroke',saldo>=0?'#3aa56b':'#e4572e');
   }
-  ids.forEach(function(k){el[k].addEventListener('input',calc);});calc();
+  calc();
 })();
 </script>
 </body>
