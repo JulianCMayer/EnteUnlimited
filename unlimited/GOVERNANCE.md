@@ -17,7 +17,7 @@ Es ist zugleich die Anleitung für jede künftige Arbeit an diesem Repository, a
 ```
 unlimited/
 ├── GOVERNANCE.md          dieses Dokument
-├── KOSTENTEILUNG.md       Kostenrechnung und Speicherstufen (2 € = 100 GB)
+├── KOSTENTEILUNG.md       Kostenrechnung, Grundbeitrag und Speicherstufen
 ├── README.md              Kurzüberblick über den Ordner
 ├── website/               die Community-Webseite (GitHub Pages)
 ├── patches/
@@ -67,12 +67,12 @@ Bevor eine Code-Änderung erwogen wird, prüfen, ob es einen dieser Wege gibt:
 
 Unsere eigene Server-Konfiguration (Docker-Compose, `museum.yaml` ohne Geheimnisse) gehört nach `unlimited/server/`. **Geheimnisse wie Passwörter, Schlüssel und Tokens kommen nie ins Repository.**
 
-## Speicherkontingent: 50 GB pro Euro
+## Speicherkontingent: 100 GB pro Euro
 
 Das ist die einzige fachliche Abweichung von Ente.
 
-- Jedes Mitglied zahlt in Stufen von 2 €: 2, 4, 6, 8, 10 € im Monat, auf Wunsch auch mehr.
-- **Pro 2 € gibt es 100 GB**, also 50 GB pro Euro: 2 € = 100 GB, 4 € = 200 GB, 10 € = 500 GB.
+- Jedes Mitglied zahlt einen Grundbeitrag von 1 € im Monat plus den Speicherbeitrag (z. B. 1, 2, 5, 10 €, jeder volle Euro geht).
+- **Pro Euro Speicherbeitrag gibt es 100 GB** (10 € pro TB): 1 € = 100 GB, 2 € = 200 GB, 10 € = 1000 GB.
 - Das Kontingent gilt **gemeinsam für Photos und Locker**. Es gibt keine getrennten, künstlichen Grenzen pro App.
 - Gesetzt wird es pro Konto mit `unlimited/scripts/set-quota.sh <email> <euro>`. Das Skript rechnet den Beitrag in Speicher um und ruft die Ente-CLI auf.
 - Die Kostenrechnung dahinter steht in [KOSTENTEILUNG.md](KOSTENTEILUNG.md).
