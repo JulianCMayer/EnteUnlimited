@@ -6,7 +6,7 @@ Wie wir den laufenden Server verwalten und was wir als Admins sehen können. Ang
 
 - **Sichtbar:** Konten mit E-Mail-Adresse, Anlagedatum, belegtem Speicher und Kontingent, Anzahl Dateien, Sitzungen und Geräte (Tokens), Zwei-Faktor an/aus, Freigaben (wer mit wem teilt, nicht was).
 - **Nicht sichtbar:** Inhalte. Fotos, Dokumente, Notizen, Dateinamen, Albennamen, Auth-Codes sind Ende-zu-Ende verschlüsselt. In der Datenbank stehen davon nur verschlüsselte Blöcke.
-- E-Mail-Adressen liegen in `users.encrypted_email` verschlüsselt mit `key.encryption` aus der `.env`, plus `email_hash` zum Suchen. Lesbar werden sie über museum bzw. die Ente-CLI (`ente admin list-users`), nicht direkt per SQL.
+- E-Mail-Adressen liegen in `users.encrypted_email` verschlüsselt mit `key.encryption` aus der `.env`, plus `email_hash` zum Suchen. Lesbar werden sie über museum bzw. die Ente-CLI (`ente admin user list --all`), nicht direkt per SQL.
 - Die E-Mail-Adresse ist zurzeit nur Login-Name: Ohne SMTP gehen keine Mails raus, Bestätigungscodes stehen im Log (`docker compose logs museum | grep "Verification code"`).
 
 ## Zugang zur Datenbank (Postgres)
