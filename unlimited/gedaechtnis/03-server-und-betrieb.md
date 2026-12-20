@@ -21,11 +21,11 @@ Detailanleitung: [`unlimited/server/README.md`](../server/README.md). Hier der �
 
 ## Stand bei Hetzner (20.12.2026, nachmittags)
 
-- **Server `ente` läuft:** CX23 (#181905101), Ubuntu 24.04, IPv4 `91.99.101.145`, IPv6 `2a01:4f8:1c1b:8931::/64` (Server `…::1`). Standort **Nürnberg (`nbg1-dc3`)**, nicht wie geplant Falkenstein. Hetzner-Backups sind an (6,53 €/Monat inkl. Backups). Docker 27.5 und Compose 2.32 sind installiert, Repo noch nicht geklont, Ente läuft noch nicht.
+- **Server `ente` läuft:** CX23 (#181905101), Ubuntu 24.04, IPv4 `91.99.101.145`, IPv6 `2a01:4f8:1c1b:8931::/64` (Server `…::1`). Standort **Nürnberg (`nbg1-dc3`)**, nicht wie geplant Falkenstein. Hetzner-Backups sind an (6,53 €/Monat inkl. Backups). Docker 27.5 und Compose 2.32 sind installiert. **Ente läuft seit 20.12.2026:** Repo flach geklont nach `/opt/EnteUnlimited`, Image `ente-unlimited/museum:latest` auf dem Server gebaut, `.env` mit `einrichten.sh` erzeugt (S3-Schlüssel von Julian eingetragen), CORS am Bucket gesetzt, `docker compose up -d` (postgres, museum, caddy; noch ohne Web-Apps). `https://api.enten.download/ping` antwortet, Zertifikat von Let's Encrypt. Harmlose Log-Meldung: `parsePricingFile … pricing data unavailable` (keine Bezahlung bei uns).
 - **Hetzner-Projekt** heißt „Default“ (nicht „EnteUnlimited“).
 - **SSH vom T14s:** Schlüssel `~/.ssh/id_ed25519_ente_server`, Eintrag `Host ente` in `~/.ssh/config` (root). `ssh ente` genügt.
 - **Cloud Firewall `ente-firewall`** (seit 20.12.2026, dem Server `ente` zugewiesen): eingehend TCP 22, 80, 443, UDP 443 und ICMP, jeweils IPv4 und IPv6; alles andere blockiert (von außen geprüft: 5432 und 8080 gefiltert). ufw im Server bleibt aus.
-- **Object Storage:** Bucket `enten-download` (Nürnberg, privat, ohne Object Lock), seit 20.12.2026. Er nimmt alle Dateien auf, Photos **und** Locker. S3-Zugangsdaten und CORS noch offen.
+- **Object Storage:** Bucket `enten-download` (Nürnberg, privat, ohne Object Lock), seit 20.12.2026. Er nimmt alle Dateien auf, Photos **und** Locker. S3-Zugangsdaten (Projekt-weit, im Google-Passwortmanager von Julian) und CORS (`s3-cors.json`) gesetzt.
 - **Storage Box: vorerst nicht gemietet** (Entscheidung 20.12.2026). In der Test- und Probierphase läuft der Server ohne eigenes Backup, nur mit den Hetzner-Server-Backups (7 Tage). `backup-db.sh` und `backup-fotos.sh` werden erst mit der Storage Box eingerichtet, spätestens bevor echte Daten von Mitgliedern draufkommen. `.env` (mit `key.encryption`) solange zusätzlich im Passwortmanager sichern.
 - **DNS bei Cloudflare:** `api.enten.download` und `*.enten.download` als A-Eintrag auf `91.99.101.145`, DNS only. Kein AAAA-Eintrag (IPv6 fehlt noch).
 
