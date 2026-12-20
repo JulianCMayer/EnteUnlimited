@@ -2,7 +2,11 @@
 
 ## Git und Deploy
 
-- Änderungen im Repo `JulianCMayer/EnteUnlimited` werden **immer direkt per PR in `main` gemergt**, danach wird der Deploy (Pages-Workflow) geprüft. Ohne Rückfrage (Entscheidung von Julian am 20.12.2026).
+- **Nur `unlimited/` geändert: direkt committen und nach `main` pushen**, ohne PR und ohne Rückfrage (Entscheidung von Julian am 20.12.2026). Das gilt vor allem für Gedächtnis, Doku, Webseite und Skripte. Bei Patches vorher `unlimited/scripts/apply-patches.sh --check .` laufen lassen.
+- **Alles außerhalb von `unlimited/`** (`.github/workflows/unlimited-*.yml`, `CLAUDE.md`): über Branch und PR, dann direkt in `main` mergen, ohne Rückfrage.
+- Danach den Deploy prüfen: Pages-Workflow bei `unlimited/website/`, Patch-Check bei `unlimited/patches/` und `unlimited/scripts/` (beide laufen auch bei direktem Push auf `main`).
+- Web-Sitzungen (claude.ai/code) dürfen nur auf ihren eigenen Branch pushen. Dort bleibt es bei Branch und PR.
+- GitHub selbst verlangt keinen PR: Das Ruleset „main schuetzen“ verbietet nur Löschen von `main` und Force-Push. Eine technische Sperre „direkt nur in `unlimited/`“ gibt es bewusst nicht, weil sie auch den nächtlichen Upstream-Sync (Ente-Dateien) treffen würde. Die Regel gilt also per Absprache.
 - Neue Branches heißen `claude/<thema>`; PR-Texte beginnen mit den Attributionszeilen, die das Tool vorgibt.
 
 ## Code-Governance (Kurzfassung, Details in `unlimited/GOVERNANCE.md`)
