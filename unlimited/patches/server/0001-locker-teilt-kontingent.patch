@@ -1,0 +1,97 @@
+diff --git a/server/pkg/controller/usage.go b/server/pkg/controller/usage.go
+index 1cdb71d..628336c 100644
+--- a/server/pkg/controller/usage.go
++++ b/server/pkg/controller/usage.go
+@@ -152,35 +152,8 @@ func (c *UsageController) canUploadFile(ctx context.Context, userID int64, size
+ 	} else {
+ 		subStorage = sub.Storage
+ 	}
+-	var lockerUsage *repo.LockerUsage
+-	var lUsageErr error
+-	if app == ente.Locker {
+-		lockerUsage, lUsageErr = c.UsageRepo.GetLockerUsage(ctx, subscriptionUserIDs)
+-		if lUsageErr != nil {
+-			return stacktrace.Propagate(lUsageErr, "failed to fetch locker usage")
+-		}
+-
+-		isPaidUser := false
+-		if err := c.BillingCtrl.HasActiveSelfOrFamilySubscription(subscriptionAdminID, true); err == nil {
+-			isPaidUser = true
+-		}
+-
+-		limits := GetLockerLimitsForTier(isPaidUser)
+-
+-		if lockerUsage.TotalFileCount >= limits.FileLimit {
+-			return stacktrace.Propagate(&ente.ErrFileLimitReached, "")
+-		}
+-
+-		projectedLockerUsage := lockerUsage.TotalUsage
+-		if size != nil {
+-			projectedLockerUsage += *size
+-		}
+-		if projectedLockerUsage >= limits.StorageLimit {
+-			return stacktrace.Propagate(ente.ErrStorageLimitExceeded, "locker storage limit exceeded (limit %d, usage %d)", limits.StorageLimit, projectedLockerUsage)
+-		}
+-		// Locker uploads should not be blocked by Photos subscription limits.
+-		return nil
+-	}
++	// unlimited: Locker has no separate limits. Photos and Locker share one
++	// quota (the subscription storage), checked below for both apps.
+ 
+ 	usage, err := c.UsageRepo.GetUploadUsage(ctx, userID, subscriptionUserIDs)
+ 	if err != nil {
+@@ -213,15 +186,8 @@ func (c *UsageController) canUploadFile(ctx context.Context, userID int64, size
+ 		}
+ 		var eligibleBonus = bonus.GetUsableBonus(subStorage)
+ 		if newUsage > (subStorage + eligibleBonus) {
+-			if lockerUsage == nil && lUsageErr == nil {
+-				lockerUsage, lUsageErr = c.UsageRepo.GetLockerUsage(ctx, subscriptionUserIDs)
+-				if lUsageErr != nil {
+-					return stacktrace.Propagate(lUsageErr, "failed to fetch locker usage")
+-				}
+-			}
+-			if lockerUsage == nil || (newUsage-lockerUsage.TotalUsage) > (subStorage+eligibleBonus) {
+-				return stacktrace.Propagate(ente.ErrStorageLimitExceeded, "subscription Storage Limit Exceeded (limit %d, usage %d, bonus %d) for admin %d", subStorage, usage.TotalStorage, eligibleBonus, subscriptionAdminID)
+-			}
++			// unlimited: Locker usage counts towards the shared quota.
++			return stacktrace.Propagate(ente.ErrStorageLimitExceeded, "subscription Storage Limit Exceeded (limit %d, usage %d, bonus %d) for admin %d", subStorage, usage.TotalStorage, eligibleBonus, subscriptionAdminID)
+ 		}
+ 	}
+ 
+diff --git a/server/pkg/controller/user/locker_usage.go b/server/pkg/controller/user/locker_usage.go
+index d3087ae..bf1f315 100644
+--- a/server/pkg/controller/user/locker_usage.go
++++ b/server/pkg/controller/user/locker_usage.go
+@@ -43,15 +43,27 @@ func (c *UserController) GetLockerUsage(ctx *gin.Context, userID int64) (details
+ 	}
+ 	limits := controller.GetLockerLimitsForTier(isPaid)
+ 
++	// unlimited: Locker has no separate limits. Report the quota that Photos
++	// and Locker share (the subscription storage) and the combined usage.
++	const unlimitedLockerFileLimit = int64(1_000_000)
++	sharedStorageLimit := int64(0)
++	if sub, subErr := c.BillingController.GetActiveSubscription(subscriptionAdminID); subErr == nil {
++		sharedStorageLimit = sub.Storage
++	}
++	uploadUsage, err := c.UsageRepo.GetUploadUsage(ctx, userID, subscriptionUserIDs)
++	if err != nil {
++		return details.LockerUsageResponse{}, stacktrace.Propagate(err, "failed to fetch shared usage")
++	}
++
+ 	result := details.LockerUsageResponse{
+ 		IsPaid:             limits.IsPaid,
+ 		IsFamily:           isFamily,
+ 		UsedFileCount:      lockerUsage.TotalFileCount,
+-		FileLimit:          limits.FileLimit,
+-		RemainingFileCount: maxInt64(limits.FileLimit-lockerUsage.TotalFileCount, 0),
+-		UsedStorage:        lockerUsage.TotalUsage,
+-		StorageLimit:       limits.StorageLimit,
+-		RemainingStorage:   maxInt64(limits.StorageLimit-lockerUsage.TotalUsage, 0),
++		FileLimit:          unlimitedLockerFileLimit,
++		RemainingFileCount: maxInt64(unlimitedLockerFileLimit-lockerUsage.TotalFileCount, 0),
++		UsedStorage:        uploadUsage.TotalStorage,
++		StorageLimit:       sharedStorageLimit,
++		RemainingStorage:   maxInt64(sharedStorageLimit-uploadUsage.TotalStorage, 0),
+ 	}
+ 	for _, userLockerUsage := range lockerUsage.Users {
+ 		if userLockerUsage.UserID != userID {

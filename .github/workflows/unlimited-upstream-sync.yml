@@ -1,0 +1,100 @@
+name: "Unlimited: Ente-Updates holen"
+
+# Holt jede Nacht den aktuellen Stand von ente-io/ente (main) und merged ihn in
+# unseren main. Deaktiviert vorher alle Workflows von Ente, auch neu
+# hinzugekommene. Siehe unlimited/GOVERNANCE.md.
+
+on:
+    schedule:
+        - cron: "17 2 * * *"
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    actions: write
+
+concurrency:
+    group: unlimited-upstream-sync
+    cancel-in-progress: false
+
+env:
+    UPSTREAM: https://github.com/ente-io/ente.git
+
+jobs:
+    disable-ente-workflows:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Disable all workflows without the unlimited- prefix
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPO: ${{ github.repository }}
+              run: |
+                  gh api --paginate "repos/$REPO/actions/workflows?per_page=100" \
+                      --jq '.workflows[] | select(.state == "active") | select(.path | startswith(".github/workflows/")) | select(.path | startswith(".github/workflows/unlimited-") | not) | "\(.id) \(.path)"' |
+                  while read -r id path; do
+                      echo "Deaktiviere $path"
+                      gh api -X PUT "repos/$REPO/actions/workflows/$id/disable"
+                  done
+
+    sync:
+        needs: disable-ente-workflows
+        runs-on: ubuntu-latest
+        outputs:
+            changed: ${{ steps.merge.outputs.changed }}
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: main
+                  fetch-depth: 0
+                  # Ein eigenes Token ist nötig, sobald Ente Workflow-Dateien
+                  # ändert (GITHUB_TOKEN darf .github/workflows/ nicht ändern).
+                  token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+
+            - name: Merge upstream
+              id: merge
+              env:
+                  HAS_SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN != '' }}
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git remote add upstream "$UPSTREAM"
+                  git fetch --no-tags upstream main
+
+                  if git merge-base --is-ancestor upstream/main HEAD; then
+                      echo "Schon aktuell."
+                      echo "changed=false" >> "$GITHUB_OUTPUT"
+                      exit 0
+                  fi
+
+                  if [ "$HAS_SYNC_TOKEN" != "true" ] &&
+                      [ -n "$(git diff --name-only HEAD...upstream/main -- .github/workflows)" ]; then
+                      echo "::error::Ente hat Workflow-Dateien geändert. Dafür braucht der Sync das Secret UPSTREAM_SYNC_TOKEN (siehe unlimited/GOVERNANCE.md)."
+                      exit 1
+                  fi
+
+                  if ! git merge --no-edit -m "Ente-Updates von ente-io/ente übernehmen" upstream/main; then
+                      git merge --abort || true
+                      echo "::error::Merge-Konflikt mit Ente. Vermutlich wurde eine Ente-Datei geändert, siehe unlimited/GOVERNANCE.md."
+                      exit 1
+                  fi
+                  echo "changed=true" >> "$GITHUB_OUTPUT"
+
+            - name: Check that our patches still apply
+              if: steps.merge.outputs.changed == 'true'
+              run: |
+                  work="$RUNNER_TEMP/patched"
+                  mkdir -p "$work"
+                  cp -a server "$work/server"
+                  unlimited/scripts/apply-patches.sh --check "$work"
+
+            - name: Push
+              if: steps.merge.outputs.changed == 'true'
+              run: git push origin HEAD:main
+
+    patch-check:
+        needs: sync
+        if: needs.sync.outputs.changed == 'true'
+        uses: ./.github/workflows/unlimited-patch-check.yml
+        with:
+            ref: main
