@@ -45,7 +45,7 @@ Login-Daten im Sinne von Passwörtern gibt es keine: Ente nutzt SRP (`srp_auth`)
 
 ## To-do Administration
 
-- [ ] **Datenbank auswerten** (Julian, Wunsch: Postgres kennenlernen, Erfahrung aus SAP HANA Cloud): Leserechte-Benutzer anlegen, SSH-Tunnel + DBeaver einrichten, erste Abfragen (Konten, Speicher pro Konto, Dateien pro App, Wachstum über Zeit).
+- [ ] **Datenbank auswerten** (Julian, Wunsch: Postgres kennenlernen, Erfahrung aus SAP HANA Cloud): Leserechte-Benutzer anlegen, SSH-Tunnel + DBeaver einrichten, erste Abfragen (Konten, Speicher pro Konto, Dateien pro App, Wachstum über Zeit). Erste Hilfe: Skill `.claude/skills/datenbank-abfrage/SKILL.md` (nur lesend per SSH und psql, E-Mails über die CLI zugeordnet).
 - [x] Admin-Konto angelegt (Julian, über die Web-App `fotos.enten.download`, 20.12.2026), `ENTE_INTERNAL_ADMIN=1580559962386438` in der `.env` gesetzt.
 - [x] Ente-CLI 0.4.9 auf dem T14s installiert (20.12.2026): offizielles Release von GitHub, Prüfsumme geprüft, in `~/.local/opt/ente-cli/bin` (im PATH über `~/.bashrc`; `/usr/bin/ente` ist die Desktop-App). Als Admin angemeldet (20.12.2026, CLI-Konto `home-server`, j24.mayer@…).
 - [x] Zweites Konto zum Üben: Julians Nutzerkonto julian.c.mayer@… (ID 1580559962386439), Kontingent mit `set-quota.sh … 1` auf 100 GB gesetzt (20.12.2026).

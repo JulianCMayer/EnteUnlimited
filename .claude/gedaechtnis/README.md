@@ -26,7 +26,7 @@ Stand: 20.12.2026. Gepflegt von Julian (GitHub: `GeckoC90`, Repo-Besitzer `Julia
 - `unlimited/KOSTENTEILUNG.md`: die maßgebliche Kostenrechnung (Zahlen im Zweifel dort nachsehen).
 - `unlimited/server/README.md`: Anleitung zum Server (Hetzner, Docker, Backup).
 - `unlimited/website/`: die Community-Webseite.
-- `.claude/skills/`: Abläufe als Claude-Code-Skills (lesbar für Menschen, automatisch erkannt). Bisher: `neues-mitglied`.
+- `.claude/skills/`: Abläufe als Claude-Code-Skills (lesbar für Menschen, automatisch erkannt). Bisher: `neues-mitglied`, `datenbank-abfrage`.
 - `.claude/gedaechtnis/`: dieser Ordner.
 - `unlimited/assets/`: Logos, Grafiken und Preisbild aus dem früheren Projekt (Entwürfe und Varianten).
 - `CLAUDE.md` im Repo-Root verweist auf diesen Ordner, damit jede Claude-Code-Sitzung ihn automatisch lädt.
