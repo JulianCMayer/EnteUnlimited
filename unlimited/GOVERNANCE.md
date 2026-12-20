@@ -71,6 +71,7 @@ Unsere eigene Server-Konfiguration (Docker-Compose, `museum.yaml` ohne Geheimnis
 
 Das ist die einzige fachliche Abweichung von Ente.
 
+- **Limit: höchstens 25 Mitglieder (Konten)**, vorerst und generell. Bei Erreichen schließen wir die Registrierung (`ENTE_INTERNAL_DISABLE_REGISTRATION=true`). Eine Anhebung entscheiden wir gemeinsam.
 - Jedes Mitglied zahlt einen Grundbeitrag von 1 € im Monat plus den Speicherbeitrag (z. B. 1, 2, 5, 10 €, jeder volle Euro geht).
 - **Pro Euro Speicherbeitrag gibt es 100 GB** (10 € pro TB): 1 € = 100 GB, 2 € = 200 GB, 10 € = 1000 GB.
 - Das Kontingent gilt **gemeinsam für Photos und Locker**. Es gibt keine getrennten, künstlichen Grenzen pro App.
