@@ -10,6 +10,7 @@ Dieser Ordner enthält alles, um unseren Ente-Server auf einem Hetzner-Cloud-Ser
 | `einrichten.sh` | legt `.env` an und erzeugt die Schlüssel |
 | `caddy/` | Reverse Proxy, holt die Zertifikate von Let's Encrypt selbst |
 | `backup-db.sh`, `restore-db.sh` | Datenbank sichern (Storage Box) und zurückspielen |
+| `backup-fotos.sh` | Fotos aus dem Object Storage auf die Storage Box sichern (mit Historie) |
 | `s3-cors.json` | CORS-Regel für den Bucket |
 | `test/` | lokaler Testlauf ohne Hetzner (`test/testlauf.sh`) |
 
@@ -177,7 +178,26 @@ Was wo gesichert ist:
 
 - **Datenbank und `.env`:** nachts auf die Storage Box, 30 Tage lang.
 - **ganzer Server:** Hetzner-Backups (täglich, 7 Stück).
-- **Fotos im Object Storage:** keine zweite Kopie. Wer ganz sicher gehen will, exportiert seine Fotos zusätzlich selbst (Desktop-App oder CLI).
+- **Fotos im Object Storage:** mit `backup-fotos.sh` auf die Storage Box (siehe unten). Ohne dieses Skript gibt es keine zweite Kopie.
+
+### Sicherung der Fotos
+
+Die Fotos sind in Ente Ende-zu-Ende verschlüsselt, die Sicherung enthält also nur verschlüsselte Objekte. Sie ist nur zusammen mit der Datenbank-Sicherung (`.env` mit `key.encryption`) nutzbar. Die Größe richtet sich nach der **tatsächlichen Belegung**, nicht nach den vergebenen Quotas.
+
+**Nichts wird einfach überschrieben.** Es gibt zwei Ebenen:
+
+1. `backup-fotos.sh` kopiert neue Objekte und verschiebt im Object Storage gelöschte in `fotos-geloescht/<Datum>/` (30 Tage, `FOTO_KEEP_DAYS`).
+2. **Snapshots der Storage Box** (Hetzner Console → Storage Box → *Snapshots* → automatischen Plan anlegen, zum Beispiel täglich nach dem Backup). Snapshots kosten nichts extra, zählen aber zum Speicherplatz, sobald sich Daten ändern oder gelöscht werden. Es gibt höchstens 10 (BX11), 20 (BX21), 30 (BX31) bzw. 40 (BX41). Einzelne Dateien holt man ohne Rücksetzen der ganzen Box aus dem Ordner `.zfs/snapshot/<name>/` (per SSH/SFTP, Port 23). Ein Zurücksetzen der Box auf einen Snapshot dagegen macht alles Neuere rückgängig.
+
+Dasselbe gilt für die Datenbank: `backup-db.sh` legt jede Nacht ein eigenes Archiv mit Datum an, das 30 Tage bleibt. Eine schlechte Version lässt sich also durch ein älteres Archiv ersetzen (`restore-db.sh`), Dateien im Archiv überschreibt es nicht. Eine einzelne Datei oder ein einzelnes Foto kann man nicht aus der Datenbank herauslösen, das geht nur über den Stand der ganzen Datenbank. Einzelne Fotos holt man mit den Nutzerexporten bzw. aus `fotos-geloescht/` und den Snapshots.
+
+Täglich nach der Datenbank laufen lassen (`crontab -e`):
+
+```
+30 3 * * * /opt/EnteUnlimited/unlimited/server/backup-fotos.sh >> /var/log/ente-backup-fotos.log 2>&1
+```
+
+Beim ersten Mal mit `./backup-fotos.sh --probe` prüfen. Hetzner Object Storage kann zusätzlich Versionierung und Object Lock (laut Hetzner-Preisseite), das nutzen wir bisher nicht: versionierte Objekte zählen als belegter Speicher und würden die Kosten erhöhen.
 
 ### 7. Updates
 
