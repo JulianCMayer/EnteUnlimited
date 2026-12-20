@@ -1,60 +1,94 @@
-# Kostenteilung: 2 € = 100 GB
+# Kostenteilung: Grundbeitrag plus Speicher
 
-Bei unserer Community-Instanz zahlt niemand ein Abo bei Ente. Der Betreiber garantiert: **2 € im Monat = 100 GB Speicher**, egal wie viele mitmachen. Wir teilen die Betriebskosten über die Beiträge der Mitglieder. Es gibt keinen Gewinn.
+Bei unserer Community-Instanz zahlt niemand ein Abo bei Ente. Jedes Mitglied zahlt **zwei Teile**: einen kleinen **Grundbeitrag** für den gemeinsamen Server und dazu den **Speicher**, den es selbst belegt, zum Selbstkostenpreis. Es gibt keinen Gewinn.
 
 ## Das Prinzip
 
-Jedes Mitglied wählt eine Stufe: **2, 4, 6, 8 oder 10 € im Monat** (jährlich 24, 48, 72, 96 oder 120 €).
+1. **Grundbeitrag: 1 € pro Mitglied und Monat.** Er deckt Server, Sicherung der Datenbank und Domain (siehe unten). Jedes Mitglied zahlt ihn einmal, egal wie viel Speicher es braucht.
+2. **Speicherbeitrag: 1 € = 90 GB.** Das sind ca. 11,11 € pro TB. Darin stecken der Object Storage (ca. 7,74 € pro TB) und die Sicherung der Fotos auf einer Storage Box (ca. 2,5 bis 3 € pro TB) plus ein kleiner Puffer. Wer ein volles TB für sich will, zahlt also genau die Kosten dafür. Wer weniger braucht, zahlt weniger.
 
-| Beitrag | Pro Jahr | Speicher |
-| ------- | -------- | -------- |
-| 2 € im Monat | 24 € | 100 GB |
-| 4 € im Monat | 48 € | 200 GB |
-| 6 € im Monat | 72 € | 300 GB |
-| 8 € im Monat | 96 € | 400 GB |
-| 10 € im Monat | 120 € | 500 GB |
+Vorgeschlagene Stufen (jeder Euro dazwischen geht auch):
 
-- **Vergebener Speicher** = 50 GB × Summe aller monatlichen Beiträge (in Euro)
-- Der Speicher wird passend zur Vergabe gemietet. Das Risiko trägt der Betreiber.
+| Speicher | Speicherbeitrag | plus Grundbeitrag | Gesamt pro Monat | Pro Jahr |
+| -------- | --------------- | ----------------- | ---------------- | -------- |
+| 90 GB | 1 € | 1 € | 2 € | 24 € |
+| 180 GB | 2 € | 1 € | 3 € | 36 € |
+| 360 GB | 4 € | 1 € | 5 € | 60 € |
+| 720 GB | 8 € | 1 € | 9 € | 108 € |
+
+- **Vergebener Speicher** = 90 GB × Summe aller Speicherbeiträge (in Euro).
+- Wer weniger als ein TB braucht, teilt sich den Speicher rechnerisch mit anderen. Das Risiko, dass dabei mal ein Stück übrig oder zu wenig gedeckt ist, trägt der Betreiber.
+- Der Speicher wird passend zur Vergabe gemietet.
 
 ## Die Kosten
 
-Grundlage ist die Kostenrechnung unseres Servers (brutto, inklusive Steuern):
+Grundlage ist die Kostenrechnung unseres Servers (brutto, inklusive Steuern, Stand 20.12.2026).
 
-| Speicher | Kosten pro Monat |
-| -------- | ---------------- |
-| 1 TB | ca. 20,97 € |
-| jedes weitere TB | ca. 7,74 € dazu |
+**Fixkosten (Grundbeitrag):**
 
-Die Fixkosten (Server mit Sicherung 8,44 €, Datenbank-Sicherung 3,81 €, Domain 1,00 €) betragen ca. 13 € im Monat.
+| Posten | Kosten pro Monat |
+| ------ | ---------------- |
+| Server mit Sicherung | 8,44 € |
+| Sicherung der Datenbank (Storage Box BX11, 1 TB) | 3,81 € |
+| Domain enten.download (Cloudflare, 5,18 $ pro Jahr) | ca. 0,40 € |
+| **Zusammen** | **ca. 12,65 €** |
 
-## Wie sich die Kosten verteilen
+Die Sicherung der Datenbank liegt auf der Storage Box BX11 (1 TB). Solange die Foto-Sicherung in dieselbe Box passt, kostet sie nichts extra.
 
-- Jedes zusätzlich vergebene TB kostet ca. 7,74 € und bringt bei 100 GB pro 2 € rund 20 € Beitrag ein. Es trägt sich selbst und zahlt gut 12 € an die Fixkosten.
-- Erst ab ca. **1,44 TB vergebenem Speicher** (rund 28,71 € Beiträge im Monat, bei zwei gemieteten TB) entsteht ein Überschuss. Darunter gibt es eine Unterdeckung.
-- Kommt weniger zusammen, legt der Betreiber drauf (im schlimmsten Fall etwa 21 € im Monat).
-- Anfangs müssen wir eine kritische Masse erreichen, denn Speicher kann nur in ganzen Terabytes gemietet werden (sprungfixe Kosten). Bei genau 1 TB reichen selbst voll vergebene 20 € Beitrag nicht für die 20,97 € Kosten. Erst ab dem zweiten TB (Kosten 28,71 €) und rund 1,44 TB vergebenem Speicher entsteht ein Überschuss. Eine Grafik dazu und einen frei einstellbaren Rechner gibt es auf der [Community-Seite](https://juliancmayer.github.io/EnteUnlimited/).
-- **Offene Frage:** Was mit einem möglichen Überschuss passiert, ist noch nicht entschieden. Vorschlag: Spende an ente. Alternativen: Auszahlung an die Mitglieder oder niedrigere Kosten pro 100 GB für alle. Beim Betreiber bleibt nichts hängen.
-- Bei sehr vielen Mitgliedern kann ein größerer Server nötig werden, das kostet ein paar Euro mehr.
+**Variable Kosten (Speicherbeitrag):**
 
-Die Werte sind gerundet und gelten für den Stand der Kostenrechnung. Ändern sich die Serverpreise, passen wir die Rechnung an.
+| Posten | Kosten pro Monat |
+| ------ | ---------------- |
+| Object Storage, erstes TB | ca. 7,72 € |
+| Object Storage, jedes weitere TB | ca. 7,74 € |
+| Foto-Sicherung (Storage Box): 1 TB / 5 TB / 10 TB / 20 TB | 3,81 € / 12,97 € / 24,75 € / 48,31 € (BX11 / BX21 / BX31 / BX41) |
+
+Die Storage Box wird in festen Stufen gebucht, ab etwa 2,4 bis 2,6 € pro TB. Die 11,11 € pro TB decken das im Schnitt, direkt nach einem Sprung ist es knapp.
+
+**Server wächst mit den Mitgliedern (Planwerte, nicht fest gebucht):**
+
+| Mitglieder | Server mit Sicherung | Fixkosten gesamt |
+| ---------- | -------------------- | ---------------- |
+| bis 25 | 8,44 € | ca. 12,65 € |
+| 26 bis 75 | ca. 20 € | ca. 24 € |
+| 76 bis 200 | ca. 40 € | ca. 44 € |
+
+Der Grundbeitrag von 1 € bleibt dabei gleich. Bei 25 Mitgliedern kommen 25 € zusammen, bei 75 sind es 75 €, bei 200 sind es 200 €. Das deckt auch einen größeren Server und lässt einen Puffer.
+
+## Rechenbeispiele
+
+Alle Werte pro Monat, bei voll vergebenem Speicher und Platz auf den Stufen oben.
+
+| Mischung | Beiträge | Kosten | Saldo |
+| -------- | -------- | ------ | ----- |
+| Start: 1×1 €, 3×2 €, 1×4 € (5 Mitglieder, 990 GB) | 16 € | 20,37 € | −4,37 € |
+| 10 Mitglieder: 3×1 €, 4×2 €, 2×4 €, 1×8 € (2430 GB) | 37 € | 45,01 € | −8,01 € |
+| 20 Mitglieder, gleiche Mischung (4860 GB) | 74 € | 60,49 € | +13,51 € |
+| 50 Mitglieder, gleiche Mischung (12.150 GB) | 185 € | 169,31 € | +15,69 € |
+
+Break-even liegt je nach Mischung bei ca. **11 bis 20 Mitgliedern**. Bei weniger Mitgliedern trägt der Betreiber den Fehlbetrag, im Start-Beispiel ca. 4 €, im schlimmsten Fall ca. 20 € im Monat. Eine Grafik und einen frei einstellbaren Rechner gibt es auf der [Community-Seite](https://juliancmayer.github.io/EnteUnlimited/).
+
+- **Offene Frage:** Was mit einem möglichen Überschuss passiert, ist noch nicht entschieden. Vorschlag: Spende an ente. Alternativen: Auszahlung an die Mitglieder oder Senkung des Grundbeitrags für alle. Beim Betreiber bleibt nichts hängen.
+- Hetzner rechnet Object Storage stundenweise ab. Wir rechnen trotzdem vorsichtig mit ganzen TB.
+
+Die Werte sind gerundet. Ändern sich die Preise von Hetzner oder Cloudflare, passen wir die Rechnung an.
 
 ## Speichergrenze pro Nutzer in Ente festlegen
 
-Damit niemand mehr als seinen Anteil belegt, setzen wir die Grenze entsprechend dem Beitrag für jedes Konto auf dem Server selbst. Dafür gibt es das Skript `unlimited/scripts/set-quota.sh`. Es rechnet den Monatsbeitrag in Speicher um (50 GB pro Euro) und ruft das [Ente CLI](../docs/docs/cli/admin.md#change-a-free-subscription) als Admin auf:
+Damit niemand mehr als seinen Anteil belegt, setzen wir die Grenze entsprechend dem Beitrag für jedes Konto auf dem Server selbst. Dafür gibt es das Skript `unlimited/scripts/set-quota.sh`. Es rechnet den Speicherbeitrag in Speicher um (90 GB pro Euro) und ruft das [Ente CLI](../docs/docs/cli/admin.md#change-a-free-subscription) als Admin auf:
 
 ```sh
-unlimited/scripts/set-quota.sh alice@example.com 2      # 2 € im Monat = 100 GB
-unlimited/scripts/set-quota.sh bob@example.com 6        # 6 € im Monat = 300 GB
+unlimited/scripts/set-quota.sh alice@example.com 2      # 2 € Speicherbeitrag = 180 GB (3 € im Monat mit Grundbeitrag)
+unlimited/scripts/set-quota.sh bob@example.com 8        # 8 € Speicherbeitrag = 720 GB (9 € im Monat)
 ```
 
 Das entspricht diesem CLI-Befehl:
 
 ```sh
-ente admin user update-subscription alice@example.com --storage 100GB --account home-server
+ente admin user update-subscription alice@example.com --storage 180GB --account home-server
 ```
 
-- Der Speicheranteil ist 50 GB × Monatsbeitrag in Euro (bei 2 € sind es 100 GB, bei 4 € 200 GB, bei 10 € 500 GB).
+- Der Speicheranteil ist 90 GB × Speicherbeitrag in Euro (bei 1 € sind es 90 GB, bei 2 € 180 GB, bei 8 € 720 GB). Der Grundbeitrag von 1 € zählt dabei nicht mit.
 - **Das Kontingent gilt gemeinsam für Photos und Locker.** Es gibt keine getrennten Grenzen pro App. Damit das bei Locker wirklich so ist, bauen wir den Server mit einem kleinen Patch (siehe [GOVERNANCE.md](GOVERNANCE.md#warum-dafür-ein-patch-nötig-ist)).
 - Mit `--expires 2027-12-31` kann zusätzlich ein Ablaufdatum gesetzt werden, zum Beispiel passend zum Beitragsjahr. Ohne diese Angabe bleibt der bisherige Wert.
 - Wer sein Limit erreicht hat, kann nichts mehr hochladen, bis Platz frei wird. So kann kein Konto über seine Grenze hinausgehen.
