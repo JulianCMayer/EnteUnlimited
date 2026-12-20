@@ -27,6 +27,7 @@ Ursprünglich: „eigener Server mit Docker als Backend für Ente“.
 | Namensgebung Web | Auf der Seite „Julian C. Mayer“ (Zweitname mit C, weil es viele mit dem Namen gibt). Mail-Knopf öffnet `mailto:` an juliancmayer@gmail.com. |
 | Kudos an Ente | Webseite verlinkt Ente, spricht Dank aus, hat einen kurzen englischen Abschnitt und lädt Ente zur Zusammenarbeit ein (gern auch mit eigenem Angebot, dann müssten wir nicht selbst betreiben). |
 | Kein Mailversand (SMTP) | Bewusst **kein** automatischer Mailversand (20.12.2026). Bestätigungscodes stehen nur im Server-Log; Julian holt sie und gibt sie selbst per Signal, WhatsApp oder Mail weiter. So entscheidet er bei jeder Registrierung, wer reinkommt. Ablauf: `11-neues-mitglied.md`. |
+| Registrierung offen, Code als Einlass | Registrierung bleibt offen (20.12.2026). Ein Konto entsteht erst nach richtig eingegebenem Bestätigungscode (`server/pkg/controller/user/userauth.go`, `onVerificationSuccess`), und den gibt nur Julian weiter, nie an unbekannte Adressen. Konten für andere anlegen geht nicht (Schlüssel entstehen auf dem Gerät des Mitglieds). Harte Sperre `ENTE_INTERNAL_DISABLE_REGISTRATION=true` erst beim 25. Konto oder bei vielen fremden Anfragen; sie kennt keine Ausnahmen für einzelne Adressen. |
 | Signal-Satz | „Ich möchte Fotos und Daten sicher, privat und günstig speichern. Das geht nur gemeinsam. Machst du mit?“ (plus Link, Alternative: „…und das möglichst günstig. Das klappt nur als Gemeinschaft. Machst du mit?“) |
 
 ## Verworfene oder überholte Varianten
