@@ -2,8 +2,8 @@
 
 ## Git und Deploy
 
-- **Nur `unlimited/` geändert: direkt committen und nach `main` pushen**, ohne PR und ohne Rückfrage (Entscheidung von Julian am 20.12.2026). Das gilt vor allem für Gedächtnis, Doku, Webseite und Skripte. Bei Patches vorher `unlimited/scripts/apply-patches.sh --check .` laufen lassen.
-- **Alles außerhalb von `unlimited/`** (`.github/workflows/unlimited-*.yml`, `CLAUDE.md`): über Branch und PR, dann direkt in `main` mergen, ohne Rückfrage.
+- **Nur `unlimited/`, `.claude/` oder `CLAUDE.md` geändert: direkt committen und nach `main` pushen**, ohne PR und ohne Rückfrage (Entscheidung von Julian am 20.12.2026, erweitert um `.claude/` und `CLAUDE.md` am selben Tag). Das gilt vor allem für Gedächtnis, Doku, Webseite, Skripte und Skills. Bei Patches vorher `unlimited/scripts/apply-patches.sh --check .` laufen lassen.
+- **Workflows `.github/workflows/unlimited-*.yml`:** über Branch und PR, dann direkt in `main` mergen, ohne Rückfrage. Dort hängen Deploy und Sync, der PR macht Fehler sichtbar.
 - Danach den Deploy prüfen: Pages-Workflow bei `unlimited/website/`, Patch-Check bei `unlimited/patches/` und `unlimited/scripts/` (beide laufen auch bei direktem Push auf `main`).
 - Web-Sitzungen (claude.ai/code) dürfen nur auf ihren eigenen Branch pushen. Dort bleibt es bei Branch und PR.
 - GitHub selbst verlangt keinen PR: Das Ruleset „main schuetzen“ verbietet nur Löschen von `main` und Force-Push. Eine technische Sperre „direkt nur in `unlimited/`“ gibt es bewusst nicht, weil sie auch den nächtlichen Upstream-Sync (Ente-Dateien) treffen würde. Die Regel gilt also per Absprache.

@@ -33,5 +33,5 @@ Stand: 20.12.2026. Gepflegt von Julian (GitHub: `GeckoC90`, Repo-Besitzer `Julia
 ## So arbeitet man hier weiter (Claude Code)
 
 - **Lokal:** Repo klonen (`git clone https://github.com/JulianCMayer/EnteUnlimited`), im Ordner `claude` starten. `CLAUDE.md` wird automatisch gelesen und führt hierher.
-- **Web:** auf claude.ai/code das Repo `JulianCMayer/EnteUnlimited` auswählen und eine Sitzung starten. Eine Sitzung arbeitet auf einem eigenen Branch, öffnet einen PR und merged ihn nach `main`. Lokal reicht für Änderungen nur in `unlimited/` ein direkter Commit mit Push auf `main`.
+- **Web:** auf claude.ai/code das Repo `JulianCMayer/EnteUnlimited` auswählen und eine Sitzung starten. Eine Sitzung arbeitet auf einem eigenen Branch, öffnet einen PR und merged ihn nach `main`. Lokal reicht für Änderungen in `unlimited/`, `.claude/` und `CLAUDE.md` ein direkter Commit mit Push auf `main`.
 - **Gedächtnis pflegen:** Wichtige neue Entscheidungen am Ende einer Aufgabe in die passende Datei hier schreiben und in `07-verlauf.md` mit Datum eintragen. Das ist jetzt die Aufgabe, die früher Projekt-Memory und Hauptchat hatten.

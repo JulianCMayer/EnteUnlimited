@@ -39,3 +39,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **Erstes Kontingent (20.12.2026):** Admin in der CLI angemeldet; Julians Nutzerkonto per `set-quota.sh` von 10 GB (Standard) auf 100 GB gesetzt. Ablauf funktioniert.
 - **Registrierung bleibt offen (20.12.2026):** Im Server-Code geprüft: Konto entsteht erst nach richtigem Code. Der Code (nur im Log, Julian gibt ihn weiter) ist damit die Einlasskontrolle. Harte Sperre erst beim 25. Konto oder bei Spam.
 - **Skill „neues-mitglied“ (20.12.2026):** Ablauf für neue Mitglieder als Skill in `unlimited/skills/neues-mitglied/SKILL.md`. Governance-Ausnahme: Symlink `.claude/skills` → `unlimited/skills` im Root (per PR), damit Claude Code ihn automatisch erkennt.
+- **Direkt pushen erweitert (20.12.2026):** Ohne PR jetzt auch `.claude/` und `CLAUDE.md`. Per PR bleiben nur die Workflows `.github/workflows/unlimited-*.yml`.
