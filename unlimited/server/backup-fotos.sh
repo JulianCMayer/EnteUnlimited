@@ -54,5 +54,7 @@ echo "Fotos abgeglichen nach $host:$dir/fotos"
 
 # Alte Archive entfernen (nur Ordner mit Datumsnamen, die älter als $keep Tage sind)
 if [[ -z "${extra[*]:-}" ]]; then
+    # Beim ersten Lauf gibt es das Archiv noch nicht; delete bräche sonst ab.
+    rclone mkdir "BOX:$dir/fotos-geloescht"
     rclone delete "BOX:$dir/fotos-geloescht" --min-age "${keep}d" --rmdirs
 fi
