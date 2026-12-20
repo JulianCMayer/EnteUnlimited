@@ -6,7 +6,7 @@ Detailanleitung: [`unlimited/server/README.md`](../../unlimited/server/README.md
 
 - **museum** (Ente-Server, aus dem Fork mit unserem Patch gebaut: `unlimited/scripts/build-server.sh`, Image `ente-unlimited/museum:latest`), **Postgres**, **Caddy** (HTTPS, Zertifikate von Let's Encrypt), optional Web-Apps. Docker Compose in `unlimited/server/compose.yaml`, Einstellungen `museum.yaml` (ohne Geheimnisse), `.env` nie im Repo (enthält `key.encryption`, ohne den ist die Datenbank wertlos).
 - Fotos liegen verschlüsselt im Hetzner Object Storage (`enten-download.nbg1.your-objectstorage.com`), Apps laden direkt dorthin.
-- Adressen: `api.enten.download` (Server, in der App einzutragen), `fotos.` (Web-Photos), `alben.` (öffentliche Alben), `accounts.` (Passkeys), alle optional.
+- Adressen: `api.enten.download` (Server, in der App einzutragen), `fotos.` (Web-Photos), `alben.` (öffentliche Alben), `accounts.` (Passkeys), `locker.` (Locker im Browser, seit 20.12.2026), alle optional.
 - Server-Admin: `ENTE_INTERNAL_ADMIN=<user_id>` in `.env`. Ohne SMTP steht der Bestätigungscode im Log (`docker compose logs museum | grep "Verification code"`).
 
 ## Aufbau bei Hetzner

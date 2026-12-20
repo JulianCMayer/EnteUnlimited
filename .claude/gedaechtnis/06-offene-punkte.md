@@ -9,6 +9,8 @@
 5. **GitHub-Actions-Workflows bauen** (Update einspielen, Status prüfen, Backup anstoßen, Konto anlegen), sobald der Server läuft; SSH-Schlüssel als Secret.
 6. **`UPSTREAM_SYNC_TOKEN` erneuern vor dem 20.03.2027.**
 
+- **Locker im Browser:** läuft seit 20.12.2026 unter `locker.enten.download`, aber mit den festen Grenzen der Web-App (1000 Dateien, 10 GB gesamt, `web/apps/locker/src/services/locker-limits.ts`). Für mehr: Patch in `unlimited/patches/web/` und eigenes Web-Image per GitHub Actions bauen (zurückgestellt). Test mit echtem Upload steht aus.
+
 ## Administration
 
 - **Datenbank auswerten** (Julian, Postgres kennenlernen): siehe [10-administration.md](10-administration.md#to-do-administration).
