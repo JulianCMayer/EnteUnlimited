@@ -49,3 +49,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **IPv6 (20.12.2026):** AAAA-Einträge für `api` und `*` bei Cloudflare auf `2a01:4f8:1c1b:8931::1` (DNS only). api, fotos, alben und accounts antworten über IPv6 mit 200.
 - **Linux-App, Web und Locker-Web (20.12.2026):** Julian ist in der Photos-Desktop-App (Linux) und auf `fotos.enten.download` angemeldet. Locker-Web-App (Port 3009 im Ente-Web-Image) unter `locker.enten.download` eingebunden (`LOCKER_DOMAIN`, Caddy, compose); Zertifikat geholt, Login-Seite zeigt `api.enten.download`.
 - **Korrektur Locker-Grenzen (20.12.2026):** Die Locker-Web-App hat bei uns keine feste 1000-Dateien-/10-GB-Grenze; sie richtet sich nach den Server-Werten (Patch + Kontingent). Frühere Aussagen dazu (Web-Patch nötig) sind überholt.
+- **Webseite Anmelden (20.12.2026):** Onboarding in Laptop-Weg und Handy-Weg aufgeteilt, gemeinsame Schritte darunter.

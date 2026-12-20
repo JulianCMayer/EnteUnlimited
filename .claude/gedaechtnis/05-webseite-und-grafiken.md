@@ -24,3 +24,4 @@ Die im Betrieb verwendeten Dateien liegen in `unlimited/website/` (`logo.svg`, `
 ## Gestaltungswünsche
 
 Einfach, gezeichnet, simplifiziert; Logo soll auch klein funktionieren; Familienaspekt, Zero-Knowledge, kein kommerzielles Angebot; Boxen einheitlich weiß; Ente (das Unternehmen) im Fließtext kleingeschrieben.
+- **Anmelden in zwei Wegen (20.12.2026):** Abschnitt `#anmelden` teilt sich in „Am Laptop im Browser“ (fotos.enten.download, Server schon eingestellt) und „Am Handy“ (7-mal tippen, `https://api.enten.download`), darunter „Für beide Wege“ (Code, 24 Wörter, Speicher) und der Passwort-Tipp. CSS-Klassen `.wege`, `.weg`.
