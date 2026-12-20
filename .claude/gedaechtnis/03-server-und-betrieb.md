@@ -26,7 +26,7 @@ Detailanleitung: [`unlimited/server/README.md`](../../unlimited/server/README.md
 - **SSH vom T14s:** Schlüssel `~/.ssh/id_ed25519_ente_server`, Eintrag `Host ente` in `~/.ssh/config` (root). `ssh ente` genügt.
 - **Cloud Firewall `ente-firewall`** (seit 20.12.2026, dem Server `ente` zugewiesen): eingehend TCP 22, 80, 443, UDP 443 und ICMP, jeweils IPv4 und IPv6; alles andere blockiert (von außen geprüft: 5432 und 8080 gefiltert). ufw im Server bleibt aus.
 - **Object Storage:** Bucket `enten-download` (Nürnberg, privat, ohne Object Lock), seit 20.12.2026. Er nimmt alle Dateien auf, Photos **und** Locker. S3-Zugangsdaten (Projekt-weit, im Google-Passwortmanager von Julian) und CORS (`s3-cors.json`) gesetzt.
-- **Storage Box: vorerst nicht gemietet** (Entscheidung 20.12.2026). In der Test- und Probierphase läuft der Server ohne eigenes Backup, nur mit den Hetzner-Server-Backups (7 Tage). `backup-db.sh` und `backup-fotos.sh` werden erst mit der Storage Box eingerichtet, spätestens bevor echte Daten von Mitgliedern draufkommen. `.env` gesichert (20.12.2026): `ENTE_KEY_ENCRYPTION`, `ENTE_KEY_HASH`, `ENTE_JWT_SECRET`, `ENTE_DB_PASSWORD` im Google-Passwortmanager von Julian (ganze Datei zu lang für eine Notiz), S3-Schlüssel ebenfalls dort. Die übrigen Werte der `.env` stehen in `.env.example`.
+- **Storage Box `ente-backup` läuft** (20.12.2026): BX11 (#739856), **Falkenstein** (`FSN1-BX2559`, Nürnberg gibt es für Storage Boxes nicht; anderes Rechenzentrum als Server und Bucket ist gewollt), 3,81 €/Monat. Benutzer `u758376`, Adresse `u758376.your-storagebox.de` (in der `.env`). Zugang per SSH-Schlüssel des Servers (`/root/.ssh/id_ed25519`, in Hetzner „ente-server-backup“) und Julians Laptop-Schlüssel, kein Passwort. SSH-Support an, SMB/WebDAV aus, **äußere Erreichbarkeit aus** (nur aus dem Hetzner-Netz erreichbar, also nicht direkt vom Laptop). Cron auf dem Server (UTC): `backup-db.sh` 3:00, `backup-fotos.sh` 3:30. Automatische Snapshots täglich 05:00 UTC, höchstens 10. Erste Läufe erfolgreich (DB-Archiv 88 KB, Fotos 159 MB).
 - **DNS bei Cloudflare:** `api.enten.download` und `*.enten.download` als A-Eintrag auf `91.99.101.145`, DNS only. Kein AAAA-Eintrag (IPv6 fehlt noch).
 
 ## Backup-Konzept
@@ -36,7 +36,7 @@ Detailanleitung: [`unlimited/server/README.md`](../../unlimited/server/README.md
 - **Fotos:** `backup-fotos.sh` nachts 3:30 vom Object Storage auf die Storage Box. Neue Objekte werden kopiert, gelöschte wandern in `fotos-geloescht/<Datum>/` (30 Tage, `FOTO_KEEP_DAYS`). Zusätzlich **Storage-Box-Snapshots** (kostenlos, zählen aber zum Platz; max. 10/20/30/40 je nach Stufe), Einzeldateien aus `.zfs/snapshot/<name>/`.
 - Backup-Größe = **tatsächliche Belegung**, nicht Quota. Die Fotos sind verschlüsselt, nutzbar nur zusammen mit der DB-Sicherung (`key.encryption`).
 - Hetzner-Versionierung/Object Lock nicht genutzt (würde Kosten erhöhen).
-- **Noch nicht gegen echtes Hetzner getestet:** Foto-Backup (`./backup-fotos.sh --probe` beim ersten Mal).
+- Foto-Backup gegen echtes Hetzner getestet (20.12.2026). Stolperstein: Eine neue Box ist im Hetzner-DNS für Container ein paar Minuten unbekannt (NXDOMAIN-Cache); einfach kurz warten.
 
 ## Zugang
 

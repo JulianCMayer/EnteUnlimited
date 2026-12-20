@@ -68,7 +68,7 @@ In der [Hetzner Console](https://console.hetzner.com) ein Projekt anlegen, zum B
 1. **Server:** *Server hinzufügen* → Standort Nürnberg → Typ **CX23** (2 vCPU, 4 GB RAM, 40 GB) → Image **Ubuntu 24.04** → eigenen **SSH-Schlüssel** hinterlegen → **Backups** einschalten → IPv4 und IPv6 an.
 2. **Firewall:** *Firewalls* → neue Firewall mit eingehend TCP 22, 80, 443 und UDP 443, dem Server zuweisen.
 3. **Object Storage:** *Object Storage* → *Bucket erstellen* → Standort Nürnberg, Name `enten-download` (muss weltweit eindeutig sein; der Bucket nimmt Photos und Locker auf), Sichtbarkeit **privat**. Danach unter *Security → S3-Zugangsdaten* ein Schlüsselpaar erzeugen und Access Key und Secret Key sofort notieren (der Secret Key wird nur einmal angezeigt).
-4. **Storage Box:** *Storage Boxes* → **BX11** → in den Einstellungen **SSH-Support** einschalten und ein Passwort setzen. Benutzername (`u123456`) und Adresse (`u123456.your-storagebox.de`) notieren.
+4. **Storage Box:** *Storage Boxes* → **BX11** → Standort **Falkenstein** (Nürnberg gibt es dafür nicht) → unter *Zugriff* den öffentlichen SSH-Schlüssel des Servers hinzufügen (vorher auf dem Server mit `ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519` erzeugen) → **SSH-Support** an, äußere Erreichbarkeit aus. Benutzername (`u123456`) und Adresse (`u123456.your-storagebox.de`) notieren. Danach unter *Snapshots* automatische Snapshots täglich 05:00 UTC einrichten.
 
 ### 2. Domain bei Cloudflare
 
@@ -158,7 +158,7 @@ Das CLI fragt vor jeder Änderung nach. Mit `--yes` am Ende geht es ohne Nachfra
 
 ### 6. Nächtliche Sicherung
 
-SSH-Schlüssel des Servers auf die Storage Box bringen (fragt einmal nach dem Storage-Box-Passwort) und testen:
+Wurde der Server-Schlüssel schon beim Anlegen der Box hinterlegt (Schritt 4), entfällt `ssh-copy-id`; dann nur den Hostschlüssel holen (`ssh-keyscan -p 23 u123456.your-storagebox.de >> ~/.ssh/known_hosts`). Sonst den Schlüssel auf die Box bringen (fragt einmal nach dem Storage-Box-Passwort) und testen:
 
 ```sh
 test -f ~/.ssh/id_ed25519 || ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519
