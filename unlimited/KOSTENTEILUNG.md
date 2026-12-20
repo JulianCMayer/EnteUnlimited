@@ -4,6 +4,8 @@ Bei unserer Community-Instanz zahlt niemand ein Abo bei Ente. Jedes Mitglied zah
 
 ## Das Prinzip
 
+> **Limit: höchstens 25 Mitglieder.** Vorerst nehmen wir nicht mehr als 25 Personen (Konten) auf. Das gilt generell. Damit reicht der kleine Server (8,44 € im Monat). Größere Server wären eine spätere Option, falls wir das Limit je anheben.
+
 1. **Grundbeitrag: 1 € pro Mitglied und Monat.** Er deckt Server, Sicherung der Datenbank und Domain (siehe unten). Jedes Mitglied zahlt ihn einmal, egal wie viel Speicher es braucht.
 2. **Speicherbeitrag: 1 € = 100 GB**, also 10 € pro TB. Jedes Mitglied trägt nur die **durchschnittlichen Kosten des Speichers, den es selbst als Quota bekommt**. Wer 1 TB will, zahlt 10 €. Wer weniger braucht, zahlt anteilig weniger.
 3. **Sprungfixe Kosten trägt der Betreiber.** Hetzner berechnet den Object Storage pro angefangenem TB, die Storage Box nur in festen Stufen und der Server wächst mit den Mitgliedern. Löst ein Mitglied so einen Sprung aus, bekommt es dafür keine Extrarechnung. Das Risiko liegt beim Betreiber.
@@ -48,7 +50,7 @@ Die erste Storage Box (BX11, 1 TB) gehört zu den Fixkosten. Solange die Foto-Si
 | Storage Box BX31 (bis 10 TB) | 24,75 € |
 | Storage Box BX41 (bis 20 TB) | 48,31 € |
 
-**Server (Planwerte, nicht fest gebucht):** bis 25 Mitglieder 8,44 €, von 26 bis 75 Mitgliedern ca. 20 €, von 76 bis 200 Mitgliedern ca. 40 €.
+**Server:** 8,44 € im Monat (CX23). Er reicht für das Limit von 25 Mitgliedern. *Spätere Option, nicht eingeplant:* Sollten wir das Limit je anheben, bräuchten wir bei mehr als 25 Mitgliedern vermutlich einen größeren Server (grob ca. 20 €) und bei mehr als 75 Mitgliedern grob ca. 40 €. Das würden wir dann gemeinsam neu rechnen.
 
 ## Die Treppe in Zahlen
 
@@ -79,10 +81,9 @@ Alle Werte pro Monat, Speicher voll vergeben.
 | Start: 1×1 €, 3×2 €, 1×5 € (5 Mitglieder, 1200 GB) | 17 € | 37,27 € | −20,27 € |
 | 10 Mitglieder: 3×1 €, 4×2 €, 2×5 €, 1×10 € (3100 GB) | 41 € | 52,75 € | −11,75 € |
 | 20 Mitglieder, gleiche Mischung (6200 GB) | 82 € | 87,75 € | −5,75 € |
-| 30 Mitglieder, gleiche Mischung (9300 GB) | 123 € | 122,53 € | +0,47 € |
-| 50 Mitglieder, gleiche Mischung (15.500 GB) | 205 € | 192,53 € | +12,47 € |
+| 25 Mitglieder, gleiche Mischung (7750 GB, das Limit) | 102,50 € | 95,49 € | +7,01 € |
 
-Break-even liegt je nach Mischung bei ca. **16 bis 30 Mitgliedern**. Bei weniger Mitgliedern trägt der Betreiber den Fehlbetrag, im Start-Beispiel ca. 20 € und im schlimmsten Fall (1 Mitglied) ca. 18 € im Monat. Einen frei einstellbaren Rechner mit Grafik gibt es auf der [Community-Seite](https://juliancmayer.github.io/EnteUnlimited/).
+Break-even liegt je nach Mischung bei ca. **16 bis 25 Mitgliedern**, also innerhalb des Limits (Beispiel oben: schon vor dem Limit). Wer viele große Kontingente bucht, kann auch bei 25 Mitgliedern noch im Minus liegen. Bei weniger Mitgliedern trägt der Betreiber den Fehlbetrag, im Start-Beispiel ca. 20 € und im schlimmsten Fall (1 Mitglied) ca. 18 € im Monat. Einen frei einstellbaren Rechner mit Grafik gibt es auf der [Community-Seite](https://juliancmayer.github.io/EnteUnlimited/).
 
 - **Offene Frage:** Was mit einem möglichen Überschuss passiert, ist noch nicht entschieden. Vorschlag: Spende an ente. Alternativen: Auszahlung an die Mitglieder oder Senkung des Grundbeitrags für alle. Beim Betreiber bleibt nichts hängen.
 - Hetzner rechnet Object Storage stundenweise ab. Wir rechnen trotzdem vorsichtig mit ganzen TB.

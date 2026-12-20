@@ -123,7 +123,7 @@ unlimited/scripts/set-quota.sh alice@example.com 2       # 2 € = 100 GB
 
 Das CLI fragt vor jeder Änderung nach. Mit `--yes` am Ende geht es ohne Nachfrage.
 
-Neue Konten registrieren sich wie in Schritt 4 selbst. Haben alle ihr Konto, lässt sich die Registrierung mit `ENTE_INTERNAL_DISABLE_REGISTRATION=true` in `.env` und `docker compose up -d` schließen.
+**Limit: höchstens 25 Konten.** Ente selbst hat keine Obergrenze für Konten, wir halten das Limit per Hand ein: Neue Konten registrieren sich wie in Schritt 4 selbst, und sobald 25 Konten erreicht sind, schließen wir die Registrierung (siehe unten). Die Anzahl zeigt `ente admin list-users`. Haben alle ihr Konto oder ist das Limit von 25 erreicht, lässt sich die Registrierung mit `ENTE_INTERNAL_DISABLE_REGISTRATION=true` in `.env` und `docker compose up -d` schließen.
 
 ### 6. Nächtliche Sicherung
 

@@ -33,6 +33,6 @@ replication:
 
 internal:
     # Admin-Konto (Benutzer-ID): aus .env (ENTE_INTERNAL_ADMIN).
-    # Neue Konten erst zulassen, wenn alles läuft; danach ggf. schließen:
+    # Limit: höchstens 25 Konten. Bei 25 Konten die Registrierung schließen:
     # ENTE_INTERNAL_DISABLE_REGISTRATION=true in .env
     disable-registration: false

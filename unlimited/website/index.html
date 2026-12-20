@@ -61,6 +61,7 @@
   <p>Ich bin Julian C. Mayer und arbeite in der IT. Hackerangriffe und Phishing treffen uns alle. Deshalb baue ich einen sicheren Ort für meine Daten und Bilder und teile ihn mit euch, auf Wunsch auch für eure Authenticator-App.</p>
   <p>Ich baue mir einen eigenen kleinen Speicher im Internet, ähnlich wie Google Fotos oder OneDrive, weil ich das ohnehin für mich selbst umsetzen möchte. Ich teile ihn gerne mit euch. Wenn wir viele werden, wird es sogar für uns alle günstiger.</p>
   <p>Er gehört keinem Konzern, und ich verdiene nichts daran. Jeder, der mitmacht, hat ein eigenes Konto mit eigenem Speicherplatz für Fotos, Videos, wichtige Papiere und auf Wunsch die Authenticator-App.</p>
+  <p><strong>Es gibt höchstens 25 Plätze.</strong> Vorerst nehmen wir nicht mehr als 25 Mitglieder auf.</p>
 </section>
 
 <section>
@@ -144,7 +145,7 @@
     <li><strong>Ich</strong> trage die Sprünge. Hetzner berechnet den Object Storage pro angefangenem TB (+ 7,74 €), die Sicherungs-Box nur in festen Stufen (bis 1, 5, 10, 20 TB) und der Server wächst mit der Gemeinschaft. Löst dein Konto so einen Sprung aus, bekommst du keine Extrarechnung. Das Risiko liegt bei mir.</li>
     <li><strong>Warum 10 € pro TB?</strong> Die Kosten steigen als Treppe. Ich habe den Preis so gewählt, dass die Beitragsgerade ungefähr mittig durch die Stufen geht (Steigung der Treppe: ca. 10,0 bis 10,3 € pro TB, bestehend aus ca. 7,74 € Object Storage und ca. 2,4 € Foto-Sicherung). So liegt mein Risiko nach einem Sprung mal darunter, mal darüber.</li>
   </ul>
-  <p><strong>Wer trägt das Risiko?</strong> Ich. Mit etwa <strong>16 bis 30 Mitgliedern</strong> tragen sich die Beiträge, je nach gewähltem Speicher. Davor lege ich drauf. Wächst die Gemeinschaft, brauche ich irgendwann einen größeren Server. Er ist im Grundbeitrag eingeplant. Ein möglicher Überschuss bleibt nicht bei mir (siehe „Mein Versprechen“).</p>
+  <p><strong>Wer trägt das Risiko?</strong> Ich. Mit etwa <strong>16 bis 25 Mitgliedern</strong> tragen sich die Beiträge, je nach gewähltem Speicher. Davor lege ich drauf. Der kleine Server reicht für alle 25 Plätze. Ein möglicher Überschuss bleibt nicht bei mir (siehe „Mein Versprechen“).</p>
 
   <h3>Die Treppe in Zahlen</h3>
   <p>So steigen die Speicherkosten (Object Storage plus zusätzliche Sicherungs-Box), wenn immer mehr TB vergeben sind. Rechts siehst du die Speicherbeiträge zu 10 € pro TB, wenn das TB halb oder ganz vergeben ist. Weil die Treppe zu Beginn der Stufen höher liegt, bleibt im Mittel eine Lücke von ca. 7 €. Sie wird aus dem Grundbeitrag gedeckt, zusätzlich zu den 12,65 € Fixkosten. Das ergibt ca. 20 €, also etwa 20 Mitglieder mit je 1 €.</p>
@@ -163,7 +164,8 @@
 
 <section class="rechner">
   <h2>Probier es selbst aus</h2>
-  <p>Stelle ein, wie viele Personen es mit welchem Speicherbeitrag gibt (bis 20 je Stufe). Jede Person zahlt zusätzlich 1 € Grundbeitrag. Der vergebene Speicher ist 100 GB mal die Summe der Speicherbeiträge, die Kosten folgen den Tabellen oben. Dein Ergebnis erscheint auch als Punkt in der Grafik unten.</p>
+  <p><strong>Limit: höchstens 25 Mitglieder.</strong> Vorerst nehmen wir nicht mehr auf.</p>
+  <p>Stelle ein, wie viele Personen es mit welchem Speicherbeitrag gibt (insgesamt höchstens 25 Personen). Jede Person zahlt zusätzlich 1 € Grundbeitrag. Der vergebene Speicher ist 100 GB mal die Summe der Speicherbeiträge, die Kosten folgen den Tabellen oben. Dein Ergebnis erscheint auch als Punkt in der Grafik unten.</p>
   <div id="regler"></div>
   <div class="ergebnis">
     <div class="box">Vergebener Speicher<b id="vergeben">–</b>Terabyte (aufgerundet)</div>
@@ -194,9 +196,9 @@
   </figure>
   <ul>
     <li><span class="sw" style="background:#e4572e"></span><strong>Unterdeckung:</strong> Die Beiträge liegen unter den Kosten, ich lege drauf. Bei wenigen Mitgliedern ist das immer so.</li>
-    <li><span class="sw" style="background:#3aa56b"></span><strong>Überschuss:</strong> Die Beiträge liegen über den Kosten. Je nach Mischung klappt das ab ca. 16 bis 30 Mitgliedern.</li>
+    <li><span class="sw" style="background:#3aa56b"></span><strong>Überschuss:</strong> Die Beiträge liegen über den Kosten. Je nach Mischung klappt das ab ca. 16 bis 25 Mitgliedern.</li>
     <li>Jedes angefangene TB und jede neue Storage-Box-Stufe lässt die Kosten sprunghaft steigen. Direkt nach einem Sprung ist die Deckung am knappsten, danach wird sie mit jedem Beitrag besser.</li>
-    <li>Bei mehr als 25 und mehr als 75 Mitgliedern plane ich einen größeren Server ein (ca. 20 € bzw. ca. 40 € statt 8,44 €).</li>
+    <li><strong>Limit: höchstens 25 Mitglieder.</strong> Dafür reicht der kleine Server (8,44 €). Einen größeren Server (ab 26 Mitgliedern ca. 20 €, ab 76 ca. 40 €) plane ich nicht ein. Er wäre nur eine spätere Option, falls wir das Limit anheben.</li>
   </ul>
   <p class="hinweis">Die tatsächlichen Preise können sich ändern. Ein kleiner Puffer ist eingeplant.</p>
 </section>
@@ -232,8 +234,8 @@
 
 <script>
 (function(){
-  var GBE=100, GRUND=1, DOM=0.40, TB1=7.72, TBN=7.74, STUFEN=[1,2,5,10], START={1:1,2:3,5:1}, MAXN=20, NMAX=60;
-  function srv(n){return n<=25?8.44:(n<=75?20:40);}
+  var GBE=100, GRUND=1, DOM=0.40, TB1=7.72, TBN=7.74, STUFEN=[1,2,5,10], START={1:1,2:3,5:1}, MAXN=25, NMAX=25;
+  function srv(n){return 8.44;} // Limit 25 Mitglieder: kleiner Server reicht
   function box(T){return T<=1?3.81:T<=5?12.97:T<=10?24.75:T<=20?48.31:48.31*Math.ceil(T/20);}
   function kosten(n,gb){var T=Math.max(1,Math.ceil(gb/1000-1e-9));return srv(n)+DOM+box(T)+TB1+(T-1)*TBN;}
   function eur(x){return x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
@@ -262,7 +264,7 @@
     function rev(n){return n*(GRUND+avgS);}
     function cost(n){return kosten(n,n*avgS*GBE);}
     for(var e=0;e<=YMAX;e+=50){dyn.appendChild(mk('line',{x1:L,x2:W-R,y1:Y(e),y2:Y(e),stroke:'#e6e1d4'}));dyn.appendChild(mk('text',{x:L-8,y:Y(e)+4,'text-anchor':'end'},e+' €'));}
-    for(var n=0;n<=NMAX;n+=10){dyn.appendChild(mk('line',{x1:X(n),x2:X(n),y1:H-B,y2:H-B+5,stroke:'#5b6b7a'}));dyn.appendChild(mk('text',{x:X(n),y:H-B+20,'text-anchor':'middle'},n));}
+    for(var n=0;n<=NMAX;n+=5){dyn.appendChild(mk('line',{x1:X(n),x2:X(n),y1:H-B,y2:H-B+5,stroke:'#5b6b7a'}));dyn.appendChild(mk('text',{x:X(n),y:H-B+20,'text-anchor':'middle'},n));}
     dyn.appendChild(mk('text',{x:(L+W-R)/2,y:H-8,'text-anchor':'middle'},'Mitglieder (Ø '+avgS.toLocaleString('de-DE',{maximumFractionDigits:1})+' € Speicher je Person)'));
     for(var m=1;m<NMAX;m++){
       var r0=rev(m),r1=rev(m+1),c0=cost(m),c1=cost(m+1);
@@ -272,7 +274,7 @@
     var d='';for(var k=1;k<=NMAX;k++){d+=(k==1?'M':' L')+X(k)+','+Y(cost(k));if(k<NMAX)d+=' L'+X(k+1)+','+Y(cost(k));}
     dyn.appendChild(mk('path',{d:d,fill:'none',stroke:'#2b3a4a','stroke-width':3,'stroke-linejoin':'round'}));
     dyn.appendChild(mk('line',{x1:X(0),y1:Y(0),x2:X(NMAX),y2:Y(rev(NMAX)),stroke:'#ff9f43','stroke-width':3}));
-    dyn.appendChild(mk('text',{x:X(42),y:Y(rev(42))-12,style:'fill:#b8670f;font-weight:700'},'Beiträge'));
+    dyn.appendChild(mk('text',{x:X(21),y:Y(rev(21))-12,style:'fill:#b8670f;font-weight:700'},'Beiträge'));
     dyn.appendChild(mk('text',{x:X(1),y:Y(cost(1))-8,style:'fill:#2b3a4a;font-weight:700'},'Kosten (Treppe)'));
     if(n0>0&&n0<=NMAX){punkt.setAttribute('cx',X(n0));punkt.setAttribute('cy',Y(rev(n0)));punkt.setAttribute('stroke',saldo>=0?'#3aa56b':'#e4572e');punkt.style.display='';dyn.appendChild(punkt);}else{punkt.style.display='none';}
   }
@@ -280,6 +282,7 @@
   function calc(){
     var n=0,s=0;
     STUFEN.forEach(function(st){var c=+inp[st].value;val[st].textContent=c;n+=c;s+=st*c;});
+    STUFEN.forEach(function(st){inp[st].max=Math.min(MAXN,MAXN-n+(+inp[st].value));});
     var gb=s*GBE,einnahmen=n*GRUND+s;
     var Tb=Math.max(1,Math.ceil(gb/1000-1e-9));
     var k=kosten(Math.max(n,1),gb);
