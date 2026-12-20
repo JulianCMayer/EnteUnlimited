@@ -67,6 +67,66 @@ You can import your pictures from Google Takeout or from other services to Ente 
 
 You can import your codes from other authenticator providers to Ente Auth. Check out our [migration guide](/auth/migration/) for more information.
 
+## Kostenteilung: Gemeinsam hosten, gemeinsam sparen {#kostenteilung}
+
+Bei unserer Community-Instanz zahlt niemand ein Abo bei Ente. Stattdessen teilen wir **alle Betriebskosten** und **den gesamten verfügbaren Speicher** durch die Zahl der Nutzer. Es gibt keinen Gewinn und keine Staffelpreise, jeder zahlt denselben Anteil und bekommt denselben Speicher.
+
+### Das Prinzip
+
+- **Kosten pro Nutzer** = Jahreskosten des Servers ÷ Anzahl der Nutzer
+- **Speicher pro Nutzer** = gesamter Speicher ÷ Anzahl der Nutzer
+
+Jeder weitere Nutzer macht es für alle besser:
+
+- Der Beitrag für alle sinkt. Bei gleichem Speicher spart jeder mit jedem neuen Mitglied Geld.
+- Wird der Speicher auf das nächste Terabyte erweitert, bekommt jeder mehr Speicher. Dann verteilen sich die Kosten des zusätzlichen Terabytes wieder auf alle.
+
+### Die Kosten
+
+Grundlage ist die Kostenrechnung unseres Servers (brutto, inklusive Steuern):
+
+| Speicher | Kosten pro Monat |
+| -------- | ---------------- |
+| 1 TB | ca. 20,97 € |
+| jedes weitere TB | ca. 7,74 € dazu |
+
+Daraus ergibt sich zum Beispiel für 3 TB: 20,97 € + 2 × 7,74 € = ca. 36,45 € im Monat, also ca. **437 € im Jahr**.
+
+### Unser Ziel: 20 Nutzer zu je 20 € im Jahr
+
+20 Nutzer × 20 € = 400 € im Jahr. Das deckt die Serverkosten für 2 TB (ca. 345 € im Jahr) und lässt einen Puffer. Je mehr Menschen mitmachen, desto mehr Speicher können wir mieten und desto weniger zahlt jeder.
+
+### Beispielrechnung: 22 Nutzer und 3 TB
+
+- Jahreskosten: ca. 437 €
+- Kosten pro Nutzer: 437 € ÷ 22 = **knapp 20 € im Jahr**
+- Speicher pro Nutzer: 3.000 GB ÷ 22 = ca. **136 GB**
+
+Weitere Beispiele (Beitrag im Jahr / Speicher pro Person):
+
+| Nutzer | 2 TB | 3 TB | 4 TB |
+| ------ | ---- | ---- | ---- |
+| 20 | 17,23 € / 100 GB | 21,87 € / 150 GB | 26,51 € / 200 GB |
+| 22 | 15,66 € / 91 GB | 19,88 € / 136 GB | 24,10 € / 182 GB |
+| 25 | 13,78 € / 80 GB | 17,50 € / 120 GB | 21,21 € / 160 GB |
+| 30 | 11,48 € / 67 GB | 14,58 € / 100 GB | 17,68 € / 133 GB |
+
+Die Werte sind gerundet und gelten für den Stand der Kostenrechnung. Ändern sich die Serverpreise, ändern sich auch die Beiträge.
+
+### Speichergrenze pro Nutzer in Ente festlegen
+
+Damit niemand mehr als seinen Anteil belegt, setzen wir die Grenze für jedes Konto auf dem Server selbst. Das geht mit dem [Ente CLI](/cli/admin#change-a-free-subscription) als Admin:
+
+```sh
+ente admin user update-subscription alice@example.com --storage 136GB --account home-server
+```
+
+- `--storage` ist der Speicheranteil, also gesamter Speicher ÷ Nutzer (im Beispiel 3.000 GB ÷ 22 ≈ 136 GB).
+- Mit `--expires 2027-12-31` kann zusätzlich ein Ablaufdatum gesetzt werden, zum Beispiel passend zum Beitragsjahr. Ohne diese Angabe bleibt der bisherige Wert.
+- Wer sein Limit erreicht hat, kann nichts mehr hochladen, bis Platz frei wird. So kann kein Konto über seine Grenze hinausgehen.
+
+Ändert sich die Zahl der Nutzer oder der Speicher, rechnen wir den Anteil neu aus und setzen den Wert für **alle** Konten mit demselben Befehl neu. Bei einem Sprung auf das nächste Terabyte bekommen so alle automatisch mehr Speicher.
+
 ## If I self-host Ente, do I still pay a subscription? {#self-host-subscription}
 
 Self-hosting is free. You don't need an Ente subscription. You pay only for your own server and storage. To give accounts on your server more storage, use the Ente CLI. See [Change a free subscription](/cli/admin#change-a-free-subscription).
