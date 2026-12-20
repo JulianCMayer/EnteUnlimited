@@ -54,6 +54,7 @@ services:
       WEB_DOMAIN: ${WEB_DOMAIN:-}
       ALBUMS_DOMAIN: ${ALBUMS_DOMAIN:-}
       ACCOUNTS_DOMAIN: ${ACCOUNTS_DOMAIN:-}
+      LOCKER_DOMAIN: ${LOCKER_DOMAIN:-}
     volumes:
       - ./caddy:/etc/caddy:ro
       - caddy-data:/data
@@ -69,6 +70,7 @@ services:
       - "3000" # Photos
       - "3001" # Accounts
       - "3002" # Alben-Freigaben
+      - "3009" # Locker
 
 volumes:
   postgres-data:
