@@ -6,4 +6,4 @@ Projektwissen, Entscheidungen, Preismodell, Betrieb, Arbeitsregeln und offene Pu
 
 @unlimited/gedaechtnis/README.md
 
-Pflicht vor Änderungen: `unlimited/GOVERNANCE.md` lesen. Änderungen per PR direkt in `main` mergen und den Deploy prüfen. Neue Entscheidungen am Ende einer Aufgabe in `unlimited/gedaechtnis/` festhalten. Sprache: Deutsch.
+Pflicht vor Änderungen: `unlimited/GOVERNANCE.md` lesen. Änderungen nur in `unlimited/` direkt nach `main` committen und pushen, alles andere per PR direkt in `main` mergen; danach den Deploy prüfen (Details: `unlimited/gedaechtnis/04-arbeitsregeln.md`). Neue Entscheidungen am Ende einer Aufgabe in `unlimited/gedaechtnis/` festhalten. Sprache: Deutsch.
