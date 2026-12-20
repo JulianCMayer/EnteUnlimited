@@ -22,10 +22,11 @@ unlimited/
 ├── website/               die Community-Webseite (GitHub Pages)
 ├── patches/
 │   └── server/            Patches für server/ (museum), nummeriert 0001-…, 0002-…
-└── scripts/
-    ├── apply-patches.sh   wendet alle Patches auf ein Verzeichnis an (oder prüft nur)
-    ├── build-server.sh    baut das museum-Docker-Image mit unseren Patches
-    └── set-quota.sh       setzt das Speicherkontingent eines Kontos nach Beitrag
+├── scripts/
+│   ├── apply-patches.sh   wendet alle Patches auf ein Verzeichnis an (oder prüft nur)
+│   ├── build-server.sh    baut das museum-Docker-Image mit unseren Patches
+│   └── set-quota.sh       setzt das Speicherkontingent eines Kontos nach Beitrag
+└── server/                Docker-Compose-Setup für Hetzner (Anleitung: server/README.md)
 
 .github/workflows/
 ├── unlimited-pages.yml          veröffentlicht unlimited/website/ auf GitHub Pages

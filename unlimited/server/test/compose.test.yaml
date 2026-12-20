@@ -1,0 +1,50 @@
+# Nur für den lokalen Testlauf (test/testlauf.sh), nicht für den Server.
+# Ersetzt den Hetzner Object Storage durch SeaweedFS (S3-kompatibel) und
+# lässt Caddy mit selbst signiertem Zertifikat auf "localhost" laufen.
+
+services:
+  museum:
+    environment:
+      # Lokaler S3-Ersatz spricht HTTP und Pfad-URLs.
+      ENTE_S3_ARE_LOCAL_BUCKETS: "true"
+      ENTE_S3_B2_EU_CEN_ENDPOINT: localhost:8333
+      ENTE_S3_B2_EU_CEN_REGION: us-east-1
+      # Feste Bestätigungscodes für Test-Adressen @example.org
+      ENTE_INTERNAL_HARDCODED_OTT_LOCAL_DOMAIN_SUFFIX: "@example.org"
+      ENTE_INTERNAL_HARDCODED_OTT_LOCAL_DOMAIN_VALUE: "123456"
+    ports:
+      - "127.0.0.1:8080:8080" # für das Ente-CLI im Test
+
+  # "localhost:8333" im museum-Container auf den S3-Ersatz umleiten.
+  s3-forward:
+    image: alpine/socat
+    network_mode: service:museum
+    depends_on: [museum]
+    command: "TCP-LISTEN:8333,fork,reuseaddr TCP:s3:8333"
+
+  s3:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/s3.json -volume.max=20
+    ports:
+      - "127.0.0.1:8333:8333"
+    configs:
+      - source: s3_json
+        target: /etc/s3.json
+
+  caddy:
+    environment:
+      API_DOMAIN: localhost
+      WEB_DOMAIN: photos.localhost
+      ALBUMS_DOMAIN: albums.localhost
+      ACCOUNTS_DOMAIN: accounts.localhost
+
+  web:
+    environment:
+      ENTE_API_ORIGIN: https://localhost
+
+configs:
+  s3_json:
+    content: |
+      {"identities": [{"name": "ente",
+        "credentials": [{"accessKey": "testkey", "secretKey": "testsecret"}],
+        "actions": ["Admin", "Read", "Write", "List", "Tagging"]}]}

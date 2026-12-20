@@ -1,0 +1,166 @@
+# Unser Ente-Server auf Hetzner
+
+Dieser Ordner enthält alles, um unseren Ente-Server auf einem Hetzner-Cloud-Server zu betreiben. Die Fotos liegen verschlüsselt im Hetzner Object Storage, die Datenbank auf dem Server, und die Datenbank-Sicherung geht jede Nacht auf eine Hetzner Storage Box. Die Kosten dazu stehen in [KOSTENTEILUNG.md](../KOSTENTEILUNG.md).
+
+| Datei | Zweck |
+| --- | --- |
+| `compose.yaml` | Docker Compose: museum (unser gepatchter Ente-Server), Postgres, Caddy (HTTPS), optional die Web-Apps |
+| `museum.yaml` | Einstellungen von museum, ohne Geheimnisse |
+| `.env.example` | Vorlage für `.env` mit Domains, Passwörtern, Schlüsseln und S3-Zugangsdaten |
+| `einrichten.sh` | legt `.env` an und erzeugt die Schlüssel |
+| `caddy/` | Reverse Proxy, holt die Zertifikate von Let's Encrypt selbst |
+| `backup-db.sh`, `restore-db.sh` | Datenbank sichern (Storage Box) und zurückspielen |
+| `s3-cors.json` | CORS-Regel für den Bucket |
+| `test/` | lokaler Testlauf ohne Hetzner (`test/testlauf.sh`) |
+
+**`.env` kommt nie ins Repository.** Sie enthält `key.encryption`: ohne diesen Schlüssel ist die Datenbank wertlos. `backup-db.sh` sichert sie deshalb mit.
+
+## Adressen
+
+Domain: `enten.download` (bei Cloudflare).
+
+| Adresse | Wofür |
+| --- | --- |
+| `api.enten.download` | der Server. Diese Adresse tragen alle in der App ein. |
+| `fotos.enten.download` | Ente Photos im Browser (optional) |
+| `alben.enten.download` | öffentliche Album-Links für Leute ohne Konto (optional) |
+| `accounts.enten.download` | nur für Passkeys nötig (optional) |
+
+Die Fotos selbst laden die Apps direkt in den Object Storage hoch (`<bucket>.fsn1.your-objectstorage.com`), nicht über unseren Server.
+
+## Schritt für Schritt
+
+### 1. Bei Hetzner mieten
+
+In der [Hetzner Console](https://console.hetzner.com) ein Projekt anlegen, zum Beispiel „EnteUnlimited“. Alles in **demselben Standort**, wir nehmen Falkenstein (`fsn1`).
+
+1. **Server:** *Server hinzufügen* → Standort Falkenstein → Typ **CX23** (2 vCPU, 4 GB RAM, 40 GB) → Image **Ubuntu 24.04** → eigenen **SSH-Schlüssel** hinterlegen → **Backups** einschalten → IPv4 und IPv6 an.
+2. **Firewall:** *Firewalls* → neue Firewall mit eingehend TCP 22, 80, 443 und UDP 443, dem Server zuweisen.
+3. **Object Storage:** *Object Storage* → *Bucket erstellen* → Standort Falkenstein, Name zum Beispiel `enten-fotos` (muss weltweit eindeutig sein), Sichtbarkeit **privat**. Danach unter *Security → S3-Zugangsdaten* ein Schlüsselpaar erzeugen und Access Key und Secret Key sofort notieren (der Secret Key wird nur einmal angezeigt).
+4. **Storage Box:** *Storage Boxes* → **BX11** → in den Einstellungen **SSH-Support** einschalten und ein Passwort setzen. Benutzername (`u123456`) und Adresse (`u123456.your-storagebox.de`) notieren.
+
+### 2. Domain bei Cloudflare
+
+Sobald der Server seine IP-Adressen hat (Hetzner Console → Server → *Netzwerk*), in Cloudflare unter *enten.download → DNS → Records → Add record* diese Einträge anlegen. `203.0.113.10` und `2001:db8::1` stehen hier für die IPv4- und IPv6-Adresse des Servers:
+
+| Type | Name | Content (IPv4 / IPv6 des Servers) | Proxy status | TTL |
+| --- | --- | --- | --- | --- |
+| A | `api` | `203.0.113.10` | DNS only (graue Wolke) | Auto |
+| AAAA | `api` | `2001:db8::1` | DNS only | Auto |
+| A | `fotos` | `203.0.113.10` | DNS only | Auto |
+| AAAA | `fotos` | `2001:db8::1` | DNS only | Auto |
+| A | `alben` | `203.0.113.10` | DNS only | Auto |
+| AAAA | `alben` | `2001:db8::1` | DNS only | Auto |
+| A | `accounts` | `203.0.113.10` | DNS only | Auto |
+| AAAA | `accounts` | `2001:db8::1` | DNS only | Auto |
+
+- Hetzner gibt IPv6 als Netz an (z. B. `2001:db8::/64`). Einzutragen ist die erste Adresse daraus, also mit `1` am Ende (`2001:db8::1`).
+- Ohne Web-Apps reicht `api`. Die anderen schaden aber nicht.
+- **Proxy-Status muss „DNS only“ sein.** Mit Cloudflare-Proxy (orange Wolke) bricht Cloudflare Anfragen über 100 MB ab und schaltet sich zwischen App und Server. Die Zertifikate holt Caddy selbst bei Let's Encrypt, dafür muss der Name direkt auf den Server zeigen.
+- Prüfen (nach ein paar Minuten): `dig +short api.enten.download` zeigt die IPv4-Adresse des Servers.
+
+### 3. Server einrichten
+
+Mit `ssh root@<server-ip>` anmelden, dann:
+
+```sh
+# Docker installieren (offizielles Skript von Docker)
+curl -fsSL https://get.docker.com | sh
+
+# Repository holen und unser museum-Image bauen (dauert einige Minuten)
+git clone https://github.com/JulianCMayer/EnteUnlimited.git /opt/EnteUnlimited
+cd /opt/EnteUnlimited
+unlimited/scripts/build-server.sh
+
+# .env mit frischen Schlüsseln anlegen
+cd unlimited/server
+./einrichten.sh
+nano .env
+```
+
+In `.env` eintragen: die Zugangsdaten und den Bucket-Namen des Object Storage (`ENTE_S3_B2_EU_CEN_...`) und die Storage-Box-Daten (`STORAGEBOX_...`). Die Domains stehen schon drin.
+
+**CORS für den Bucket** setzen, damit Browser hochladen dürfen (einmalig, mit dem AWS-CLI im Docker-Container):
+
+```sh
+docker run --rm --env-file .env -v "$PWD/s3-cors.json:/cors.json:ro" --entrypoint sh amazon/aws-cli -c '
+  export AWS_ACCESS_KEY_ID=$ENTE_S3_B2_EU_CEN_KEY AWS_SECRET_ACCESS_KEY=$ENTE_S3_B2_EU_CEN_SECRET
+  aws s3api put-bucket-cors --endpoint-url https://$ENTE_S3_B2_EU_CEN_ENDPOINT --region $ENTE_S3_B2_EU_CEN_REGION \
+    --bucket $ENTE_S3_B2_EU_CEN_BUCKET --cors-configuration file:///cors.json'
+```
+
+Starten:
+
+```sh
+docker compose up -d                   # nur der Server
+# oder mit Web-Apps:
+cp caddy/web.caddy.example caddy/web.caddy
+docker compose --profile web up -d
+```
+
+Prüfen: <https://api.enten.download/ping> zeigt `{"id":"unlimited-…","message":"pong"}`.
+
+### 4. Admin-Konto anlegen
+
+1. In der Ente-Photos-App auf dem Startbildschirm **7-mal tippen**, als Server `https://api.enten.download` eintragen, Konto registrieren.
+2. Ohne E-Mail-Versand steht der Bestätigungscode im Log: `docker compose logs museum | grep "Verification code"`.
+3. Die Benutzer-ID herausfinden und als Admin eintragen:
+
+   ```sh
+   docker compose exec postgres psql -U ente -d ente_db -Atc 'select user_id from users'
+   nano .env                     # ENTE_INTERNAL_ADMIN=<die ID>
+   docker compose up -d
+   ```
+
+### 5. Kontingente setzen
+
+Das Ente-CLI ab Version 0.4 installieren (siehe [docs/docs/cli/install.md](../../docs/docs/cli/install.md)) und einmal als Admin anmelden:
+
+```sh
+ente account login --account home-server --app photos --host https://api.enten.download
+unlimited/scripts/set-quota.sh alice@example.com 2       # 2 € = 100 GB
+```
+
+Das CLI fragt vor jeder Änderung nach. Mit `--yes` am Ende geht es ohne Nachfrage.
+
+Neue Konten registrieren sich wie in Schritt 4 selbst. Haben alle ihr Konto, lässt sich die Registrierung mit `ENTE_INTERNAL_DISABLE_REGISTRATION=true` in `.env` und `docker compose up -d` schließen.
+
+### 6. Nächtliche Sicherung
+
+SSH-Schlüssel des Servers auf die Storage Box bringen (fragt einmal nach dem Storage-Box-Passwort) und testen:
+
+```sh
+test -f ~/.ssh/id_ed25519 || ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519
+ssh-copy-id -p 23 -s u123456@u123456.your-storagebox.de
+./backup-db.sh
+```
+
+Dann jede Nacht um 3 Uhr laufen lassen (`crontab -e`):
+
+```
+0 3 * * * /opt/EnteUnlimited/unlimited/server/backup-db.sh >> /var/log/ente-backup.log 2>&1
+```
+
+Zurückspielen: `./restore-db.sh backups/ente-<datum>.tar.gz`. Auf einem neuen Server zuerst die `.env` aus der Sicherung übernehmen.
+
+Was wo gesichert ist:
+
+- **Datenbank und `.env`:** nachts auf die Storage Box, 30 Tage lang.
+- **ganzer Server:** Hetzner-Backups (täglich, 7 Stück).
+- **Fotos im Object Storage:** keine zweite Kopie. Wer ganz sicher gehen will, exportiert seine Fotos zusätzlich selbst (Desktop-App oder CLI).
+
+### 7. Updates
+
+Ente-Updates kommen jede Nacht automatisch in unser Repository. Auf dem Server:
+
+```sh
+cd /opt/EnteUnlimited && git pull
+unlimited/scripts/build-server.sh
+cd unlimited/server && docker compose pull postgres caddy && docker compose up -d
+```
+
+Passt ein Patch nicht mehr, bricht `build-server.sh` ab und der Server läuft auf dem alten Image weiter (siehe [GOVERNANCE.md](../GOVERNANCE.md)).
+
+## Testlauf ohne Hetzner
+
+`test/testlauf.sh` startet das ganze Setup lokal mit Docker, ersetzt den Object Storage durch SeaweedFS (S3-kompatibel) und prüft: museum antwortet über HTTPS, Konten lassen sich anlegen, `set-quota.sh` setzt 100 GB, ein Upload landet im Speicher, Photos und Locker teilen sich das Kontingent (unser Patch), Sicherung und Wiederherstellung klappen. Danach räumt es alles weg. Voraussetzung: Docker und das Ente-CLI ab 0.4 im `PATH`.

@@ -10,6 +10,8 @@
 #   set-quota.sh bob@example.com 6 --expires 2027-12-31    # 300 GB
 #
 # Das Ente-CLI-Konto des Admins kommt aus ENTE_ACCOUNT (Standard: home-server).
+# Braucht das Ente-CLI ab Version 0.4 (rust/apps/cli), nicht das alte Go-CLI
+# aus cli/. Mit --yes am Ende ohne Rückfrage.
 set -euo pipefail
 
 GB_PER_EURO=50

@@ -1,0 +1,20 @@
+# Ente-Web-Apps (nur mit "docker compose --profile web up -d").
+# Domains in .env: WEB_DOMAIN, ALBUMS_DOMAIN, ACCOUNTS_DOMAIN.
+
+# Photos im Browser
+{$WEB_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+# Öffentliche Alben-Links (Freigaben an Leute ohne Konto)
+{$ALBUMS_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3002
+}
+
+# Accounts (nur für Passkeys nötig)
+{$ACCOUNTS_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3001
+}
