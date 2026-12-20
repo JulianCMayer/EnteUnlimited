@@ -202,7 +202,7 @@
 <script>
 (function(){
   var FIX=8.44+3.81+1.00, TB1=7.72, TBN=7.74, RATE=0.02; // RATE: Euro pro GB (2 € = 100 GB)
-  var STUFEN=[2,4,6,8,10], START={2:10,4:4,6:2}, MAXN=20, XMAX=3000;
+  var STUFEN=[2,4,6,8,10], START={2:3,4:1,6:1}, MAXN=20, XMAX=3000;
   function kostenFuerTB(T){return FIX+TB1+(T-1)*TBN;}
   function eur(x){return x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
   var NS='http://www.w3.org/2000/svg';
