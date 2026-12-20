@@ -16,6 +16,7 @@ Hintergrund und Entscheidungen: `.claude/gedaechtnis/11-neues-mitglied.md`.
 - **Julian gibt den Code selbst weiter** (Signal, WhatsApp, Telefon oder eigene Mail). Claude sendet nichts ohne sein ausdrückliches Ja zu genau dieser Nachricht.
 - **Nur an die Adresse aus der Logzeile.** Unbekannte Adressen meldet Claude nur; der Code verfällt dann.
 - **Konten für andere anlegen geht nicht:** Die Schlüssel entstehen auf dem Gerät des Mitglieds aus seinem Passwort.
+- **Im Repo nur die Konto-ID:** Das Repo ist öffentlich. Ins Gedächtnis und in Commit-Texte kommt die ID aus Schritt 4, nie Name, E-Mail-Adresse oder Verwandtschaft.
 - **Geheimnisse nie in den Chat:** Passwörter tippt Julian selbst ins Terminal.
 - **Julian lernt mit:** Er führt die Befehle gern selbst aus. Claude gibt dann den Befehl als Codeblock, erklärt kurz die Teile und liest das Ergebnis im Terminal mit.
 
@@ -76,13 +77,13 @@ Zeigt alle Konten mit ID, E-Mail und Anlagedatum. Das neue Konto muss dort stehe
 
 Ein neues Konto hat nur **10 GB**. Das Kontingent richtet sich nach dem Speicherbeitrag: **1 € = 100 GB**, der Grundbeitrag von 1 € zählt nicht mit. Es gilt für Photos und Locker gemeinsam.
 
-Einmalig vorher: Die Ente-CLI muss mit dem **Admin-Konto** angemeldet sein (j24.mayer@…, nicht Julians Nutzerkonto julian.c.mayer@…):
+Einmalig vorher: Die Ente-CLI muss mit dem **Admin-Konto** angemeldet sein (ID `1580559962386438`, nicht mit Julians Nutzerkonto):
 
 ```bash
 ente account login --account home-server --app photos --host https://api.enten.download
 ```
 
-Danach steht im Terminal `Email j24.mayer@…` und `ID 1580559962386438`. In einem neuen Terminal öffnen, sonst findet es die CLI nicht (`/usr/bin/ente` ist die Desktop-App).
+Danach steht im Terminal die Adresse des Admin-Kontos und `ID 1580559962386438`. In einem neuen Terminal öffnen, sonst findet es die CLI nicht (`/usr/bin/ente` ist die Desktop-App).
 
 Kontingent setzen:
 

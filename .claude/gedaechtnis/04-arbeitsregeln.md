@@ -20,6 +20,15 @@
 
 Checkliste je Änderung: nur `unlimited/` geändert? Ente-Dateien unverändert? Patch nötig und `apply-patches.sh --check .` grün? Doku angepasst?
 
+## Datenschutz: keine Personen im Repo
+
+Das Repo ist **öffentlich**, auch `.claude/`. Entscheidung von Julian (20.12.2026):
+
+- Mitglieder stehen im Repo **nur mit ihrer Konto-ID** aus der Datenbank, zum Beispiel `1580559962386440`. Keine Namen, E-Mail-Adressen, Telefonnummern oder Verwandtschaftsverhältnisse. Das gilt auch für Commit-Texte, Branch-Namen und PRs.
+- Übersetzen kann nur, wer Admin-Zugang hat: `ente admin user list --all --account home-server` (ID → E-Mail). Die Zuordnung nie ins Repo schreiben.
+- Ausnahme: Julian selbst als Betreiber, mit Namen und der Kontaktadresse auf der Webseite.
+- Ältere Stände in der Git-Historie wurden nicht umgeschrieben.
+
 ## Modellwahl und Threads (aus dem alten Claude-Projekt)
 
 - Der Koordinator (Opus) wählte je Aufgabe das Modell: **Haiku** für einfache, mechanische Aufgaben, **Sonnet** für normale Entwicklung und Recherche, **Opus** nur für komplexe Architektur, Analyse oder schwieriges Debugging. Ziel: Tokens sparen.

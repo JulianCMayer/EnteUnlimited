@@ -2,7 +2,7 @@
 
 ## Ziel
 
-Ein eigener, selbst betriebener **Ente-Server** (Ende-zu-Ende-verschlüsselte Fotos „Photos“, Dokumente „Locker“, Authenticator „Auth“) für **Familie, Freunde der Familie und Freunde von Freunden**. Kein kommerzielles Angebot, sondern **private Kostenteilung** in einer kleinen Community. Betrieben von Julian (IT-Berater) mit Unterstützung von Admins (ein befreundeter IT-Berater aus dem Studium, Patenonkel der Tochter, soll mitmachen). Motiv: Sorge um Hackerangriffe und Phishing; Daten, Bilder und die Authenticator-App sicher ablegen können. Ton auf der Webseite: persönlich, kein Marketing-Sprech.
+Ein eigener, selbst betriebener **Ente-Server** (Ende-zu-Ende-verschlüsselte Fotos „Photos“, Dokumente „Locker“, Authenticator „Auth“) für **Familie, Freunde der Familie und Freunde von Freunden**. Kein kommerzielles Angebot, sondern **private Kostenteilung** in einer kleinen Community. Betrieben von Julian (IT-Berater) mit Unterstützung von Admins (eine zweite Person mit IT-Erfahrung soll mitmachen). Motiv: Sorge um Hackerangriffe und Phishing; Daten, Bilder und die Authenticator-App sicher ablegen können. Ton auf der Webseite: persönlich, kein Marketing-Sprech.
 
 Ursprünglich: „eigener Server mit Docker als Backend für Ente“.
 

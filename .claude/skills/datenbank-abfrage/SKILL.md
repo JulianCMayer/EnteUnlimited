@@ -12,7 +12,7 @@ Schlanker Ablauf für Julian und Claude. Keine Oberfläche nötig: Claude schick
 - **Nur lesen.** Jede Abfrage beginnt mit `set default_transaction_read_only = on;`. Ändern läuft über die Ente-CLI (zum Beispiel `set-quota.sh`), nie per SQL.
 - **Inhalte sind verschlüsselt:** Dateinamen, Albennamen, Notizen. Lesbar sind Größen, Anzahlen, Zeiten, IDs.
 - **E-Mails** stehen verschlüsselt in `users.encrypted_email`. Lesbar macht sie die Ente-CLI (der Server entschlüsselt sie mit `key.encryption`). Innerhalb der Familie ordnen wir so Konten zu.
-- **Ergebnisse mit E-Mails** nur Julian zeigen, nicht ins Repo schreiben.
+- **Ergebnisse mit E-Mails** nur Julian zeigen, nicht ins Repo schreiben. Im Repo steht nur die Konto-ID (`user_id`); wer dahinter steckt, zeigt `ente admin user list --all --account home-server`.
 
 ## Grundbefehl
 

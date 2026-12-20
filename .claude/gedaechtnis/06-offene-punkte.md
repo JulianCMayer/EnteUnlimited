@@ -24,5 +24,5 @@
 - Ente-Workflows nach Sync prüfen (neue werden automatisch deaktiviert).
 - Überlegen, Ente selbst anzufragen, ob sie ein solches Angebot machen würden (Hinweis steht auf der Seite).
 - Signal-Status mit dem Kurzsatz und Link teilen (Text siehe `01-…`).
-- Weitere Admins/Patenonkel einbinden: Zugriff, Passwort-/Notfallplan, Wer hat `.env`-Backup.
+- Weitere Admins einbinden: Zugriff, Passwort-/Notfallplan, Wer hat `.env`-Backup.
 - **`UPSTREAM_SYNC_TOKEN` erneuern, vor dem 19.01.2027.** Nach Julians Erinnerung läuft das Token schon am 19.01.2027 ab; früher notiert war der 20.03.2027. Genaues Datum auf GitHub prüfen: *Settings → Developer settings → Fine-grained tokens*.
