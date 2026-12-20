@@ -2,7 +2,7 @@
 
 Dieser Ordner ist das **zentrale Gedächtnis** des Projekts. Er ersetzt die Projekt-Memory und den Verlauf des früheren Claude-Projekts „Cloud-Storage“. Wer (Mensch oder Claude) neu einsteigt, liest zuerst diese Datei und dann die Themen darunter. Das Repo ist das einzige Verzeichnis, das man behalten muss.
 
-Stand: 20.12.2026. Gepflegt von Julian (GitHub: `GeckoC90`, Repo-Besitzer `JulianCMayer`) mit Claude.
+Stand: 20.12.2026. Gepflegt von Julian (GitHub: `JulianCMayer`) mit Claude.
 
 ## Inhalt
 
