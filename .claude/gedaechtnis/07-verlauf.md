@@ -51,3 +51,4 @@ Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/Ente
 - **Korrektur Locker-Grenzen (20.12.2026):** Die Locker-Web-App hat bei uns keine feste 1000-Dateien-/10-GB-Grenze; sie richtet sich nach den Server-Werten (Patch + Kontingent). Frühere Aussagen dazu (Web-Patch nötig) sind überholt.
 - **Webseite Anmelden (20.12.2026):** Onboarding in Laptop-Weg und Handy-Weg aufgeteilt, gemeinsame Schritte darunter.
 - **Webseite Reihenfolge (20.12.2026):** Anmelde-Abschnitt nach oben verschoben (dritter Abschnitt), auf Julians Wunsch.
+- **Korrektur Locker-Handy-App (20.12.2026):** Die Handy-App liest die Dateigrenze nicht vom Server, sondern hat 100/1000 fest eingebaut (bei eigenem Server mindestens 1000). Julian sieht „1 von 1000“. Nur die Web-App übernimmt die 1.000.000 des Patches. Die frühere Aussage „Handy-App übernimmt Server-Grenze“ war falsch.

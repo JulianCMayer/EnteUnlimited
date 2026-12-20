@@ -37,4 +37,4 @@ Ursprünglich: „eigener Server mit Docker als Backend für Ente“.
 - Preis pro Nutzer geteilt durch Anzahl: ersetzt durch „Speicher pro gezahltem Euro“.
 - Temporäre SSH-Schlüssel pro Sitzung: verworfen (Henne-Ei-Problem), stattdessen dauerhafter Schlüssel als Secret mit GitHub-Actions-Abläufen.
 - Direkter SSH-Zugang aus Cloud-Sitzungen: nicht empfohlen (Netzwerk, Schlüssel im flüchtigen Container, Geheimnisse im Chat).
-- Zusätzlich: Eigene Ente-Apps zu bauen, um das Locker-Limit (~1000 Dateien) zu heben: nicht geplant. Nachtrag 20.12.2026: laut Code auch nicht nötig, die Apps übernehmen die Grenze unseres Servers.
+- Zusätzlich: Eigene Ente-Apps zu bauen, um das Locker-Limit (~1000 Dateien) zu heben: nicht geplant. Nachtrag 20.12.2026: Die Locker-Web-App übernimmt die Server-Grenze; die Locker-Handy-App bleibt bei fest eingebauten 1000 Dateien.
