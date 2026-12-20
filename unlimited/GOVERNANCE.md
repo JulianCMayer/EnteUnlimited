@@ -52,6 +52,10 @@ Das Ente-Repository bringt rund 60 eigene Workflows mit (Builds, Releases, Deplo
 - Von Hand geht das unter *Actions → Workflow auswählen → … → Disable workflow*.
 - Ente-Workflow-Dateien werden **nicht gelöscht oder geändert**, auch wenn sie stören. Sonst gäbe es bei jedem Sync Konflikte.
 
+### Dependabot
+
+Entes `.github/dependabot.yml` lässt Dependabot auch bei uns Pull Requests für Abhängigkeits-Updates öffnen. Diese ändern Ente-Dateien und werden **nie gemerged, sondern geschlossen**. Abhängigkeits-Updates bekommen wir über den Upstream-Sync, sobald Ente sie übernommen hat. Wer die Pull Requests ganz abstellen will, pausiert Dependabot in den Repository-Einstellungen unter *Code security*, ohne `dependabot.yml` zu ändern.
+
 ## Konfiguration statt Code
 
 Bevor eine Code-Änderung erwogen wird, prüfen, ob es einen dieser Wege gibt:
