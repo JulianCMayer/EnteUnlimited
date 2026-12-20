@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Gezeichnete Ente">
+  <title>Gezeichnete Ente</title>
+  <g stroke="#2b3a4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 120 C30 160 60 178 100 178 C140 178 160 160 160 125 C160 100 140 90 128 80 C122 40 80 30 70 62 C66 76 74 88 84 96 C60 96 30 98 30 120 Z" fill="#ffd84d"/>
+    <path d="M58 118 C70 140 100 146 118 128" fill="none"/>
+    <path d="M70 62 C50 56 38 66 36 74 C48 82 62 80 74 72 Z" fill="#ff9f43"/>
+  </g>
+  <circle cx="98" cy="62" r="5.5" fill="#2b3a4a"/>
+  <path d="M60 188 q40 8 100 0" stroke="#7fb8e6" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>

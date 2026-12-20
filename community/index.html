@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsere Familien-Cloud – gemeinsam speichern, gemeinsam sparen</title>
+<meta name="description" content="Eine kleine Gemeinschaft, die Fotos und Dokumente privat und verschlüsselt speichert. Kosten und Speicher werden fair durch alle geteilt.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root{--ink:#2b3a4a;--soft:#5b6b7a;--bg:#fffaf0;--card:#fff;--gelb:#ffd84d;--orange:#ff9f43;--blau:#7fb8e6;--gruen:#3aa56b}
+  *{box-sizing:border-box}
+  body{margin:0;font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header{text-align:center;padding:40px 0 24px}
+  header img{width:140px;height:140px}
+  h1{font-size:2rem;line-height:1.2;margin:12px 0 8px}
+  h2{font-size:1.5rem;margin:0 0 12px}
+  .lead{font-size:1.2rem;color:var(--soft)}
+  section{background:var(--card);border-radius:18px;padding:24px;margin:20px 0;box-shadow:0 2px 0 rgba(43,58,74,.08)}
+  ul{padding-left:1.2em}li{margin:6px 0}
+  .ziel{background:var(--gelb);text-align:center}
+  .ziel .gross{font-size:1.6rem;font-weight:700}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:1rem}
+  th,td{padding:8px 6px;border-bottom:1px solid #e6e1d4;text-align:left}
+  td.r,th.r{text-align:right}
+  tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
+  .rechner label{display:block;margin:14px 0 4px;font-weight:600}
+  .rechner input[type=range]{width:100%;accent-color:var(--orange)}
+  .ergebnis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .box{background:#fff4cc;border-radius:12px;padding:12px;text-align:center}
+  .box b{display:block;font-size:1.6rem}
+  .hinweis{font-size:.9rem;color:var(--soft)}
+  .cta{background:var(--gruen);color:#fff;text-align:center}
+  .cta a{display:inline-block;margin-top:8px;background:#fff;color:var(--ink);padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none}
+  footer{text-align:center;color:var(--soft);font-size:.9rem;padding:20px 0 40px}
+  @media(max-width:480px){.ergebnis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <img src="logo.svg" alt="Gezeichnete gelbe Ente">
+  <h1>Unsere Familien-Cloud</h1>
+  <p class="lead">Fotos und wichtige Dokumente sicher aufbewahren – gemeinsam mit anderen, fair geteilt, ohne Werbung und ohne dass jemand mitliest.</p>
+</header>
+
+<section>
+  <h2>Worum geht es?</h2>
+  <p>Wir betreiben einen eigenen kleinen Speicher im Internet, ähnlich wie Google Fotos oder OneDrive. Der Unterschied: Er gehört uns allen und niemand verdient daran. Jeder, der mitmacht, hat ein eigenes Konto mit eigenem Speicherplatz für Fotos, Videos und wichtige Papiere.</p>
+  <p>Als Grundlage nutzen wir <strong>Ente</strong>, eine freie Software für verschlüsselte Fotospeicherung. Wir betreiben sie selbst auf einem gemieteten Server in Europa.</p>
+</section>
+
+<section>
+  <h2>Was bedeutet „Zero-Knowledge“?</h2>
+  <p>Stell dir einen Tresor vor, zu dem nur du den Schlüssel hast. Wir stellen zwar den Tresorraum, aber wir können ihn nicht öffnen.</p>
+  <ul>
+    <li>Deine Fotos werden <strong>schon auf deinem Handy verschlüsselt</strong>, bevor sie hochgeladen werden.</li>
+    <li>Auf dem Server liegt nur unlesbarer Datensalat. Wir als Betreiber können nichts ansehen.</li>
+    <li>Den Schlüssel hast nur du (Passwort und Wiederherstellungsschlüssel auf Papier).</li>
+    <li><strong>Wichtig:</strong> Wer beides verliert, kommt nicht mehr an die Daten. Auch wir können dann nicht helfen.</li>
+  </ul>
+</section>
+
+<section class="ziel">
+  <h2>Unser Ziel</h2>
+  <p class="gross">20 Menschen × 20 € im Jahr</p>
+  <p>Das sind 400 € im Jahr. Damit sind die Kosten für Server und Speicher gedeckt. Kein Gewinn, kein Abo-Trick – nur die Rechnung, fair geteilt.</p>
+</section>
+
+<section>
+  <h2>So rechnen wir – ganz einfach</h2>
+  <p>Wir mieten Server und Speicher bei Hetzner, einem europäischen Anbieter. Das kostet im Monat ungefähr:</p>
+  <table>
+    <tr><th>Posten</th><th class="r">pro Monat</th></tr>
+    <tr><td>Server (der „Computer“, der alles verwaltet) mit Sicherung</td><td class="r">8,44 €</td></tr>
+    <tr><td>Sicherungskopie der Datenbank</td><td class="r">3,81 €</td></tr>
+    <tr><td>Eigener Internet-Name (Domain)</td><td class="r">1,00 €</td></tr>
+    <tr><td>Speicherplatz, erstes Terabyte (TB)</td><td class="r">7,72 €</td></tr>
+    <tr class="sum"><td>Zusammen für 1 TB</td><td class="r">ca. 21 €</td></tr>
+    <tr><td>Jedes weitere TB</td><td class="r">+ ca. 7,74 €</td></tr>
+  </table>
+  <p class="hinweis">Preise inklusive Mehrwertsteuer, Stand 19.12.2026, gerundet. 1 TB entspricht etwa 1.000 GB, das sind grob 250.000 Fotos.</p>
+
+  <h3>Die Regel: alles wird durch alle geteilt</h3>
+  <p>Wir teilen <strong>die Kosten</strong> und den <strong>Speicherplatz</strong> einfach durch die Anzahl der Mitglieder. Jeder zahlt gleich viel und bekommt gleich viel Platz.</p>
+  <p><strong>Beispiel:</strong> 22 Mitglieder und 3 TB Speicher. Das kostet etwa 36,45 € im Monat, also rund 437 € im Jahr. Geteilt durch 22 sind das <strong>knapp 20 € pro Person und Jahr</strong>. Jeder bekommt <strong>etwa 136 GB</strong> Platz.</p>
+  <p>Diesen Anteil legen wir in Ente für jedes Konto als Obergrenze fest. So kann niemand mehr nehmen, als ihm zusteht, und niemand wird überrascht.</p>
+</section>
+
+<section class="rechner">
+  <h2>Probier es selbst aus</h2>
+  <label for="n">Mitglieder: <span id="nv">22</span></label>
+  <input id="n" type="range" min="5" max="60" value="22">
+  <label for="t">Gemieteter Speicher: <span id="tv">3</span> TB</label>
+  <input id="t" type="range" min="1" max="8" value="3">
+  <div class="ergebnis">
+    <div class="box">Beitrag pro Person<b id="beitrag">–</b>im Jahr</div>
+    <div class="box">Speicher pro Person<b id="gb">–</b>Gigabyte</div>
+  </div>
+  <p class="hinweis" id="monat"></p>
+  <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt. Das Beispiel oben gilt auch ohne.</p></noscript>
+</section>
+
+<section>
+  <h2>Je mehr mitmachen, desto besser für alle</h2>
+  <ul>
+    <li>Die Grundkosten (Server, Sicherung, Domain) sind immer gleich. Mehr Mitglieder teilen sie auf mehr Schultern.</li>
+    <li>Mit jedem neuen Mitglied sinkt der Beitrag für alle, oder wir können gemeinsam mehr Speicher mieten.</li>
+    <li>Springen wir über die nächste Terabyte-Grenze, bekommt jeder mehr Platz.</li>
+  </ul>
+  <table>
+    <tr><th>Mitglieder</th><th>Speicher</th><th class="r">Beitrag/Jahr</th><th class="r">Platz pro Person</th></tr>
+    <tr><td>20</td><td>2 TB</td><td class="r">ca. 17 €</td><td class="r">100 GB</td></tr>
+    <tr><td>22</td><td>3 TB</td><td class="r">ca. 20 €</td><td class="r">ca. 136 GB</td></tr>
+    <tr><td>30</td><td>3 TB</td><td class="r">ca. 15 €</td><td class="r">100 GB</td></tr>
+    <tr><td>40</td><td>4 TB</td><td class="r">ca. 13 €</td><td class="r">100 GB</td></tr>
+  </table>
+  <p class="hinweis">Beispielrechnungen; die tatsächlichen Preise können sich ändern. Ein kleiner Puffer für Preiserhöhungen ist eingeplant.</p>
+</section>
+
+<section>
+  <h2>Fair und ehrlich</h2>
+  <ul>
+    <li>Der Beitrag deckt nur die Kosten, es wird nichts verdient.</li>
+    <li>Wir sind ein privater Zusammenschluss, kein Unternehmen. Es gibt keine Garantie wie bei einem Konzern, dafür auch keine Werbung und keinen Datenverkauf.</li>
+    <li>Es gibt eine regelmäßige Sicherung. Trotzdem gilt: Wichtiges gern zusätzlich selbst aufbewahren.</li>
+  </ul>
+</section>
+
+<section class="cta">
+  <h2>Mach mit!</h2>
+  <p>Werde Teil der Gemeinschaft. Je mehr wir sind, desto günstiger wird es für alle.</p>
+  <a href="https://github.com/JulianCMayer/EnteUnlimited/issues">Interesse melden</a>
+</section>
+
+<footer>
+  Gezeichnete Ente: eigenes Logo, nicht das offizielle Ente-Logo. Ente ist freie Software (ente.io).
+</footer>
+</div>
+
+<script>
+(function(){
+  var FIX=8.44+3.81+1.00, TB1=7.72, TBN=7.74;
+  var n=document.getElementById('n'),t=document.getElementById('t');
+  function eur(x){return x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+  function calc(){
+    var N=+n.value,T=+t.value;
+    var monat=FIX+TB1+(T-1)*TBN, jahr=monat*12;
+    document.getElementById('nv').textContent=N;
+    document.getElementById('tv').textContent=T;
+    document.getElementById('beitrag').textContent=eur(jahr/N);
+    document.getElementById('gb').textContent=Math.round(T*1000/N).toLocaleString('de-DE');
+    document.getElementById('monat').textContent='Gesamtkosten: '+eur(monat)+' im Monat, '+eur(jahr)+' im Jahr.';
+  }
+  n.addEventListener('input',calc);t.addEventListener('input',calc);calc();
+})();
+</script>
+</body>
+</html>
