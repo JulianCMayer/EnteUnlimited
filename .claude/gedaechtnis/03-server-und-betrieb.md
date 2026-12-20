@@ -27,7 +27,7 @@ Detailanleitung: [`unlimited/server/README.md`](../../unlimited/server/README.md
 - **Cloud Firewall `ente-firewall`** (seit 20.12.2026, dem Server `ente` zugewiesen): eingehend TCP 22, 80, 443, UDP 443 und ICMP, jeweils IPv4 und IPv6; alles andere blockiert (von außen geprüft: 5432 und 8080 gefiltert). ufw im Server bleibt aus.
 - **Object Storage:** Bucket `enten-download` (Nürnberg, privat, ohne Object Lock), seit 20.12.2026. Er nimmt alle Dateien auf, Photos **und** Locker. S3-Zugangsdaten (Projekt-weit, im Google-Passwortmanager von Julian) und CORS (`s3-cors.json`) gesetzt.
 - **Storage Box `ente-backup` läuft** (20.12.2026): BX11 (#739856), **Falkenstein** (`FSN1-BX2559`, Nürnberg gibt es für Storage Boxes nicht; anderes Rechenzentrum als Server und Bucket ist gewollt), 3,81 €/Monat. Benutzer `u758376`, Adresse `u758376.your-storagebox.de` (in der `.env`). Zugang per SSH-Schlüssel des Servers (`/root/.ssh/id_ed25519`, in Hetzner „ente-server-backup“) und Julians Laptop-Schlüssel, kein Passwort. SSH-Support an, SMB/WebDAV aus, **äußere Erreichbarkeit aus** (nur aus dem Hetzner-Netz erreichbar, also nicht direkt vom Laptop). Cron auf dem Server (UTC): `backup-db.sh` 3:00, `backup-fotos.sh` 3:30. Automatische Snapshots täglich 05:00 UTC, höchstens 10. Erste Läufe erfolgreich (DB-Archiv 88 KB, Fotos 159 MB).
-- **DNS bei Cloudflare:** `api.enten.download` und `*.enten.download` als A-Eintrag auf `91.99.101.145`, DNS only. Kein AAAA-Eintrag (IPv6 fehlt noch).
+- **DNS bei Cloudflare:** `api.enten.download` und `*.enten.download` als A-Eintrag auf `91.99.101.145`, DNS only. Dazu seit 20.12.2026 je ein AAAA-Eintrag auf `2a01:4f8:1c1b:8931::1`, ebenfalls DNS only; alle vier Adressen über IPv6 geprüft (200).
 
 ## Backup-Konzept
 
