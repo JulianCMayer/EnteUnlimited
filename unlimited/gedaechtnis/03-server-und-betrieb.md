@@ -19,6 +19,15 @@ Detailanleitung: [`unlimited/server/README.md`](../server/README.md). Hier der �
 6. Docker installieren, Repo nach `/opt/EnteUnlimited` klonen, bauen, `einrichten.sh`, `.env` füllen, `docker compose up -d`, `https://api.enten.download/ping` prüfen.
 7. Admin-Konto anlegen (in der App 7× auf den Startbildschirm tippen, Server eintragen), Quotas mit `set-quota.sh` setzen, CLI ab 0.4.
 
+## Stand bei Hetzner (20.12.2026, nachmittags)
+
+- **Server `ente` läuft:** CX23 (#181905101), Ubuntu 24.04, IPv4 `91.99.101.145`, IPv6 `2a01:4f8:1c1b:8931::/64` (Server `…::1`). Standort **Nürnberg (`nbg1-dc3`)**, nicht wie geplant Falkenstein. Hetzner-Backups sind an (6,53 €/Monat inkl. Backups). Docker 27.5 und Compose 2.32 sind installiert, Repo noch nicht geklont, Ente läuft noch nicht.
+- **Hetzner-Projekt** heißt „Default“ (nicht „EnteUnlimited“).
+- **SSH vom T14s:** Schlüssel `~/.ssh/id_ed25519_ente_server`, Eintrag `Host ente` in `~/.ssh/config` (root). `ssh ente` genügt.
+- **Fehlt noch:** Cloud Firewall (keine angelegt, ufw im Server aus), Object Storage (kein Bucket), Storage Box (keine).
+- **DNS bei Cloudflare:** `api.enten.download` und `*.enten.download` als A-Eintrag auf `91.99.101.145`, DNS only. Kein AAAA-Eintrag (IPv6 fehlt noch).
+- **Offen:** Bucket und Storage Box in Nürnberg (`nbg1`, gleicher Standort wie der Server) oder Falkenstein (`fsn1`)? Danach Doku (`server/README.md`, Endpunkt `<bucket>.<ort>.your-objectstorage.com`) anpassen.
+
 ## Backup-Konzept
 
 - **Datenbank + `.env`:** `backup-db.sh` nachts 3:00 auf die Storage Box, Tagesarchive 30 Tage. Zurück mit `restore-db.sh` (nur als ganze DB, auf älteren Tag).
