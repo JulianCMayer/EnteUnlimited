@@ -3,13 +3,13 @@
 ## Als Nächstes
 
 1. **Server läuft** (`api.enten.download/ping`). IPv6 (AAAA) eingetragen und geprüft (20.12.2026). Registrierung bleibt bewusst offen, der Code aus dem Log ist die Einlasskontrolle (siehe `01-…`). Storage Box und nächtliche Sicherung laufen seit 20.12.2026 (siehe `03-…`); damit stimmt auch das Versprechen auf der Webseite.
-2. **Test mit den echten Apps** (Photos, Locker, Auth) gegen den laufenden Server, auch ob die Apps die Quotas wie erwartet anzeigen. Bekannt: Die Locker-App erlaubt bei selbst betriebenen Servern höchstens etwa 1000 Dateien pro Konto.
+2. **Test mit den echten Apps** (Photos, Locker, Auth) gegen den laufenden Server, auch ob die Apps die Quotas wie erwartet anzeigen. Laut Code übernehmen Locker-Web und -Handy-App die Server-Grenze (1.000.000), feste Grenze nur 10 GB pro Datei; im Echtbetrieb noch nicht über 1000 Dateien geprüft.
 3. ~~Foto-Backup testen, Snapshot-Plan anlegen~~ erledigt 20.12.2026. Rücksicherung geübt (20.12.2026, Test-Datenbank, Zahlen identisch); Ablauf in `unlimited/server/README.md`. Gelegentlich wiederholen.
 4. ~~SMTP~~ **entschieden: kein Mailversand** (siehe `01-…`). Folge: Auch Codes für eine Anmeldung auf neuen Geräten (falls E-Mail-Bestätigung an ist) kommen nur ins Log und laufen über Julian.
 5. **GitHub-Actions-Workflows bauen** (Update einspielen, Status prüfen, Backup anstoßen, Konto anlegen), sobald der Server läuft; SSH-Schlüssel als Secret.
 6. **`UPSTREAM_SYNC_TOKEN` erneuern vor dem 20.03.2027.**
 
-- **Locker im Browser:** läuft seit 20.12.2026 unter `locker.enten.download`, aber mit den festen Grenzen der Web-App (1000 Dateien, 10 GB gesamt, `web/apps/locker/src/services/locker-limits.ts`). Für mehr: Patch in `unlimited/patches/web/` und eigenes Web-Image per GitHub Actions bauen (zurückgestellt). Test mit echtem Upload steht aus.
+- **Locker im Browser:** läuft seit 20.12.2026 unter `locker.enten.download`. Im Code geprüft: Die Web-App sperrt nach den Werten des Servers (`/users/locker-usage`: `fileLimit` aus unserem Patch = 1.000.000, Speicher = Kontingent). Die Konstanten 1000 Dateien / 10 GB in `web/apps/locker/src/services/locker-limits.ts` wählen nur den Fehlertext. Fest bleibt 10 GB pro Einzeldatei. **Kein Web-Patch nötig.** Test mit echtem Upload steht aus.
 
 ## Administration
 

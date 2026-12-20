@@ -92,7 +92,7 @@ Der Patch `unlimited/patches/server/0001-locker-teilt-kontingent.patch` ändert 
 - `pkg/controller/usage.go`: Locker bekommt keine eigene Grenze mehr. Uploads aus Photos und Locker werden gegen dasselbe Kontingent geprüft, und Locker-Dateien zählen dabei mit.
 - `pkg/controller/user/locker_usage.go`: Die Locker-App bekommt als Grenze das gemeinsame Kontingent und die gemeinsame Belegung gemeldet.
 
-Grenze der Lösung: Die offiziellen Ente-Apps aus den App-Stores haben eigene, fest eingebaute Prüfungen. Die Locker-App erlaubt bei selbst betriebenen Servern höchstens etwa 1000 Dateien pro Konto. Das können wir ohne eigene Apps nicht ändern. Die Speichergrenze prüfen die Apps dagegen über das Kontingent, das passt.
+Grenze der Lösung: Die offiziellen Ente-Apps prüfen auch selbst, übernehmen aber die Werte des Servers. Die Locker-Web-App sperrt nach `fileLimit` und Kontingent vom Server (im Code geprüft, 20.12.2026); ihre Konstanten 1000 Dateien / 10 GB wählen nur den Fehlertext. Die Locker-Handy-App übernimmt bei eigenen Servern ebenfalls die Server-Grenze (nur Werte unter 1000 hebt sie auf 1000). Fest bleibt in beiden 10 GB pro Einzeldatei. Mit einem echten Upload über 1000 Dateien ist das noch nicht ausprobiert.
 
 ## Patches
 

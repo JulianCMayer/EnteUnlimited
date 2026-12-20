@@ -26,7 +26,7 @@ Domain: `enten.download` (bei Cloudflare).
 | `fotos.enten.download` | Ente Photos im Browser (optional) |
 | `alben.enten.download` | öffentliche Album-Links für Leute ohne Konto (optional) |
 | `accounts.enten.download` | nur für Passkeys nötig (optional) |
-| `locker.enten.download` | Ente Locker im Browser, z. B. für Linux (optional; die Web-App hat feste Grenzen: 1000 Dateien, 10 GB) |
+| `locker.enten.download` | Ente Locker im Browser, z. B. für Linux (optional; Grenzen kommen vom Server: unser Patch und das Kontingent, nur 10 GB pro Einzeldatei sind fest) |
 
 Die Fotos selbst laden die Apps direkt in den Object Storage hoch (`enten-download.nbg1.your-objectstorage.com`), nicht über unseren Server.
 
