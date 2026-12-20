@@ -1,0 +1,26 @@
+# Verlauf (Chronik)
+
+Alle Zeiten 19.–20.12.2026. Die PR-Nummern gehören zum Repo JulianCMayer/EnteUnlimited.
+
+## 19.12.
+
+- Projekt „Cloud-Storage“ gestartet. Ziel: eigener Server mit Docker als Backend für Ente. Analyse-Artefakt „Familien-Cloud: Drei Wege im Vergleich“ ins Projekt geholt; Repo `EnteUnlimited` als Kopie von Ente geprüft (einzige Änderung damals: Locker-Grenzen auf 100.000 Einträge / 500 GB). Konzept mit CX23 + Hetzner Object Storage + Storage Box ≈ 17–18 € netto/Monat.
+- Neu gerechnet ohne Object Storage/Storage Box (alles in Docker): MinIO auf Volume ≈ 58 €/Monat bei 1 TB, ≈ 32 € bei 500 GB; ab 1,5–2 TB lohnt gebrauchter Dedicated-Server (≈ 87 €). Empfehlung: DB-Dump extern sichern (≈ 3 €).
+
+## 20.12.
+
+- **Projektregeln** festgelegt (Modellwahl, Review, Threads schließen).
+- Idee: mit befreundetem IT-Berater zusammen betreiben, an Familie und Freunde ausrollen, 20 €/Jahr pro Konto. Kostenrechnung mit Grafiken im Artefakt (13 Nutzer für 1 TB, ≈ 21 €/Monat). Hetzner Object Storage statt MinIO.
+- **Community-Webseite** (PR 7), Doku-Kostenteilung (PR 6), GitHub Pages (PR 8, 16, 17), Ente-Kudos/Hetzner-Links/Mail-Knopf (PR 10); Pages war erst nach Aktivieren von Actions und Pages-Source „GitHub Actions“ erreichbar; 26 Ente-Workflows deaktiviert.
+- Preislogik: von „durch Nutzer teilen“ zu „pro Euro“; Betreiber trägt Risiko; Slogan „1 € = 100 GB“ (PR 18, 19); kurz „2 € = 100 GB“ mit Stufen 2–10 €; Rückerstattung des Überschusses (Beispiel 24 € → 2,40 €), dann Spende an Ente, dann offene Frage.
+- Logos und Grafiken: Familien-Logo, „sichere Cloud“, Entenmarsch (mehrere Versionen), Header mit Entenschlange vor der Cloud.
+- Persönlicher Webseitentext in Ich-Form (Julian C. Mayer), Boxen vereinheitlicht und zusammengelegt.
+- Break-even-Grafik und flexibler Rechner (Startwerte 3× 2 €, 1× 4 €, 1× 6 €).
+- Juliancmayer.github.io durch Linkliste ersetzt.
+- **Code-Governance** und Umzug nach `unlimited/` (PR 38), Patch für gemeinsames Locker-Kontingent, nächtlicher Upstream-Sync; Token `UPSTREAM_SYNC_TOKEN` angelegt (Ablauf 20.03.2027), Testlauf grün; Dependabot-PRs #2–#5 geschlossen.
+- **Hetzner-Deployment** vorbereitet und lokal getestet (Compose, Caddy, museum, Postgres, SeaweedFS, Quota, Backup/Restore).
+- Domain **enten.download** bei Cloudflare gekauft.
+- Neue Preislogik: Grundbeitrag 1 € + 1 € = 100 GB (Hetzner-Kosten ≈ 7,74 €/TB + Foto-Sicherung ≈ 2,40 €/TB); Alternativen mit 250/500/1000 GB-Stufen verworfen.
+- **Limit 25 Mitglieder** (PR 41); Über-/Unterdeckung in der Treppen-Tabelle (PR 42); Zugangsplan T14s + GitHub Actions (PR 43); Object Storage nach Belegung gerechnet, Foto-Sicherung mit Historie (PR 44).
+- CX23 bestätigt (CPX02 zu wenig RAM, Cost-Optimized ist erlaubt).
+- Entscheidung: Claude-Projekte ungeeignet, Wissen als Markdown **im Repo** (dieser Ordner). Projekt-Memory war aus.

@@ -1,0 +1,51 @@
+# Server und Betrieb
+
+Detailanleitung: [`unlimited/server/README.md`](../server/README.md). Hier der Überblick.
+
+## Architektur
+
+- **museum** (Ente-Server, aus dem Fork mit unserem Patch gebaut: `unlimited/scripts/build-server.sh`, Image `ente-unlimited/museum:latest`), **Postgres**, **Caddy** (HTTPS, Zertifikate von Let's Encrypt), optional Web-Apps. Docker Compose in `unlimited/server/compose.yaml`, Einstellungen `museum.yaml` (ohne Geheimnisse), `.env` nie im Repo (enthält `key.encryption`, ohne den ist die Datenbank wertlos).
+- Fotos liegen verschlüsselt im Hetzner Object Storage (`<bucket>.fsn1.your-objectstorage.com`), Apps laden direkt dorthin.
+- Adressen: `api.enten.download` (Server, in der App einzutragen), `fotos.` (Web-Photos), `alben.` (öffentliche Alben), `accounts.` (Passkeys), alle optional.
+- Server-Admin: `ENTE_INTERNAL_ADMIN=<user_id>` in `.env`. Ohne SMTP steht der Bestätigungscode im Log (`docker compose logs museum | grep "Verification code"`).
+
+## Aufbau bei Hetzner
+
+1. Projekt „EnteUnlimited“, alles in Falkenstein (`fsn1`).
+2. Server CX23, Ubuntu 24.04, SSH-Schlüssel, Backups an, Firewall TCP 22/80/443 und UDP 443.
+3. Object Storage Bucket (privat, z. B. `enten-fotos`), S3-Zugangsdaten, CORS aus `s3-cors.json` setzen.
+4. Storage Box BX11 mit SSH-Support.
+5. DNS bei Cloudflare: A/AAAA für `api`, `fotos`, `alben`, `accounts`, **DNS only**. IPv6 ist die erste Adresse des Netzes (`…::1`).
+6. Docker installieren, Repo nach `/opt/EnteUnlimited` klonen, bauen, `einrichten.sh`, `.env` füllen, `docker compose up -d`, `https://api.enten.download/ping` prüfen.
+7. Admin-Konto anlegen (in der App 7× auf den Startbildschirm tippen, Server eintragen), Quotas mit `set-quota.sh` setzen, CLI ab 0.4.
+
+## Backup-Konzept
+
+- **Datenbank + `.env`:** `backup-db.sh` nachts 3:00 auf die Storage Box, Tagesarchive 30 Tage. Zurück mit `restore-db.sh` (nur als ganze DB, auf älteren Tag).
+- **Ganzer Server:** Hetzner-Backups (täglich, 7 Stück).
+- **Fotos:** `backup-fotos.sh` nachts 3:30 vom Object Storage auf die Storage Box. Neue Objekte werden kopiert, gelöschte wandern in `fotos-geloescht/<Datum>/` (30 Tage, `FOTO_KEEP_DAYS`). Zusätzlich **Storage-Box-Snapshots** (kostenlos, zählen aber zum Platz; max. 10/20/30/40 je nach Stufe), Einzeldateien aus `.zfs/snapshot/<name>/`.
+- Backup-Größe = **tatsächliche Belegung**, nicht Quota. Die Fotos sind verschlüsselt, nutzbar nur zusammen mit der DB-Sicherung (`key.encryption`).
+- Hetzner-Versionierung/Object Lock nicht genutzt (würde Kosten erhöhen).
+- **Noch nicht gegen echtes Hetzner getestet:** Foto-Backup (`./backup-fotos.sh --probe` beim ersten Mal).
+
+## Zugang
+
+- **Ersteinrichtung:** vom Laptop **T14s** (Linux, `/home/julian/Repo/JulianCMayer`) in einer Remote-Sitzung. SSH-Schlüssel dort erzeugen, Hetzner-API-Token einmal in der Console anlegen, `hcloud` legt Server, Object Storage und Storage Box an. Mieten und Bezahlen bestätigt Julian selbst, DNS gemeinsam.
+- **Laufender Betrieb:** geplante GitHub-Actions-Workflows (`workflow_dispatch`): Update einspielen, Status prüfen, Backup anstoßen, Konto anlegen. SSH-Schlüssel als Repo-Secret. Auch vom Handy startbar. **Noch nicht gebaut**, kommen nach dem Server.
+- Nie Geheimnisse in Chats schreiben.
+
+## Updates
+
+Ente-Updates kommen nachts ins Repo (Sync). Auf dem Server: `git pull`, `unlimited/scripts/build-server.sh`, `docker compose pull postgres caddy && docker compose up -d`. Passt der Patch nicht mehr, bricht der Build ab und der alte Server läuft weiter.
+
+## Upstream-Sync
+
+- Workflow `.github/workflows/unlimited-upstream-sync.yml`, nachts, manuell startbar. Merged `ente-io/ente` `main` in unser `main`, prüft Patches, deaktiviert neue Ente-Workflows.
+- Secret **`UPSTREAM_SYNC_TOKEN`**: Fine-grained PAT, nur für dieses Repo, Contents + Workflows „Read and write“. **Läuft am 20.03.2027 ab, vorher erneuern** (Kalendereintrag!). Ohne Token scheitert der Sync, sobald Upstream Workflow-Dateien ändert. Fehlschläge melden sich per Mail.
+- Testlauf war erfolgreich (20.12.2026).
+- Weitere Workflows: `unlimited-pages.yml` (Webseite auf GitHub Pages, Pages-Source „GitHub Actions“), `unlimited-patch-check.yml`.
+- Ein hängender Alt-Lauf #1 des Pages-Workflows steht auf „Queued“ und stört nicht.
+
+## Lokaler Testlauf
+
+`unlimited/server/test/testlauf.sh`: ganzes Setup lokal mit SeaweedFS statt Object Storage; prüft HTTPS, Konten, Quota, Upload, gemeinsames Kontingent Photos/Locker, DB-Backup/Restore. Lief erfolgreich.
