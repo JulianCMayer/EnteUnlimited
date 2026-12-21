@@ -11,12 +11,17 @@ Rechner können mehrere Personen mit je eigenem Konto und eigenem Ordner eingeri
    Root-Ordner, und jeder Root-Ordner gehört genau einem Konto. Roots überlappen sich nie. Die
    App erzwingt das: kein Ordner doppelt, kein Root innerhalb eines anderen Roots, jedes Konto
    nur einmal.
-2. **Abbildung Ordner ↔ Locker (unverändert):** Die erste Ebene unter dem Root ist der
-   Locker-Tag (die Sammlung). Alle tieferen Ebenen werden zum Ordnerpfad im Dateititel
-   (`Unterordner/Datei.pdf`). Locker kennt selbst keine Ordnerpfade. Dateien direkt im Root
-   landen im Tag `Uncategorized`.
-3. **Tags entstehen von selbst.** Legt man lokal einen neuen Ordner auf erster Ebene an und
-   legt eine Datei hinein, entsteht der Tag beim Hochladen automatisch.
+2. **Abbildung Ordner ↔ Locker:** Jeder Ordner unter dem Root ist ein Locker-Tag (eine Sammlung),
+   und der Tagname ist der **ganze Ordnerpfad** mit `/`: `Familie/Archiv/2024` ist ein Tag, die
+   Datei darin hat nur ihren Dateinamen als Titel. Locker kennt selbst keine Ordner; die Tags
+   erscheinen dort als flache Liste. Weil der Name den ganzen Pfad enthält, sind gleich benannte
+   Unterordner verschiedene Tags (`Anna/Archiv` und `Ben/Archiv`) und nie doppelt. Dateien
+   direkt im Root landen im Tag `Uncategorized`. Das „Haupt-Tag“ eines Tags ist sein erster
+   Pfadteil (für die Tag-Auswahl).
+3. **Tags entstehen von selbst.** Legt man lokal einen neuen Ordner (auf beliebiger Ebene) an
+   und legt eine Datei hinein, entsteht der Tag beim Hochladen automatisch. Wird ein Ordner
+   umbenannt oder verschoben, ist das für Locker ein neuer Tag; die Dateien werden dort neu
+   hochgeladen, die alten bleiben (es wird nichts gelöscht).
 4. **Nur Dateien.** Locker kennt auch Notizen, Zugangsdaten, physische Dokumente und
    Notfallkontakte. Diese Einträge werden immer ignoriert, nie heruntergeladen, nie angezeigt
    (höchstens als Zahl: „12 Einträge werden nicht synchronisiert“).
@@ -34,12 +39,13 @@ Rechner können mehrere Personen mit je eigenem Konto und eigenem Ordner eingeri
    die Sitzung, im System-Schlüsselbund.
 2. **Mehrere Konten:** Pro Konto werden die Zugangsdaten im Schlüsselbund gehalten. Jedes Konto
    hat seinen Root-Ordner.
-3. **Tags wählen:** Je Konto legt man fest, welche Tags (oberste Ebene) synchronisiert werden
-   und welche nicht (Modus „alle außer …“ oder „nur diese“). Neue Tags sind standardmäßig dabei.
-   Die Auswahl gilt für beide Richtungen. Eine Auswahl von Unterordnern kommt später.
+3. **Tags wählen:** Je Konto legt man fest, welche Ordner der obersten Ebene synchronisiert
+   werden und welche nicht (Modus „alle außer …“ oder „nur diese“); sie gilt für alle Tags, die
+   mit diesem Ordner beginnen. Neue Tags sind standardmäßig dabei. Die Auswahl gilt für beide
+   Richtungen. Eine Auswahl einzelner Unterordner kommt später (gleiche Regel, längerer Pfad).
 4. **Hochladen und herunterladen:** Der Abgleich geht in beide Richtungen. Was lokal liegt und
    auf dem Server fehlt, wird hochgeladen. Was auf dem Server liegt und lokal fehlt, wird
-   heruntergeladen (Tag = erste Ebene, Rest = Pfad). **Herunterladen ist zunächst aus** und
+   heruntergeladen (Tag = Ordnerpfad, Titel = Dateiname). **Herunterladen ist zunächst aus** und
    muss pro Root bewusst eingeschaltet werden. Beim Einschalten zeigt die App vorher eine
    Zusammenfassung („37 Dateien, 1,2 GB werden geladen“).
 5. **Änderungen erkennen:** Jede lokale Datei wird gehasht (SHA-256) und mit dem Stand auf dem
