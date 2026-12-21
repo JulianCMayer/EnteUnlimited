@@ -19,11 +19,13 @@ unlimited/
 ├── GOVERNANCE.md          dieses Dokument
 ├── README.md              Kurzüberblick über den Ordner
 ├── patches/
-│   └── server/            Patches für server/ (museum), nummeriert 0001-…, 0002-…
+│   ├── server/            Patches für server/ (museum), nummeriert 0001-…, 0002-…
+│   └── cli/               Patches für die Ente-CLI (rust/apps/cli und rust/crates)
 ├── locker-sync/           Ordner-Sync für Ente Locker (Rust, siehe unten)
 └── scripts/
     ├── apply-patches.sh   wendet alle Patches auf ein Verzeichnis an (oder prüft nur)
-    └── build-server.sh    baut das museum-Docker-Image mit unseren Patches
+    ├── build-server.sh    baut das museum-Docker-Image mit unseren Patches
+    └── build-cli.sh       baut die Ente-CLI mit unseren CLI-Patches
 
 .github/workflows/
 ├── unlimited-upstream-sync.yml  holt nachts Ente-Updates und deaktiviert Ente-Workflows
@@ -90,7 +92,7 @@ Neue Konten starten mit **100 GB** statt der 10 GB von Ente, damit Mitglieder so
 
 ## Patches
 
-- **Ort:** `unlimited/patches/<ordner>/NNNN-kurzer-name.patch`, wobei `<ordner>` der Ente-Ordner ist, auf den der Patch wirkt (zurzeit nur `server`). Patches werden in Nummernreihenfolge angewendet.
+- **Ort:** `unlimited/patches/<ordner>/NNNN-kurzer-name.patch`, wobei `<ordner>` der Teil von Ente ist, auf den der Patch wirkt (`server`, `cli`). Patches werden nach Ordner und Nummer angewendet. Patches für Ordner, die im Ziel fehlen, überspringt `apply-patches.sh` (so baut `build-server.sh` nur mit `server/`, `build-cli.sh` nur mit `rust/`).
 - **Format:** normales `git diff` relativ zur Wurzel des Repositorys (Pfade `a/server/...`, `b/server/...`).
 - **Anwenden:** Nur beim Bauen. `unlimited/scripts/build-server.sh` kopiert `server/` in ein temporäres Verzeichnis, wendet die Patches dort an und baut daraus das Docker-Image. Im Repository bleibt der Ente-Code unverändert.
 - **Wenn ein Patch nach einem Ente-Update nicht mehr passt:** Der Sync und `unlimited-patch-check.yml` schlagen fehl, und der Server-Build bricht ab, statt still etwas Falsches zu bauen. Der laufende Server bleibt dabei auf dem alten Image.
@@ -119,6 +121,20 @@ Ein kleines Kommandozeilenwerkzeug in Rust, das einen lokalen Ordner mit Ente Lo
 - **Bauen:** `cd unlimited/locker-sync && cargo build --release`.
 - **Bei Ente-Updates:** Ente hält die Crate-Schnittstellen nicht stabil. Bricht der Bau des Werkzeugs nach einem Upstream-Sync, wird das Werkzeug angepasst. Der Server-Bau ist davon unabhängig.
 - **Stand:** Prototyp. Noch ohne `pull`, ohne Erkennung geänderter Dateien. Der mehrteilige Upload (ab 20 MB) ist ungetestet.
+
+## CLI-Patch: Belegung und Einmalcodes
+
+Der Server liefert Admins die Belegung pro Konto (`GET /admin/user`: `storageConsumed`, `photosFileCount`, `lockerFileCount`) und kann Einmalcodes setzen (`POST /admin/user/add-ott`). Die Ente-CLI zeigt die Belegung aber nicht an und hat für Codes keinen Befehl. `unlimited/patches/cli/0001-admin-belegung-und-einmalcode.patch` ergänzt das; der neue Code steht fast ganz in einer eigenen Datei `rust/apps/cli/src/unlimited.rs`, damit der Patch selten bricht:
+
+- `ente admin user view` zeigt zusätzlich belegt, Fotos- und Locker-Dateien (JSON: `usedBytes`, `photosFileCount`, `lockerFileCount`).
+- `ente admin user usage [--all]`: alle Konten mit belegt, Kontingent, Prozent und Dateien, dazu die Summe.
+- `ente admin user set-code <email> [--code N] [--minutes 30] [--for-app photos]`: setzt einen Code für Registrierung oder Anmeldung, ohne Angabe einen zufälligen 6-stelligen.
+
+Der Server begrenzt Admin-Aufrufe: `/admin/users` (Liste, also auch `usage`) und `add-ott` je 10 pro Stunde, `/admin/user` 60 pro Stunde.
+
+```sh
+unlimited/scripts/build-cli.sh [ziel]        # baut ./ente (braucht Rust, unter Linux libdbus-1-dev und pkg-config)
+```
 
 ## Server bauen und betreiben
 

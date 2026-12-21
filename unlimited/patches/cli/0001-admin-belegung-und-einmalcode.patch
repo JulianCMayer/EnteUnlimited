@@ -1,0 +1,355 @@
+diff --git a/rust/apps/cli/src/admin.rs b/rust/apps/cli/src/admin.rs
+index e2004fe..2947d9b 100644
+--- a/rust/apps/cli/src/admin.rs
++++ b/rust/apps/cli/src/admin.rs
+@@ -29,6 +29,7 @@ pub async fn run(
+             AdminUserCommand::DisableTotp(target) | AdminUserCommand::RemovePasskeys(target) => {
+                 Some(target.yes)
+             }
++            AdminUserCommand::SetCode(args) => Some(args.yes),
+             AdminUserCommand::UpdateSubscription(args) => {
+                 ensure!(
+                     args.no_limit
+@@ -103,6 +104,14 @@ async fn execute(
+         AdminUserCommand::UpdateSubscription(args) => {
+             update_subscription(client, account, args, options).await
+         }
++        AdminUserCommand::Usage { list } => {
++            crate::unlimited::usage(client, &list, options.json).await
++        }
++        AdminUserCommand::SetCode(args) => {
++            let target = output::escape_controls(&args.email);
++            confirm("Set a verification code for", &target, args.yes, account)?;
++            crate::unlimited::set_code(client, args, options.json).await
++        }
+         AdminUserCommand::Delete { email, yes } => {
+             let target = output::escape_controls(&email);
+             confirm(
+diff --git a/rust/apps/cli/src/args.rs b/rust/apps/cli/src/args.rs
+index 1861f86..c2de1ec 100644
+--- a/rust/apps/cli/src/args.rs
++++ b/rust/apps/cli/src/args.rs
+@@ -1902,6 +1902,20 @@ Example:
+   ente admin --account home user update-subscription alice@example.com --no-limit"
+     )]
+     UpdateSubscription(SubscriptionArgs),
++    // unlimited: storage usage of all users and admin-set verification codes.
++    #[command(
++        about = "Show storage used and quota of every user",
++        after_long_help = crate::unlimited::USAGE_HELP
++    )]
++    Usage {
++        #[command(flatten)]
++        list: ListArgs,
++    },
++    #[command(
++        about = "Set an email verification code for sign-up or login",
++        after_long_help = crate::unlimited::SET_CODE_HELP
++    )]
++    SetCode(crate::unlimited::SetCodeArgs),
+ }
+ 
+ #[derive(Args)]
+diff --git a/rust/apps/cli/src/main.rs b/rust/apps/cli/src/main.rs
+index 858d60a..d67be9a 100644
+--- a/rust/apps/cli/src/main.rs
++++ b/rust/apps/cli/src/main.rs
+@@ -17,6 +17,7 @@ mod paste;
+ mod photos;
+ mod referrals;
+ mod sizes;
++mod unlimited;
+ mod usage;
+ mod vault;
+ 
+diff --git a/rust/apps/cli/src/output.rs b/rust/apps/cli/src/output.rs
+index ff9e231..440edb8 100644
+--- a/rust/apps/cli/src/output.rs
++++ b/rust/apps/cli/src/output.rs
+@@ -898,8 +898,12 @@ pub fn admin_user(details: &UserDetails, as_json: bool) -> Result<()> {
+         .map(SubscriptionView::new)
+         .transpose()?;
+     if as_json {
++        // unlimited: also report storage used and file counts.
+         return json(&json_value!({"id": user.id, "email": user.email,
+-            "createdAt": user.created_at, "subscription": subscription}));
++            "createdAt": user.created_at, "subscription": subscription,
++            "usedBytes": details.storage_consumed,
++            "photosFileCount": details.photos_file_count,
++            "lockerFileCount": details.locker_file_count}));
+     }
+     let mut fields = vec![
+         ("Email", escape_controls(&user.email)),
+@@ -915,6 +919,21 @@ pub fn admin_user(details: &UserDetails, as_json: bool) -> Result<()> {
+     } else {
+         fields.push(("Subscription", "unavailable".into()));
+     }
++    // unlimited: storage used and file counts.
++    fields.push((
++        "Used",
++        details
++            .storage_consumed
++            .map_or("unavailable".into(), storage_size),
++    ));
++    for (label, count) in [
++        ("Photos files", details.photos_file_count),
++        ("Locker files", details.locker_file_count),
++    ] {
++        if let Some(count) = count {
++            fields.push((label, count.to_string()));
++        }
++    }
+     write_fields(&fields)
+ }
+ 
+diff --git a/rust/apps/cli/src/unlimited.rs b/rust/apps/cli/src/unlimited.rs
+new file mode 100644
+index 0000000..af7e91e
+--- /dev/null
++++ b/rust/apps/cli/src/unlimited.rs
+@@ -0,0 +1,202 @@
++//! unlimited: admin commands of EnteUnlimited that the upstream CLI lacks.
++//!
++//! - `admin user usage` lists storage used, quota and file counts of every
++//!   user. The server already returns these to admins (GET /admin/user).
++//! - `admin user set-code` sets an email verification code for sign-up or
++//!   login (POST /admin/user/add-ott), so no code has to be read from logs.
++
++use anyhow::{Result, ensure};
++use chrono::{DateTime, SecondsFormat, Utc};
++use clap::Args;
++use ente_accounts::AccountsClient;
++use serde::Serialize;
++use serde_json::json;
++
++use crate::{
++    args::{App, ListArgs},
++    output,
++};
++
++pub const USAGE_HELP: &str = "Fetches every user and shows storage used against the storage quota.
++Photos and Locker files are counted separately; USED covers both.
++JSON returns an array: id and email (strings), usedBytes and storageBytes (integers or null),
++percent (number or null), photosFileCount and lockerFileCount (integers or null).
++Requires a login less than ten minutes old.
++
++Example:
++  ente admin --account home user usage --all";
++
++pub const SET_CODE_HELP: &str =
++    "The member requests a code in the app as usual (sign up or log in) and then enters this code.
++The server accepts it like a code it generated itself, until it expires or is used once.
++Without --code, a random 6-digit code is generated. Codes need at least 6 characters.
++The code is printed once; pass it on to the member yourself.
++Requires a login less than ten minutes old.
++
++Example:
++  ente admin --account home user set-code EMAIL --minutes 30";
++
++#[derive(Args)]
++pub struct SetCodeArgs {
++    #[arg(help = "Email address the code is for")]
++    pub email: String,
++    #[arg(long, value_parser = parse_code, help = "Code to set; default: random 6 digits")]
++    pub code: Option<String>,
++    #[arg(long, default_value_t = 30, value_parser = clap::value_parser!(u32).range(1..=1440), help = "Minutes until the code expires")]
++    pub minutes: u32,
++    #[arg(
++        long = "for-app",
++        value_name = "APP",
++        default_value = "photos",
++        help = "App the member signs up or logs in to"
++    )]
++    pub for_app: App,
++    #[arg(long, help = "Approve this change without prompting")]
++    pub yes: bool,
++}
++
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++struct UsageRow {
++    id: String,
++    email: String,
++    used_bytes: Option<i64>,
++    storage_bytes: Option<i64>,
++    percent: Option<f64>,
++    photos_file_count: Option<i64>,
++    locker_file_count: Option<i64>,
++}
++
++pub async fn usage(client: &AccountsClient, list: &ListArgs, as_json: bool) -> Result<()> {
++    let users = client.admin_users(0).await?;
++    let mut rows = Vec::with_capacity(users.len());
++    for user in users
++        .iter()
++        .take(list.limit().map_or(usize::MAX, |n| n as usize))
++    {
++        let details = client.admin_user(&user.id.to_string()).await?;
++        let storage = details.subscription.as_ref().map(|s| s.storage);
++        let percent = match (details.storage_consumed, storage) {
++            (Some(used), Some(quota)) if quota > 0 => {
++                Some((used as f64 * 1000.0 / quota as f64).round() / 10.0)
++            }
++            _ => None,
++        };
++        rows.push(UsageRow {
++            id: user.id.to_string(),
++            email: user.email.clone(),
++            used_bytes: details.storage_consumed,
++            storage_bytes: storage,
++            percent,
++            photos_file_count: details.photos_file_count,
++            locker_file_count: details.locker_file_count,
++        });
++    }
++    let total: i64 = rows.iter().filter_map(|row| row.used_bytes).sum();
++    let count = rows.len();
++    output::list(
++        rows.into_iter().map(Ok),
++        list,
++        as_json,
++        [
++            "EMAIL", "USED", "QUOTA", "PERCENT", "PHOTOS", "LOCKER", "ID",
++        ],
++        "No users.",
++        |row| {
++            [
++                output::escape_controls(&row.email),
++                row.used_bytes.map_or("-".into(), short_size),
++                row.storage_bytes.map_or("-".into(), short_size),
++                row.percent.map_or("-".into(), |p| format!("{p:.1} %")),
++                row.photos_file_count.map_or("-".into(), |n| n.to_string()),
++                row.locker_file_count.map_or("-".into(), |n| n.to_string()),
++                row.id,
++            ]
++        },
++    )?;
++    if !as_json && count > 0 {
++        println!("\nTotal used: {} ({count} users)", short_size(total));
++    }
++    Ok(())
++}
++
++pub async fn set_code(client: &AccountsClient, args: SetCodeArgs, as_json: bool) -> Result<()> {
++    // The server hashes the email as given; it normalizes the same way on verification.
++    let email = args.email.trim().to_lowercase();
++    ensure!(email.contains('@'), "supply an email address");
++    let code = args.code.unwrap_or_else(random_code);
++    let expiry = Utc::now().timestamp_micros() + i64::from(args.minutes) * 60_000_000;
++    client
++        .admin_add_ott(&email, &code, args.for_app.name(), expiry)
++        .await?;
++    let expires_at = DateTime::from_timestamp_micros(expiry)
++        .map(|t| t.to_rfc3339_opts(SecondsFormat::Secs, true))
++        .unwrap_or_default();
++    output::action(
++        as_json,
++        &json!({"email": email, "code": code, "app": args.for_app.name(), "expiresAt": expires_at}),
++        &format!(
++            "Code {code} set for {} ({}), valid until {expires_at}.",
++            output::escape_controls(&email),
++            args.for_app.name()
++        ),
++    )
++}
++
++fn parse_code(input: &str) -> Result<String, String> {
++    let code = input.trim();
++    if code.len() >= 6 && code.len() <= 32 && code.chars().all(|c| c.is_ascii_digit()) {
++        Ok(code.to_owned())
++    } else {
++        Err("use 6 to 32 digits".into())
++    }
++}
++
++fn random_code() -> String {
++    // Rejection sampling keeps all 6-digit codes equally likely.
++    loop {
++        let bytes = ente_core::crypto::random_bytes(4);
++        let value = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
++        if value < 4_294_000_000 {
++            return format!("{:06}", value % 1_000_000);
++        }
++    }
++}
++
++fn short_size(bytes: i64) -> String {
++    for (unit, divisor) in [
++        ("TB", 1024_i64.pow(4)),
++        ("GB", 1024_i64.pow(3)),
++        ("MB", 1024_i64.pow(2)),
++        ("KB", 1024_i64),
++    ] {
++        if bytes >= divisor {
++            return format!("{:.1} {unit}", bytes as f64 / divisor as f64);
++        }
++    }
++    format!("{bytes} B")
++}
++
++#[cfg(test)]
++mod tests {
++    use super::{parse_code, random_code, short_size};
++
++    #[test]
++    fn codes() {
++        for _ in 0..100 {
++            let code = random_code();
++            assert_eq!(code.len(), 6);
++            assert!(parse_code(&code).is_ok());
++        }
++        assert!(parse_code("12345").is_err());
++        assert!(parse_code("12a456").is_err());
++        assert_eq!(parse_code(" 482913 ").unwrap(), "482913");
++    }
++
++    #[test]
++    fn sizes() {
++        assert_eq!(short_size(0), "0 B");
++        assert_eq!(short_size(1536), "1.5 KB");
++        assert_eq!(short_size(300 * 1024_i64.pow(3)), "300.0 GB");
++    }
++}
+diff --git a/rust/crates/accounts/src/admin.rs b/rust/crates/accounts/src/admin.rs
+index 5806ab7..6bf7855 100644
+--- a/rust/crates/accounts/src/admin.rs
++++ b/rust/crates/accounts/src/admin.rs
+@@ -16,6 +16,13 @@ pub struct User {
+ pub struct UserDetails {
+     pub user: User,
+     pub subscription: Option<Subscription>,
++    // unlimited: usage the server already returns to admins (attachSubscription).
++    #[serde(rename = "storageConsumed")]
++    pub storage_consumed: Option<i64>,
++    #[serde(rename = "photosFileCount")]
++    pub photos_file_count: Option<i64>,
++    #[serde(rename = "lockerFileCount")]
++    pub locker_file_count: Option<i64>,
+ }
+ 
+ #[derive(Deserialize, Serialize)]
+@@ -136,6 +143,24 @@ impl AccountsClient {
+         Ok(())
+     }
+ 
++    // unlimited: set an email verification code (POST /admin/user/add-ott).
++    pub async fn admin_add_ott(
++        &self,
++        email: &str,
++        code: &str,
++        app: &str,
++        expiry_time: i64,
++    ) -> Result<()> {
++        self.api
++            .post("/admin/user/add-ott")
++            .json(&json!({"email": email, "code": code, "app": app, "expiryTime": expiry_time}))
++            .send()
++            .await?
++            .error_for_code()
++            .await?;
++        Ok(())
++    }
++
+     pub async fn admin_test_email(&self, to: &str, from: &str, from_name: &str) -> Result<()> {
+         self.api
+             .post("/admin/mail")
