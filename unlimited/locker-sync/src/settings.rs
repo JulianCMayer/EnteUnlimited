@@ -30,11 +30,74 @@ pub struct Settings {
     /// „Ausführlich protokollieren“ bis zu diesem Zeitpunkt (ms seit 1970); geht nach 24 h aus.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub verbose_until: Option<i64>,
+    /// Wie oft der Hintergrunddienst ganz abgleicht.
+    #[serde(default)]
+    pub schedule: Schedule,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { version: VERSION, accounts: Vec::new(), suggested_root: None, verbose_until: None }
+        Self { version: VERSION, accounts: Vec::new(), suggested_root: None, verbose_until: None, schedule: Schedule::default() }
+    }
+}
+
+/// Takt des Hintergrund-Abgleichs (im Fenster wählbar, vom Dienst vor jedem Warten gelesen).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Schedule {
+    EveryMinute,
+    #[default]
+    TenMinutes,
+    Hourly,
+    /// Einmal am Tag um 0 Uhr Ortszeit; lokale Änderungen lösen dann keinen Abgleich aus.
+    Midnight,
+}
+
+impl Schedule {
+    pub const ALL: [Schedule; 4] = [Schedule::EveryMinute, Schedule::TenMinutes, Schedule::Hourly, Schedule::Midnight];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Schedule::EveryMinute => "jede Minute",
+            Schedule::TenMinutes => "alle 10 Minuten",
+            Schedule::Hourly => "jede Stunde",
+            Schedule::Midnight => "einmal um Mitternacht",
+        }
+    }
+
+    /// Lösen lokale Änderungen (nach der Ruhezeit) sofort einen Abgleich aus?
+    pub fn follows_changes(self) -> bool {
+        self != Schedule::Midnight
+    }
+
+    /// Nächster ganzer Abgleich (ms seit 1970). `last`: Beginn des letzten ganzen Abgleichs.
+    pub fn next_ms(self, last: Option<i64>, now: i64) -> i64 {
+        let every = |minutes: i64| last.map_or(now, |l| l + minutes * 60_000);
+        match self {
+            Schedule::EveryMinute => every(1),
+            Schedule::TenMinutes => every(10),
+            Schedule::Hourly => every(60),
+            Schedule::Midnight => next_local_midnight_ms(now),
+        }
+    }
+}
+
+/// Nächste Mitternacht in Ortszeit nach `now` (ms seit 1970), Sommerzeit beachtet.
+pub fn next_local_midnight_ms(now: i64) -> i64 {
+    let secs = now.div_euclid(1000) as libc::time_t;
+    // SAFETY: `localtime_r` und `mktime` schreiben nur in die übergebene, gültige Struktur.
+    unsafe {
+        let mut tm: libc::tm = std::mem::zeroed();
+        if libc::localtime_r(&secs, &mut tm).is_null() {
+            return (now.div_euclid(86_400_000) + 1) * 86_400_000;
+        }
+        tm.tm_mday += 1;
+        tm.tm_hour = 0;
+        tm.tm_min = 0;
+        tm.tm_sec = 0;
+        tm.tm_isdst = -1;
+        let t = libc::mktime(&mut tm);
+        if t == -1 { (now.div_euclid(86_400_000) + 1) * 86_400_000 } else { i64::from(t) * 1000 }
     }
 }
 
@@ -221,12 +284,14 @@ pub fn from_v1(v1: &V1, legacy: Option<(&str, &account::Stored)>) -> Settings {
             }],
             suggested_root: None,
             verbose_until: None,
+            schedule: Schedule::default(),
         },
         None => Settings {
             version: VERSION,
             accounts: Vec::new(),
             suggested_root: (!folder.is_empty()).then(|| folder.to_owned()),
             verbose_until: None,
+            schedule: Schedule::default(),
         },
     }
 }
@@ -385,6 +450,29 @@ pub fn is_default_tag(tag: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn schedule_next_run() {
+        let now = 1_766_300_000_000; // 2025-12-21
+        assert_eq!(Schedule::TenMinutes.next_ms(None, now), now, "ohne letzten Lauf sofort");
+        assert_eq!(Schedule::EveryMinute.next_ms(Some(now), now), now + 60_000);
+        assert_eq!(Schedule::TenMinutes.next_ms(Some(now), now), now + 600_000);
+        assert_eq!(Schedule::Hourly.next_ms(Some(now - 1000), now), now - 1000 + 3_600_000);
+        let midnight = Schedule::Midnight.next_ms(Some(now), now);
+        assert!(midnight > now && midnight <= now + 25 * 3_600_000);
+        assert_eq!(midnight % 1000, 0);
+        // Genau um Mitternacht geht es zur nächsten.
+        assert!(next_local_midnight_ms(midnight) > midnight + 22 * 3_600_000);
+        assert!(!Schedule::Midnight.follows_changes() && Schedule::Hourly.follows_changes());
+    }
+
+    #[test]
+    fn schedule_defaults_when_missing() {
+        let s: Settings = serde_json::from_str(r#"{"version":2}"#).unwrap();
+        assert_eq!(s.schedule, Schedule::TenMinutes);
+        let json = serde_json::to_string(&Settings { schedule: Schedule::Midnight, ..Default::default() }).unwrap();
+        assert!(json.contains(r#""schedule":"midnight""#));
+    }
 
     fn stored() -> account::Stored {
         account::Stored {

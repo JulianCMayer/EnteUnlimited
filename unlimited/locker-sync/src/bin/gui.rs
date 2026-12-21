@@ -247,64 +247,93 @@ impl App {
         }
     }
 
-    fn background_bar(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal_wrapped(|ui| {
-            let mut on = self.background.autostart;
-            let toggle = ui
-                .checkbox(&mut on, "Im Hintergrund abgleichen")
-                .on_hover_text("Gleicht von selbst ab, auch ohne offenes Fenster; startet bei jeder Anmeldung. Symbol in der Leiste.");
-            if toggle.changed() {
-                let result = if on {
-                    daemon::enable_autostart(&daemon::sibling_exe("ente-locker-sync")).and_then(|_| {
-                        if daemon::running_pid().is_none() { daemon::start() } else { Ok(()) }
-                    })
+    /// Unten links: der Hintergrund-Abgleich als „Job“ mit Schalter, letztem und nächstem Lauf
+    /// und Pause.
+    fn job_box(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
+        ui.label(egui::RichText::new("Hintergrund-Abgleich").strong());
+        let mut on = self.background.autostart;
+        let toggle = ui
+            .checkbox(&mut on, "Im Hintergrund abgleichen")
+            .on_hover_text(
+                "Gleicht von selbst ab, auch ohne offenes Fenster; startet bei jeder Anmeldung. Symbol in der Leiste.",
+            );
+        if toggle.changed() {
+            let result = if on {
+                daemon::enable_autostart(&daemon::sibling_exe("ente-locker-sync")).and_then(|_| {
+                    if daemon::running_pid().is_none() { daemon::start() } else { Ok(()) }
+                })
+            } else {
+                daemon::disable_autostart().and_then(|_| daemon::stop().map(|_| ()))
+            };
+            if let Err(error) = result {
+                self.message = Some(format!("{error:#}"));
+            }
+            self.background.checked = None;
+        }
+        let mut schedule = self.settings.schedule;
+        ui.horizontal(|ui| {
+            ui.label("Abgleichen:");
+            egui::ComboBox::from_id_salt("takt").selected_text(schedule.label()).show_ui(ui, |ui| {
+                for s in settings::Schedule::ALL {
+                    ui.selectable_value(&mut schedule, s, s.label());
+                }
+            });
+        })
+        .response
+        .on_hover_text(
+            "Wie oft der Hintergrund ganz abgleicht (auch Änderungen auf dem Server). Lokale Änderungen \
+             werden außer bei „Mitternacht“ zusätzlich nach 20 Sekunden Ruhe abgeglichen. Bei „Mitternacht“ \
+             gleicht er außerdem einmal beim Start ab, falls der Rechner um 0 Uhr aus war.",
+        );
+        if schedule != self.settings.schedule {
+            self.settings.schedule = schedule;
+            self.send(Cmd::SetSchedule(schedule));
+        }
+        let running = self.background.pid.is_some();
+        let paused = self.background.paused;
+        match (&self.background.report, running) {
+            (Some(r), true) => {
+                let health = r.overall();
+                let tip = ente_locker_sync::tray::tooltip_lines(r).join("\n");
+                ui.label(egui::RichText::new(format!("Zustand: {}", health.label())).color(health_color(health)))
+                    .on_hover_text(tip);
+                let last = r.accounts.iter().filter_map(|a| a.last_run.as_deref()).max();
+                ui.label(format!("Zuletzt: {}", last.map_or("noch nie".into(), show_time)));
+                let next = if paused {
+                    "pausiert".into()
                 } else {
-                    daemon::disable_autostart().and_then(|_| daemon::stop().map(|_| ()))
+                    r.next_run.as_deref().map_or("läuft gerade oder nach Änderung".into(), show_time)
                 };
-                if let Err(error) = result {
-                    self.message = Some(format!("{error:#}"));
-                }
-                self.background.checked = None;
+                ui.label(format!("Nächster Lauf: {next}"));
             }
-            let running = self.background.pid.is_some();
-            match (&self.background.report, running) {
-                (Some(r), true) => {
-                    let health = r.overall();
-                    let text = egui::RichText::new(format!("Hintergrund: {}", health.label())).color(health_color(health));
-                    let mut tip = ente_locker_sync::tray::tooltip_lines(r).join("\n");
-                    if let Some(next) = &r.next_run {
-                        tip.push_str(&format!("\nnächster Lauf {}", show_time(next)));
-                    }
-                    ui.label(text).on_hover_text(tip);
-                    if let Some(last) = r.accounts.iter().filter_map(|a| a.last_run.as_deref()).max() {
-                        ui.label(format!("zuletzt {}", show_time(last)));
-                    }
-                }
-                (_, false) if self.background.autostart => {
-                    ui.colored_label(ORANGE, "Hintergrund eingeschaltet, läuft aber nicht");
-                    if ui.button("Starten").clicked() {
-                        if let Err(error) = daemon::start() {
-                            self.message = Some(format!("{error:#}"));
-                        }
-                        self.background.checked = None;
-                    }
-                }
-                _ => {}
-            }
-            if self.background.autostart || running {
-                let mut paused = self.background.paused;
-                if ui
-                    .checkbox(&mut paused, "pausiert")
-                    .on_hover_text("Hält den Hintergrund-Abgleich an, bis Sie ihn fortsetzen (wirkt ab dem nächsten Lauf).")
-                    .changed()
-                {
-                    if let Err(error) = daemon::set_paused(paused) {
+            (_, false) if self.background.autostart => {
+                ui.colored_label(ORANGE, "Eingeschaltet, läuft aber nicht");
+                if ui.button("Starten").clicked() {
+                    if let Err(error) = daemon::start() {
                         self.message = Some(format!("{error:#}"));
                     }
                     self.background.checked = None;
                 }
             }
-        });
+            _ => {
+                ui.label(egui::RichText::new("Aus: abgeglichen wird nur über die Knöpfe bei den Konten.").weak());
+            }
+        }
+        if self.background.autostart || running {
+            let mut paused = paused;
+            if ui
+                .checkbox(&mut paused, "Pausiert")
+                .on_hover_text("Hält den Hintergrund-Abgleich an, bis Sie ihn fortsetzen (wirkt innerhalb einer Minute).")
+                .changed()
+            {
+                if let Err(error) = daemon::set_paused(paused) {
+                    self.message = Some(format!("{error:#}"));
+                }
+                self.background.checked = None;
+            }
+        }
+        ui.add_space(4.0);
     }
 
     fn send(&self, cmd: Cmd) {
@@ -688,7 +717,21 @@ impl App {
     // ---------- Links: Baum Konto → Root ----------
 
     fn tree(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Konten");
+        let can_sync = |a: &ente_locker_sync::settings::Account| {
+            !self.busy && a.root.as_ref().is_some_and(|r| !r.paused) && self.signed_in.contains(&a.id)
+        };
+        let mut sync = None;
+        ui.horizontal(|ui| {
+            ui.heading("Konten");
+            let any = self.settings.accounts.iter().any(|a| can_sync(a));
+            if ui
+                .add_enabled(any, egui::Button::new("⇅ Alle abgleichen"))
+                .on_hover_text("Gleicht alle angemeldeten, nicht pausierten Konten nacheinander ab.")
+                .clicked()
+            {
+                sync = Some(Cmd::SyncAll);
+            }
+        });
         ui.add_space(4.0);
         let mut select = None;
         for account in &self.settings.accounts {
@@ -697,11 +740,27 @@ impl App {
             if !signed_in {
                 label = label.color(egui::Color32::GRAY);
             }
-            let r = ui.selectable_label(self.selected == Selected::Account(account.id.clone()), label);
-            let r = if signed_in { r } else { r.on_hover_text("abgemeldet") };
-            if r.clicked() {
-                select = Some(Selected::Account(account.id.clone()));
-            }
+            ui.horizontal(|ui| {
+                let r = ui.selectable_label(self.selected == Selected::Account(account.id.clone()), label);
+                let r = if signed_in { r } else { r.on_hover_text("abgemeldet") };
+                if r.clicked() {
+                    select = Some(Selected::Account(account.id.clone()));
+                }
+                let tip = match &account.root {
+                    _ if !signed_in => "Erst anmelden.",
+                    None => "Erst einen Ordner wählen.",
+                    Some(root) if root.paused => "Ordner ist pausiert.",
+                    _ => "Nur dieses Konto abgleichen.",
+                };
+                if ui
+                    .add_enabled(can_sync(account), egui::Button::new("⇅ Abgleichen").small())
+                    .on_hover_text(tip)
+                    .on_disabled_hover_text(tip)
+                    .clicked()
+                {
+                    sync = Some(Cmd::Sync(account.id.clone()));
+                }
+            });
             ui.indent(&account.id, |ui| {
                 let text = match &account.root {
                     Some(root) => {
@@ -745,6 +804,10 @@ impl App {
             self.selected = s;
             self.message = None;
             self.confirm_remove = None;
+        }
+        if let Some(cmd) = sync {
+            self.message = None;
+            self.send(cmd);
         }
         ui.add_space(8.0);
         if ui.add_enabled(!self.busy, egui::Button::new("+ Konto hinzufügen")).clicked() {
@@ -1299,17 +1362,8 @@ impl eframe::App for App {
         self.report_ui(&ctx);
         self.check_background(&ctx);
         egui::Panel::top("kopf").show(ui, |ui| {
-            self.background_bar(ui);
             ui.horizontal(|ui| {
                 ui.heading("Locker-Sync");
-                let can_sync_all = !self.busy
-                    && self.settings.accounts.iter().any(|a| {
-                        a.root.as_ref().is_some_and(|r| !r.paused) && self.signed_in.contains(&a.id)
-                    });
-                if ui.add_enabled(can_sync_all, egui::Button::new("Alle abgleichen")).clicked() {
-                    self.message = None;
-                    self.send(Cmd::SyncAll);
-                }
                 if self.busy {
                     ui.spinner();
                     let running = self.views.iter().find_map(|(id, v)| v.current.as_ref().map(|c| (id, c, v.overall)));
@@ -1379,14 +1433,17 @@ impl eframe::App for App {
         let full = ui.available_width();
         egui::Panel::left("baum")
             .resizable(true)
-            .default_size((full * 0.2).max(160.0))
-            .size_range(140.0..=(full * 0.8).max(160.0))
+            .default_size((full * 0.25).max(200.0))
+            .size_range(180.0..=(full * 0.8).max(200.0))
             .show(ui, |ui| {
-            if self.loaded {
-                self.tree(ui);
-            } else {
-                ui.spinner();
-            }
+            egui::Panel::bottom("job").resizable(false).show(ui, |ui| self.job_box(ui));
+            egui::ScrollArea::vertical().id_salt("konten").auto_shrink([false, false]).show(ui, |ui| {
+                if self.loaded {
+                    self.tree(ui);
+                } else {
+                    ui.spinner();
+                }
+            });
         });
         egui::CentralPanel::default().show(ui, |ui| match self.selected.clone() {
             Selected::Nothing => {

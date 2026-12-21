@@ -66,6 +66,8 @@ pub enum Cmd {
     ConflictDone { account: AccountId, collection: String, title: String },
     /// Ausführlich protokollieren für 24 Stunden an/aus.
     SetVerbose(bool),
+    /// Takt des Hintergrund-Abgleichs.
+    SetSchedule(crate::settings::Schedule),
 }
 
 /// Warum eine Vorschau gezeigt wird.
@@ -108,6 +110,7 @@ impl std::fmt::Debug for Cmd {
                 write!(f, "ConflictDone konto={account} tag={collection:?} datei={title:?}")
             }
             Cmd::SetVerbose(on) => write!(f, "SetVerbose an={on}"),
+            Cmd::SetSchedule(s) => write!(f, "SetSchedule {s:?}"),
         }
     }
 }
@@ -548,6 +551,13 @@ impl Worker {
                         + 24 * 3600 * 1000
                 });
                 self.save_settings()?;
+            }
+            Cmd::SetSchedule(schedule) => {
+                if self.settings.schedule != schedule {
+                    self.settings.schedule = schedule;
+                    self.save_settings()?;
+                    self.log(format!("Hintergrund-Abgleich: {}", schedule.label()));
+                }
             }
             Cmd::SyncAll => {
                 let ids: Vec<AccountId> = self

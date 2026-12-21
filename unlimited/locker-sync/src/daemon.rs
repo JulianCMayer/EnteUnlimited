@@ -23,7 +23,7 @@ use crate::{
     account,
     engine::{self, State},
     lock, logging, progress,
-    settings::{self, Settings},
+    settings::{self, Schedule, Settings},
     state, tray,
 };
 
@@ -312,8 +312,9 @@ pub enum Wake {
 
 pub struct Options {
     pub tray: bool,
-    /// Abstand der ganzen Abgleiche (auch für Änderungen auf dem Server).
-    pub interval: Duration,
+    /// Fester Abstand der ganzen Abgleiche (Kommandozeile `--intervall`); sonst gilt der Takt
+    /// aus den Einstellungen (`Settings::schedule`).
+    pub interval: Option<Duration>,
     /// Ruhezeit nach der letzten lokalen Änderung, bevor abgeglichen wird.
     pub quiet: Duration,
     /// Nur einen Durchgang, dann beenden (für Tests).
@@ -322,7 +323,7 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Self {
-        Self { tray: true, interval: Duration::from_secs(600), quiet: Duration::from_secs(20), once: false }
+        Self { tray: true, interval: None, quiet: Duration::from_secs(20), once: false }
     }
 }
 
@@ -548,13 +549,18 @@ pub async fn run(options: Options) -> Result<()> {
         sessions: HashMap::new(),
         tray,
     };
-    tracing::info!(target: logging::USER_TARGET, "Hintergrunddienst gestartet (Intervall {}, Ruhezeit {})",
-        logging::human_duration(options.interval), logging::human_duration(options.quiet));
+    tracing::info!(target: logging::USER_TARGET, "Hintergrunddienst gestartet (Ruhezeit {})",
+        logging::human_duration(options.quiet));
 
     let mut watched: BTreeMap<PathBuf, String> = BTreeMap::new();
     let mut watcher: Option<notify::RecommendedWatcher> = None;
     let mut pending: HashMap<String, Instant> = HashMap::new();
-    let mut next_full = Instant::now();
+    // Zeiten der ganzen Abgleiche als Uhrzeit (ms seit 1970), nicht als `Instant`: Der läuft im
+    // Ruhezustand des Rechners nicht weiter, und „um Mitternacht“ wäre danach verschoben.
+    let mut last_full: Option<i64> = None;
+    let mut next_full = state::now_ms();
+    let mut schedule: Option<Schedule> = None;
+    let mut was_paused = is_paused();
     let mut quit = false;
 
     while !quit {
@@ -583,9 +589,29 @@ pub async fn run(options: Options) -> Result<()> {
         }
         daemon.report.watching = watcher.is_some();
 
-        let now = Instant::now();
-        let full = now >= next_full;
+        // Takt aus den Einstellungen; geändert wird der nächste Lauf neu berechnet.
+        let current = settings.schedule;
+        if schedule != Some(current) {
+            if schedule.is_some() {
+                tracing::info!(target: logging::USER_TARGET, "Hintergrund-Abgleich jetzt {}", current.label());
+            }
+            schedule = Some(current);
+            if options.interval.is_none() && last_full.is_some() {
+                next_full = current.next_ms(last_full, state::now_ms());
+            }
+        }
+        if !current.follows_changes() {
+            pending.clear();
+        }
+        // Im Fenster fortgesetzt: sofort abgleichen, wie über das Symbol.
         let paused = is_paused();
+        if was_paused && !paused {
+            next_full = state::now_ms();
+        }
+        was_paused = paused;
+
+        let now = Instant::now();
+        let full = state::now_ms() >= next_full;
         let due: Vec<&settings::Account> = settings
             .accounts
             .iter()
@@ -608,9 +634,16 @@ pub async fn run(options: Options) -> Result<()> {
             }
         }
         if full {
-            next_full = Instant::now() + options.interval;
+            let started = state::now_ms();
+            last_full = Some(started);
+            next_full = match options.interval {
+                Some(fixed) => started + i64::try_from(fixed.as_millis()).unwrap_or(i64::MAX / 2),
+                None => current.next_ms(last_full, started),
+            };
         }
-        let wait_until = pending.values().map(|t| *t + options.quiet).fold(next_full, |a, b| a.min(b));
+        let until_full = Duration::from_millis(u64::try_from(next_full - state::now_ms()).unwrap_or(0));
+        let full_at = Instant::now() + until_full;
+        let wait_until = pending.values().map(|t| *t + options.quiet).fold(full_at, |a, b| a.min(b));
         daemon.report.next_run = Some(state::iso_from_ms(
             state::now_ms() + i64::try_from(wait_until.saturating_duration_since(Instant::now()).as_millis()).unwrap_or(0),
         ));
@@ -633,20 +666,22 @@ pub async fn run(options: Options) -> Result<()> {
             break;
         }
         if sync_now {
-            next_full = Instant::now();
+            next_full = state::now_ms();
             continue;
         }
-        let wait_until = pending.values().map(|t| *t + options.quiet).fold(next_full, |a, b| a.min(b));
+        // Höchstens eine Minute am Stück schlafen: Dann wirken Takt und Pause aus dem Fenster
+        // bald, und nach dem Ruhezustand des Rechners wird die Uhrzeit neu geprüft.
+        let wait_until = wait_until.min(Instant::now() + Duration::from_secs(60));
         tokio::select! {
             _ = tokio::time::sleep_until(wait_until.into()) => {}
             w = wake_rx.recv() => match w {
-                Some(Wake::Local(id)) => { pending.insert(id, Instant::now()); }
-                Some(Wake::SyncNow) => next_full = Instant::now(),
-                Some(Wake::PauseToggled) => {
-                    if !is_paused() {
-                        next_full = Instant::now();
+                Some(Wake::Local(id)) => {
+                    if current.follows_changes() {
+                        pending.insert(id, Instant::now());
                     }
                 }
+                Some(Wake::SyncNow) => next_full = state::now_ms(),
+                Some(Wake::PauseToggled) => {}
                 Some(Wake::Quit) | None => quit = true,
             },
         }

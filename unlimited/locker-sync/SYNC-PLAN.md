@@ -335,8 +335,8 @@ und Ansehen.
    löst sich auch nach einem Absturz von selbst, weil das System sie freigibt. Für den Dienst
    selbst gilt `dienst.lock`: höchstens ein Dienst pro Person.
 3. **Zeitpunkt des Abgleichs:** Lokale Änderungen werden über inotify (`notify`, rekursiv)
-   erkannt; nach 20 s Ruhe wird dieser Root abgeglichen. Dazu kommt alle 10 Minuten ein ganzer
-   Abgleich, der Änderungen auf dem Server und verpasste Ereignisse holt. Klappt die Überwachung
+   erkannt; nach 20 s Ruhe wird dieser Root abgeglichen. Dazu kommt im gewählten Takt (Standard
+   alle 10 Minuten, siehe Checkliste) ein ganzer Abgleich, der Änderungen auf dem Server und verpasste Ereignisse holt. Klappt die Überwachung
    nicht (z. B. Grenze `max_user_watches`), bleibt nur das Intervall, mit Hinweis im Log.
    Ereignisse während des eigenen Abgleichs werden verworfen.
 4. **Was der Dienst nie allein tut:** Den ersten Abgleich eines Ordners führt er nicht aus
@@ -401,8 +401,14 @@ und Ansehen.
 - [x] Test: Dienst mit Testordner und Tag `SyncTest` (siehe Testnachweise).
 - [x] Test: Symbol meldet sich beim StatusNotifierWatcher an (D-Bus), Tooltip und Menü per
       `busctl` gelesen.
-- [ ] Offen: „Pausieren“ und „Fortsetzen“ im Fenster wirken erst beim nächsten Lauf des Dienstes
-      (beim Fortsetzen also bis zu 10 min später). Über das Symbol wirkt beides sofort.
+- [x] „Pausieren“ und „Fortsetzen“ im Fenster wirken innerhalb einer Minute: Der Dienst schläft
+      höchstens 60 s am Stück und prüft dann Pause und Einstellungen neu.
+- [x] Takt im Fenster wählbar (unten links, `settings.json` → `schedule`): jede Minute, alle
+      10 Minuten (Standard), jede Stunde, einmal um Mitternacht (Ortszeit). Bei „Mitternacht“
+      lösen lokale Änderungen keinen Abgleich aus; beim Start des Dienstes gleicht er trotzdem
+      einmal ab, falls der Rechner um 0 Uhr aus war. Zeiten als Uhrzeit, nicht als `Instant`,
+      damit der Ruhezustand des Rechners sie nicht verschiebt. `--intervall` überschreibt den
+      Takt. Gebaut und mit Tests, gegen einen laufenden Dienst noch nicht geprüft.
 - [ ] Offen: Hinweis nach einem Paket-Update (alter Dienst läuft weiter, RELEASE-PLAN R6).
 - [ ] Offen: Doppelt geöffnetes Fenster (über das Symbol, wenn das Fenster schon offen ist).
 - [ ] Nutzer: Schalter im Fenster, Symbol in der Leiste unter Cinnamon ansehen, Menü bedienen,

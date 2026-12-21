@@ -123,9 +123,9 @@ enum Command {
         /// Ohne Symbol in der Leiste
         #[arg(long)]
         ohne_symbol: bool,
-        /// Minuten zwischen zwei ganzen Abgleichen
-        #[arg(long, default_value_t = 10, value_parser = clap::value_parser!(u64).range(1..=1440))]
-        intervall: u64,
+        /// Minuten zwischen zwei ganzen Abgleichen (ohne Angabe: Takt aus dem Fenster)
+        #[arg(long, value_parser = clap::value_parser!(u64).range(1..=1440))]
+        intervall: Option<u64>,
         /// Sekunden Ruhe nach einer lokalen Änderung, bevor abgeglichen wird
         #[arg(long, default_value_t = 20)]
         ruhe: u64,
@@ -610,7 +610,7 @@ async fn run(cli: Cli) -> Result<Outcome, (Outcome, anyhow::Error)> {
         Command::Dienst { ohne_symbol, intervall, ruhe, einmal } => {
             let options = daemon::Options {
                 tray: !ohne_symbol,
-                interval: std::time::Duration::from_secs(intervall * 60),
+                interval: intervall.map(|m| std::time::Duration::from_secs(m * 60)),
                 quiet: std::time::Duration::from_secs(*ruhe),
                 once: *einmal,
             };
