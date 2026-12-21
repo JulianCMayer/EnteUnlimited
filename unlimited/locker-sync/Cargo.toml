@@ -1,0 +1,21 @@
+[package]
+name = "ente-locker-sync"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Schlanker Ordner-Sync für Ente Locker (nutzt die Ente-Crates und das Login der Ente-CLI)"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+dirs = "7"
+keyring = { version = "3.6.3", default-features = false, features = ["linux-native", "async-secret-service", "tokio", "crypto-rust"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+ente-core = { path = "../../rust/crates/core" }
+ente-accounts = { path = "../../rust/crates/accounts" }
+ente-locker = { path = "../../rust/crates/locker" }
+md-5 = "0.10"
+tempfile = "3"
+ente-collections = { path = "../../rust/crates/collections" }

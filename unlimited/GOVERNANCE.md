@@ -7,7 +7,7 @@ Es ist zugleich die Anleitung für jede künftige Arbeit an diesem Repository, a
 ## Die Regeln in Kürze
 
 1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream.
-2. **Hier liegt nur, was zum Bauen nötig ist.** `unlimited/` enthält die Patches und die Bau-Skripte. Betrieb, Server-Konfiguration, Admin-Skripte, Webseiten-Inhalt und Projektnotizen liegen in einem separaten, privaten Betriebs-Repository.
+2. **Hier liegt nur, was zum Bauen nötig ist, und unser Sync-Werkzeug.** `unlimited/` enthält die Patches, die Bau-Skripte und `locker-sync/`, ein eigenes Hilfswerkzeug, das nur die Ente-Crates (`rust/crates`) als Bibliothek nutzt und keine Ente-Datei ändert. Betrieb, Server-Konfiguration, Admin-Skripte, Webseiten-Inhalt und Projektnotizen liegen in einem separaten, privaten Betriebs-Repository.
 3. **Konfiguration und Admin-Skripte vor Code.** Was sich über `museum.yaml`, Umgebungsvariablen oder die Ente-CLI einstellen lässt, wird so eingestellt.
 4. **Code-Änderungen nur als Patch, angewendet beim Bauen.** Patches liegen in `unlimited/patches/` und werden erst beim Bau des Docker-Images auf eine Kopie des Codes angewendet. Im Repository selbst bleibt der Ente-Code unverändert.
 5. **Upstream wird automatisch nachgezogen.** Ein nächtlicher Workflow merged `ente-io/ente` `main` in unseren `main`.
@@ -20,6 +20,7 @@ unlimited/
 ├── README.md              Kurzüberblick über den Ordner
 ├── patches/
 │   └── server/            Patches für server/ (museum), nummeriert 0001-…, 0002-…
+├── locker-sync/           Ordner-Sync für Ente Locker (Rust, siehe unten)
 └── scripts/
     ├── apply-patches.sh   wendet alle Patches auf ein Verzeichnis an (oder prüft nur)
     └── build-server.sh    baut das museum-Docker-Image mit unseren Patches
@@ -107,6 +108,17 @@ Neue Konten starten mit **100 GB** statt der 10 GB von Ente, damit Mitglieder so
   Danach nur die Patch-Datei committen, nie die geänderte Ente-Datei.
 - **Patches klein halten.** Ein Patch soll eine Sache tun und kurz kommentieren, warum (Kommentar mit `unlimited:` im Code). Je kleiner, desto seltener bricht er bei Ente-Updates.
 - **Vor jedem neuen Patch fragen:** Geht es auch über Konfiguration oder die CLI? Gibt es das bei Ente vielleicht schon oder bald? Lohnt ein Issue oder Pull Request bei Ente, damit der Patch überflüssig wird?
+
+## Locker-Sync (`unlimited/locker-sync/`)
+
+Ein kleines Kommandozeilenwerkzeug in Rust, das einen lokalen Ordner mit Ente Locker abgleicht (Linux hat dafür keine App). Die erste Ordnerebene wird zur Locker-Sammlung, der Rest des Pfads zum Dateititel.
+
+- **Eigenes Cargo-Projekt**, kein Teil von Entes Rust-Workspace. Es bindet `ente-core`, `ente-collections`, `ente-locker` und `ente-accounts` per Pfad (`../../rust/crates/...`) ein. Verschlüsselung und Protokoll kommen damit aus Entes Code. Der Upload folgt `web/apps/locker/src/services/uploads.ts`.
+- **Kein eigenes Login:** Es liest (nur lesend) das Login der Ente-CLI (`ente account login --app locker`). Es speichert und ändert nichts daran.
+- **Befehle:** `status` (nur lokal / nur Server / beide) und `push` (lädt nur hoch, was auf dem Server fehlt; löscht und überschreibt nichts; `--dry-run` zeigt vorher den Plan).
+- **Bauen:** `cd unlimited/locker-sync && cargo build --release`.
+- **Bei Ente-Updates:** Ente hält die Crate-Schnittstellen nicht stabil. Bricht der Bau des Werkzeugs nach einem Upstream-Sync, wird das Werkzeug angepasst. Der Server-Bau ist davon unabhängig.
+- **Stand:** Prototyp. Noch ohne `pull`, ohne Erkennung geänderter Dateien. Der mehrteilige Upload (ab 20 MB) ist ungetestet.
 
 ## Server bauen und betreiben
 

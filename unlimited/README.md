@@ -4,6 +4,7 @@ Dieses Repository ist eine Kopie von [Ente](https://github.com/ente-io/ente), au
 
 - [GOVERNANCE.md](GOVERNANCE.md): Wie wir unseren Code von Entes Code trennen, Upstream nachziehen und Patches handhaben. Vor jeder Änderung lesen.
 - [patches/](patches/): Die wenigen Code-Änderungen an Ente, die beim Bauen angewendet werden (Photos und Locker teilen sich ein Kontingent; neue Konten starten mit 100 GB).
+- [locker-sync/](locker-sync/): Kommandozeilen-Sync zwischen einem lokalen Ordner und Ente Locker (Prototyp, Rust).
 - [scripts/](scripts/): `apply-patches.sh` (Patches anwenden oder prüfen) und `build-server.sh` (museum-Image mit Patches bauen).
 
 ## Bauen
