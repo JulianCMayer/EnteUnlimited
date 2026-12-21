@@ -93,10 +93,9 @@ heruntergeladen und eine auf dem Server gelöschte sofort wieder hochgeladen.
 - **Lokal:** Die alte Fassung wird nie im Root abgelegt (sonst würde sie als neue Datei
   hochgeladen), sondern außerhalb: `~/.local/share/ente-locker-sync/versionen/<konto>/…`, mit
   Hinweis im Protokoll. Konflikt-Kopien dagegen liegen bewusst im Root.
-- **Server:** `PUT /files/update` ersetzt die Datei und löscht die alten Objekte; die alte
-  Serverfassung wäre danach weg. Entscheidung offen (siehe „Offene Punkte“); bis dahin gilt die
-  Vorsicht-Variante: alte Datei per `editedName` in `Name (Fassung 2026-12-20).ext` umbenennen
-  und die neue als neue Datei hochladen. Das kostet Kontingent und erzeugt Einträge.
+- **Server:** `PUT /files/update` ersetzt die Datei unter derselben ID und löscht die alten
+  Objekte; die alte Serverfassung ist danach weg. **Entschieden (2026-12-21): einfach
+  ersetzen.** Bei einem Konflikt bleibt die Serverfassung trotzdem als Konflikt-Kopie erhalten.
 
 ### Besondere Fälle
 
@@ -175,10 +174,6 @@ hinaus. Keine Fotos (die laufen über Ente Photos). Keine Notizen und Zugangsdat
   verwerfen. Dann wird die Datei einmal neu gehasht.
 
 ## Offene Punkte
-
-- **Alte Serverfassung bei Änderung (Nutzer entscheidet):** (a) ersetzen, alte Fassung ist
-  weg; (b) alte Datei umbenennen und neue hochladen (kostet Kontingent, nichts geht verloren,
-  Vorschlag); (c) nur lokale Sicherung, Serverfassung wird ersetzt.
 
 - **Löschen:** Ein lokal oder auf dem Server gelöschtes Dokument verschwindet zunächst nie auf
   der anderen Seite.

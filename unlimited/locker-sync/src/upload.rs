@@ -14,9 +14,12 @@ use ente_core::{
     Session, b64,
     crypto::{Key, blob, secretbox, stream},
 };
-use md5::{Digest, Md5};
+use md5::{Digest as _, Md5};
+use sha2::Sha256;
+
+use crate::remote::{HASH_FIELD, RemoteFile};
 use serde::Deserialize;
-use serde_json::json;
+use serde_json::{Value, json};
 
 const CHUNK: usize = stream::ENCRYPTION_CHUNK_SIZE; // 4 MiB
 const CHUNKS_PER_PART: usize = 5;
@@ -40,7 +43,9 @@ struct UploadUrl {
 #[serde(rename_all = "camelCase")]
 struct MultipartUrls {
     object_key: String,
+    #[serde(rename = "partURLs")]
     part_urls: Vec<String>,
+    #[serde(rename = "completeURL")]
     complete_url: String,
 }
 
@@ -80,16 +85,32 @@ pub async fn create_collection(session: &Session, name: &str, kind: &str) -> Res
 }
 
 async fn put_object(session: &Session, url: &str, data: Vec<u8>, md5: &str) -> Result<Option<String>> {
-    let response = session
-        .api
-        .http()
-        .put(url)
-        .header("Content-Type", "application/octet-stream")
-        .header("Content-MD5", md5)
+    put(session, url, data, md5, true).await
+}
+
+/// PUT an eine vom Server signierte Adresse. Teile eines mehrteiligen Uploads werden wie in
+/// der Web-App ohne `Content-Type` gesendet (die Signatur deckt nur `Content-MD5` ab).
+async fn put(
+    session: &Session,
+    url: &str,
+    data: Vec<u8>,
+    md5: &str,
+    with_content_type: bool,
+) -> Result<Option<String>> {
+    let _ = session;
+    let mut request = crate::transfer::client().put(url).header("Content-MD5", md5);
+    if with_content_type {
+        request = request.header("Content-Type", "application/octet-stream");
+    }
+    let response = request
         .body(data)
         .send()
-        .await?
-        .error_for_status()?;
+        .await
+        .map_err(|e| anyhow::anyhow!("Verbindung zum Speicher fehlgeschlagen: {}", e.without_url()))?;
+    let status = response.status();
+    if !status.is_success() {
+        bail!("Speicher antwortete mit Status {status}");
+    }
     Ok(response
         .headers()
         .get("etag")
@@ -135,6 +156,8 @@ struct Uploaded {
     object_key: String,
     size: usize,
     header: String,
+    /// SHA-256 (hex) des Klartexts.
+    sha256: String,
 }
 
 /// Verschlüsselt die Datei in 4-MiB-Blöcken und lädt sie hoch
@@ -145,12 +168,14 @@ async fn upload_file_body(session: &Session, path: &Path, file_key: &Key) -> Res
     let chunk_count = length.div_ceil(CHUNK).max(1);
     let mut encryptor = stream::Encryptor::new(file_key);
     let header = b64::encode(encryptor.header().as_bytes());
+    let mut hasher = Sha256::new();
 
     let mut read_chunk = |index: usize| -> Result<Vec<u8>> {
         let start = index * CHUNK;
         let end = (start + CHUNK).min(length);
         let mut plain = vec![0u8; end - start];
         file.read_exact(&mut plain)?;
+        sha2::Digest::update(&mut hasher, &plain);
         Ok(encryptor.push(&plain, index == chunk_count - 1)?)
     };
 
@@ -160,8 +185,10 @@ async fn upload_file_body(session: &Session, path: &Path, file_key: &Key) -> Res
             all.extend(read_chunk(index)?);
         }
         let size = all.len();
+        drop(read_chunk);
+        let sha256 = hex::encode(sha2::Digest::finalize(hasher));
         let object_key = upload_single(session, all).await?;
-        return Ok(Uploaded { object_key, size, header });
+        return Ok(Uploaded { object_key, size, header, sha256 });
     }
 
     // Mehrteilig: Teile zwischenspeichern, damit nicht die ganze Datei im Speicher liegt.
@@ -179,6 +206,8 @@ async fn upload_file_body(session: &Session, path: &Path, file_key: &Key) -> Res
         }
     }
     let size: usize = part_lengths.iter().sum();
+    drop(read_chunk);
+    let sha256 = hex::encode(sha2::Digest::finalize(hasher));
     let urls: MultipartUrls = session
         .api
         .post("/files/multipart-upload-url")
@@ -201,57 +230,86 @@ async fn upload_file_body(session: &Session, path: &Path, file_key: &Key) -> Res
         let mut part = vec![0u8; *part_length];
         spool.read_exact(&mut part)?;
         let mut etag = None;
+        let mut last_error = None;
         for _ in 0..3 {
-            match put_object(session, &urls.part_urls[index], part.clone(), &part_md5s[index]).await {
+            match put(session, &urls.part_urls[index], part.clone(), &part_md5s[index], false).await {
                 Ok(Some(tag)) => {
                     etag = Some(tag);
                     break;
                 }
-                _ => continue,
+                Ok(None) => last_error = Some(anyhow::anyhow!("Speicher lieferte kein ETag")),
+                Err(error) => last_error = Some(error),
             }
+        }
+        if etag.is_none()
+            && let Some(error) = last_error
+        {
+            return Err(error).context(format!("Teil {} von {} fehlgeschlagen", index + 1, part_lengths.len()));
         }
         let etag = etag.context("Teil-Upload fehlgeschlagen")?;
         parts_xml.push(format!("<Part><PartNumber>{}</PartNumber><ETag>{etag}</ETag></Part>", index + 1));
     }
     let body = format!("<CompleteMultipartUpload>\n{}\n</CompleteMultipartUpload>", parts_xml.join("\n"));
-    session
-        .api
-        .http()
+    let response = crate::transfer::client()
         .post(&urls.complete_url)
         .header("Content-Type", "text/xml")
         .body(body.into_bytes())
         .send()
-        .await?
-        .error_for_status()?;
-    Ok(Uploaded { object_key: urls.object_key, size, header })
+        .await
+        .map_err(|e| anyhow::anyhow!("Verbindung zum Speicher fehlgeschlagen: {}", e.without_url()))?;
+    if !response.status().is_success() {
+        bail!("Abschluss des Teil-Uploads fehlgeschlagen: Status {}", response.status());
+    }
+    Ok(Uploaded { object_key: urls.object_key, size, header, sha256 })
 }
 
-/// Lädt eine Datei in die Sammlung hoch und gibt die neue Datei-ID zurück.
+struct Thumbnail {
+    object_key: String,
+    header: String,
+    size: usize,
+}
+
+/// Vorschaubild (Pflicht beim Server): 1x1 schwarz, mit demselben Dateischlüssel.
+async fn upload_thumbnail(session: &Session, file_key: &Key) -> Result<Thumbnail> {
+    let thumb_plain = b64::decode(THUMBNAIL_B64.trim())?;
+    let mut thumb_encryptor = stream::Encryptor::new(file_key);
+    let header = b64::encode(thumb_encryptor.header().as_bytes());
+    let thumb_data = thumb_encryptor.push(&thumb_plain, true)?;
+    let size = thumb_data.len();
+    let object_key = upload_single(session, thumb_data).await?;
+    Ok(Thumbnail { object_key, header, size })
+}
+
+fn modified_ms(path: &Path) -> Result<i64> {
+    Ok(std::fs::metadata(path)?
+        .modified()?
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0))
+}
+
+/// Ergebnis eines Uploads: Datei-ID und SHA-256 (hex) des hochgeladenen Inhalts.
+pub struct Done {
+    pub id: i64,
+    pub sha256: String,
+}
+
+/// Lädt eine Datei in die Sammlung hoch und gibt die neue Datei-ID und ihren Hash zurück.
 pub async fn upload_file(
     session: &Session,
     path: &Path,
     title: &str,
     collection_id: i64,
     collection_key: &Key,
-) -> Result<i64> {
+) -> Result<Done> {
     let file_key = Key::generate();
     let body = upload_file_body(session, path, &file_key).await?;
-
-    // Vorschaubild (Pflicht beim Server): 1x1 schwarz, mit demselben Dateischlüssel.
-    let thumb_plain = b64::decode(THUMBNAIL_B64.trim())?;
-    let mut thumb_encryptor = stream::Encryptor::new(&file_key);
-    let thumb_header = b64::encode(thumb_encryptor.header().as_bytes());
-    let thumb_data = thumb_encryptor.push(&thumb_plain, true)?;
-    let thumb_size = thumb_data.len();
-    let thumb_key = upload_single(session, thumb_data).await?;
+    let thumb = upload_thumbnail(session, &file_key).await?;
+    let (thumb_key, thumb_header, thumb_size) = (thumb.object_key, thumb.header, thumb.size);
 
     let encrypted_key = secretbox::encrypt(file_key.as_bytes(), collection_key);
 
-    let modified_ms = std::fs::metadata(path)?
-        .modified()?
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_millis() as i64)
-        .unwrap_or(0);
+    let modified_ms = modified_ms(path)?;
     let metadata = json!({
         "title": title,
         "creationTime": modified_ms,
@@ -259,7 +317,7 @@ pub async fn upload_file(
         "fileType": FILE_TYPE_OTHER,
     });
     let metadata = blob::encrypt(&serde_json::to_vec(&metadata)?, &file_key)?;
-    let pub_magic = blob::encrypt(&serde_json::to_vec(&json!({ "noThumb": true }))?, &file_key)?;
+    let pub_magic = blob::encrypt(&serde_json::to_vec(&json!({ "noThumb": true, HASH_FIELD: body.sha256 }))?, &file_key)?;
 
     let created: IdResponse = session
         .api
@@ -297,5 +355,78 @@ pub async fn upload_file(
     if created.id <= 0 {
         bail!("Server lieferte keine Datei-ID");
     }
-    Ok(created.id)
+    Ok(Done { id: created.id, sha256: body.sha256 })
+}
+
+/// Ersetzt den Inhalt einer bestehenden Server-Datei (gleiche ID, gleicher Dateischlüssel) über
+/// `PUT /files/update`. Die alte Serverfassung ist danach weg (Entscheidung in ZIEL.md:
+/// "einfach ersetzen"). Danach wird der neue Hash in die öffentlichen Magic-Metadaten
+/// geschrieben; alle übrigen Felder dort (z. B. `editedName`) bleiben erhalten.
+pub async fn replace_file(session: &Session, path: &Path, remote: &RemoteFile) -> Result<String> {
+    let body = upload_file_body(session, path, &remote.key).await?;
+    let thumb = upload_thumbnail(session, &remote.key).await?;
+
+    let mut metadata = match &remote.metadata {
+        Value::Object(map) => map.clone(),
+        _ => Default::default(),
+    };
+    metadata.insert("modificationTime".into(), json!(modified_ms(path)?));
+    metadata.entry("fileType").or_insert(json!(FILE_TYPE_OTHER));
+    let metadata = blob::encrypt(&serde_json::to_vec(&Value::Object(metadata))?, &remote.key)?;
+
+    session
+        .api
+        .put("/files/update")
+        .json(&json!({
+            "id": remote.id,
+            "collectionID": remote.collection_id,
+            "file": {
+                "objectKey": body.object_key,
+                "decryptionHeader": body.header,
+                "size": body.size,
+            },
+            "thumbnail": {
+                "objectKey": thumb.object_key,
+                "decryptionHeader": thumb.header,
+                "size": thumb.size,
+            },
+            "metadata": {
+                "encryptedData": b64::encode(&metadata.encrypted_data),
+                "decryptionHeader": b64::encode(metadata.decryption_header.as_bytes()),
+            },
+        }))
+        .send()
+        .await?
+        .error_for_status()
+        .context("Server hat das Ersetzen abgelehnt")?;
+
+    // Hash nachtragen (wie die Web-App beim Umbenennen: bestehende Felder übernehmen).
+    let (version, existing) = remote.pub_magic.clone().unwrap_or((1, json!({})));
+    let mut pub_magic = match existing {
+        Value::Object(map) => map,
+        _ => Default::default(),
+    };
+    pub_magic.insert("noThumb".into(), json!(true));
+    pub_magic.insert(HASH_FIELD.into(), json!(body.sha256));
+    let count = pub_magic.len();
+    let encrypted = blob::encrypt(&serde_json::to_vec(&Value::Object(pub_magic))?, &remote.key)?;
+    session
+        .api
+        .put("/files/public-magic-metadata")
+        .json(&json!({
+            "metadataList": [{
+                "id": remote.id,
+                "magicMetadata": {
+                    "version": version.max(1),
+                    "count": count,
+                    "data": b64::encode(&encrypted.encrypted_data),
+                    "header": b64::encode(encrypted.decryption_header.as_bytes()),
+                },
+            }],
+        }))
+        .send()
+        .await?
+        .error_for_status()
+        .context("Inhalt ersetzt, aber Hash nicht gespeichert (wird beim nächsten Abgleich wiederholt)")?;
+    Ok(body.sha256)
 }

@@ -5,6 +5,18 @@ edition = "2024"
 publish = false
 description = "Schlanker Ordner-Sync für Ente Locker (nutzt die Ente-Crates und das Login der Ente-CLI)"
 
+[lib]
+name = "ente_locker_sync"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ente-locker-sync"
+path = "src/main.rs"
+
+[[bin]]
+name = "ente-locker-sync-gui"
+path = "src/bin/gui.rs"
+
 [dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
@@ -19,3 +31,9 @@ ente-locker = { path = "../../rust/crates/locker" }
 md-5 = "0.10"
 tempfile = "3"
 ente-collections = { path = "../../rust/crates/collections" }
+eframe = "0.38.1"
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
+sha2 = "0.10"
+hex = "0.4.3"
+futures-util = "0.3.34"
+reqwest = { version = "0.12.28", default-features = false, features = ["http2", "rustls-tls-native-roots", "rustls-tls-webpki-roots", "stream"] }

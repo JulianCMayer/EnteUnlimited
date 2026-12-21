@@ -1,12 +1,14 @@
-mod local;
-mod remote;
-mod upload;
-mod vault;
+//! Kommandozeile des Locker-Sync. Nutzt das Login der Ente-CLI (`--account`), bis die
+//! Mehrkonto-Einstellungen aus Meilenstein 4 stehen.
 
-use std::{collections::BTreeSet, path::PathBuf};
+use std::path::PathBuf;
 
 use anyhow::{Result, ensure};
 use clap::{Parser, Subcommand};
+use ente_locker_sync::{
+    engine::{self, State},
+    vault,
+};
 
 #[derive(Parser)]
 #[command(about = "Ordner-Sync für Ente Locker (Prototyp)")]
@@ -15,30 +17,38 @@ struct Cli {
     command: Command,
 }
 
+#[derive(clap::Args)]
+struct Common {
+    /// Lokaler Sync-Ordner (Root)
+    #[arg(long, default_value = "~/Documents/EnteLocker")]
+    root: String,
+    /// Konto der Ente-CLI (Standard: das gewählte)
+    #[arg(long)]
+    account: Option<String>,
+}
+
+#[derive(clap::Args)]
+struct Transfer {
+    #[command(flatten)]
+    common: Common,
+    /// Nur diesen Tag (samt Unterordnern) berücksichtigen
+    #[arg(long)]
+    tag: Option<String>,
+    /// Nur anzeigen, was passieren würde (nicht bei status)
+    #[arg(long)]
+    dry_run: bool,
+}
+
 #[derive(Subcommand)]
 enum Command {
-    /// Zeigt pro Datei, ob sie nur lokal, nur auf dem Server oder auf beiden liegt
-    Status {
-        /// Lokaler Sync-Ordner
-        #[arg(long, default_value = "~/Documents/EnteLocker")]
-        root: String,
-        /// Konto der Ente-CLI (Standard: das gewählte)
-        #[arg(long)]
-        account: Option<String>,
-        /// Nur den lokalen Ordner auflisten, ohne Server
-        #[arg(long)]
-        offline: bool,
-    },
-    /// Lädt Dateien hoch, die nur lokal liegen (löscht und überschreibt nichts)
-    Push {
-        #[arg(long, default_value = "~/Documents/EnteLocker")]
-        root: String,
-        #[arg(long)]
-        account: Option<String>,
-        /// Nur anzeigen, was hochgeladen würde
-        #[arg(long)]
-        dry_run: bool,
-    },
+    /// Zeigt pro Datei den Stand: synchron, neu, geändert, Konflikt, gelöscht
+    Status(Transfer),
+    /// Abgleich in beide Richtungen (löscht nichts; ersetzte lokale Fassungen werden gesichert)
+    Sync(Transfer),
+    /// Nur hochladen: neue und lokal geänderte Dateien
+    Push(Transfer),
+    /// Nur herunterladen: neue und auf dem Server geänderte Dateien
+    Pull(Transfer),
 }
 
 fn expand(path: &str) -> PathBuf {
@@ -50,113 +60,53 @@ fn expand(path: &str) -> PathBuf {
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    match Cli::parse().command {
-        Command::Status { root, account, offline } => status(expand(&root), account, offline).await,
-        Command::Push { root, account, dry_run } => push(expand(&root), account, dry_run).await,
-    }
-}
-
-async fn status(root: PathBuf, account: Option<String>, offline: bool) -> Result<()> {
+    let command = Cli::parse().command;
+    let (Command::Status(t) | Command::Sync(t) | Command::Push(t) | Command::Pull(t)) = &command;
+    let root = expand(&t.common.root);
     ensure!(root.is_dir(), "{} ist kein Ordner", root.display());
-    let local = local::scan(&root)?;
-
-    let remote = if offline {
-        None
-    } else {
-        match vault::open_locker(account.as_deref()).await {
-            Ok(login) => {
-                println!("Konto {} ({}) auf {}", login.name, login.email, login.origin);
-                Some(remote::list(login.session()).await?.files)
-            }
-            Err(error) => {
-                eprintln!("Server nicht verfügbar: {error:#}\n");
-                None
-            }
-        }
-    };
-
-    let keys: BTreeSet<_> = local
-        .keys()
-        .chain(remote.iter().flat_map(|r| r.keys()))
-        .cloned()
-        .collect();
-    let (mut up, mut down, mut both) = (0, 0, 0);
-    for key in &keys {
-        let in_local = local.contains_key(key);
-        let marker = match (&remote, in_local) {
-            (None, _) => "?  nur lokal bekannt",
-            (Some(r), true) if r.contains_key(key) => {
-                both += 1;
-                "=  lokal und Server"
-            }
-            (Some(_), true) => {
-                up += 1;
-                "↑  nur lokal"
-            }
-            (Some(_), false) => {
-                down += 1;
-                "↓  nur Server"
-            }
-        };
-        println!("{marker:<22} {}/{}", key.collection, key.title);
-    }
-    if remote.is_some() {
-        println!("\n{both} gleich, {up} hochzuladen, {down} nur auf dem Server");
-    }
-    Ok(())
-}
-
-async fn push(root: PathBuf, account: Option<String>, dry_run: bool) -> Result<()> {
-    ensure!(root.is_dir(), "{} ist kein Ordner", root.display());
-    let local = local::scan(&root)?;
-    let login = vault::open_locker(account.as_deref()).await?;
-    let session = login.session();
+    let login = vault::open_locker(t.common.account.as_deref()).await?;
     println!("Konto {} ({}) auf {}", login.name, login.email, login.origin);
+    let session = login.session();
+    let mut log = |line: String| println!("{line}");
 
-    let mut remote = remote::list(session).await?;
-    let todo: Vec<_> = local.iter().filter(|(k, _)| !remote.files.contains_key(*k)).collect();
-    if todo.is_empty() {
-        println!("Nichts hochzuladen: alles liegt schon auf dem Server.");
-        return Ok(());
-    }
-    for (key, file) in &todo {
-        println!("↑ {}/{} ({} Bytes)", key.collection, key.title, file.size);
-    }
-    if dry_run {
-        println!("\nTrockenlauf: nichts wurde hochgeladen.");
-        return Ok(());
-    }
-
-    let mut failed = 0;
-    let mut uploaded = Vec::new();
-    for (key, file) in todo {
-        let result = async {
-            if !remote.collections.contains_key(&key.collection) {
-                let kind = if key.collection == local::DEFAULT_COLLECTION { "uncategorized" } else { "folder" };
-                let created = upload::create_collection(session, &key.collection, kind).await?;
-                println!("  Sammlung {:?} angelegt", key.collection);
-                remote.collections.insert(key.collection.clone(), created);
+    let (upload, download) = match &command {
+        Command::Status(t) => {
+            let status = engine::status(session, &root, t.tag.as_deref()).await?;
+            for row in &status.rows {
+                println!("{}  {:<24} {}/{}", row.state.symbol(), row.state.label(), row.collection, row.title);
             }
-            let (id, collection_key) = &remote.collections[&key.collection];
-            upload::upload_file(session, &file.path, &key.title, *id, collection_key).await
+            let count = |s: State| status.rows.iter().filter(|r| r.state == s).count();
+            println!(
+                "\n{} synchron, {} neu lokal, {} lokal geändert, {} neu auf Server, {} auf Server geändert, {} Konflikte, {} zu prüfen",
+                count(State::Same),
+                count(State::OnlyLocal),
+                count(State::LocalChanged),
+                count(State::OnlyServer),
+                count(State::ServerChanged),
+                count(State::Conflict),
+                count(State::Unverified),
+            );
+            if status.skipped_items > 0 {
+                println!("{} Notizen, Zugangsdaten u. Ä. werden nicht synchronisiert.", status.skipped_items);
+            }
+            for problem in &status.problems {
+                println!("nicht lesbar: {problem}");
+            }
+            return Ok(());
         }
-        .await;
-        match result {
-            Ok(id) => {
-                println!("  hochgeladen: {}/{} (Datei {id})", key.collection, key.title);
-                uploaded.push(key.clone());
-            }
-            Err(error) => {
-                failed += 1;
-                eprintln!("  FEHLER bei {}/{}: {error:#}", key.collection, key.title);
-            }
-        }
+        Command::Sync(_) => (true, true),
+        Command::Push(_) => (true, false),
+        Command::Pull(_) => (false, true),
+    };
+    let options = engine::Options { upload, download, tag_filter: t.tag.as_deref(), dry_run: t.dry_run };
+    let s = engine::run(session, &root, options, &mut log).await?;
+    println!(
+        "\n{} hochgeladen, {} ersetzt, {} heruntergeladen, {} lokal aktualisiert, {} Konflikte, {} Fehler",
+        s.uploaded, s.replaced, s.downloaded, s.updated_locally, s.conflicts, s.failed
+    );
+    if t.dry_run {
+        println!("Trockenlauf: nichts wurde verändert.");
     }
-
-    // Kontrolle: Titel müssen jetzt auf dem Server lesbar sein.
-    let after = remote::list(session).await?;
-    let missing = uploaded.iter().filter(|k| !after.files.contains_key(*k)).count();
-    println!("\n{} hochgeladen, {failed} fehlgeschlagen, {missing} nach Kontrolle nicht auffindbar", uploaded.len());
-    ensure!(failed == 0 && missing == 0, "Nicht alles wurde sauber hochgeladen");
+    ensure!(s.failed == 0, "Nicht alles wurde sauber abgeglichen");
     Ok(())
 }
