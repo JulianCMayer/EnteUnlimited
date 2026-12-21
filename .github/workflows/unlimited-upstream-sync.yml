@@ -86,6 +86,7 @@ jobs:
                   work="$RUNNER_TEMP/patched"
                   mkdir -p "$work"
                   cp -a server "$work/server"
+                  cp -a rust "$work/rust"
                   unlimited/scripts/apply-patches.sh --check "$work"
 
             - name: Push

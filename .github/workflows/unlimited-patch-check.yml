@@ -1,7 +1,8 @@
 name: "Unlimited: Patches prüfen"
 
 # Prüft, dass unsere Patches (unlimited/patches/) noch auf den Ente-Code
-# passen und der gepatchte Server baut und seine Tests besteht.
+# passen, der gepatchte Server baut und seine Tests besteht, und die
+# gepatchte Ente-CLI baut und ihre Tests besteht.
 # Siehe unlimited/GOVERNANCE.md.
 
 on:
@@ -12,12 +13,14 @@ on:
             - "unlimited/patches/**"
             - "unlimited/scripts/**"
             - "server/**"
+            - "rust/**"
     pull_request:
         paths:
             - ".github/workflows/unlimited-patch-check.yml"
             - "unlimited/patches/**"
             - "unlimited/scripts/**"
             - "server/**"
+            - "rust/**"
     workflow_dispatch:
     workflow_call:
         inputs:
@@ -58,3 +61,32 @@ jobs:
               run: |
                   go build ./...
                   go test ./pkg/controller/
+
+    cli:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ inputs.ref }}
+                  persist-credentials: false
+
+            - name: Install system libraries
+              run: sudo apt-get update -qq && sudo apt-get install -y -qq libdbus-1-dev pkg-config
+
+            - name: Apply patches to a copy of rust/
+              run: |
+                  work="$RUNNER_TEMP/patched"
+                  mkdir -p "$work"
+                  cp -a rust "$work/rust"
+                  unlimited/scripts/apply-patches.sh "$work"
+                  # Wie in build-cli.sh: neuere Cargo-Versionen lehnen das ab.
+                  find "$work/rust" -name Cargo.toml \
+                      -exec sed -i -E 's/(workspace = true), default-features = false/\1/' {} +
+                  echo "PATCHED_RUST=$work/rust" >> "$GITHUB_ENV"
+
+            - name: Build and test patched CLI
+              working-directory: ${{ env.PATCHED_RUST }}
+              run: |
+                  cargo build --locked -p ente-cli
+                  cargo test --locked -p ente-cli --bin ente unlimited
