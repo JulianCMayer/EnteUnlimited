@@ -6,8 +6,8 @@ Es ist zugleich die Anleitung für jede künftige Arbeit an diesem Repository, a
 
 ## Die Regeln in Kürze
 
-1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/`, `.claude/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream. Dazu gehört auch die kleine `CLAUDE.md` im Root, die auf `.claude/gedaechtnis/` verweist. Ente hat weder `CLAUDE.md` noch `.claude/` (geprüft 20.12.2026); legt Ente je eines davon an, zugunsten von Ente auflösen.
-2. **Alles Eigene liegt in `unlimited/` oder `.claude/`.** In `unlimited/`: Webseite, Projekt-Doku, Skripte, Patches, Server-Konfiguration. In `.claude/`: alles für die KI-Arbeit, also Gedächtnis (`.claude/gedaechtnis/`) und Skills (`.claude/skills/<name>/SKILL.md`).
+1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream.
+2. **Hier liegt nur, was zum Bauen nötig ist.** `unlimited/` enthält die Patches und die Bau-Skripte. Betrieb, Server-Konfiguration, Admin-Skripte, Webseiten-Inhalt und Projektnotizen liegen in einem separaten, privaten Betriebs-Repository.
 3. **Konfiguration und Admin-Skripte vor Code.** Was sich über `museum.yaml`, Umgebungsvariablen oder die Ente-CLI einstellen lässt, wird so eingestellt.
 4. **Code-Änderungen nur als Patch, angewendet beim Bauen.** Patches liegen in `unlimited/patches/` und werden erst beim Bau des Docker-Images auf eine Kopie des Codes angewendet. Im Repository selbst bleibt der Ente-Code unverändert.
 5. **Upstream wird automatisch nachgezogen.** Ein nächtlicher Workflow merged `ente-io/ente` `main` in unseren `main`.
@@ -17,27 +17,19 @@ Es ist zugleich die Anleitung für jede künftige Arbeit an diesem Repository, a
 ```
 unlimited/
 ├── GOVERNANCE.md          dieses Dokument
-├── KOSTENTEILUNG.md       Kostenrechnung, Grundbeitrag und Speicherstufen
 ├── README.md              Kurzüberblick über den Ordner
-├── assets/                Logos, Grafiken, Preisbild (Entwürfe und Varianten)
-├── website/               die Community-Webseite (GitHub Pages)
 ├── patches/
 │   └── server/            Patches für server/ (museum), nummeriert 0001-…, 0002-…
-├── scripts/
-│   ├── apply-patches.sh   wendet alle Patches auf ein Verzeichnis an (oder prüft nur)
-│   ├── build-server.sh    baut das museum-Docker-Image mit unseren Patches
-│   └── set-quota.sh       setzt das Speicherkontingent eines Kontos nach Beitrag
-└── server/                Docker-Compose-Setup für Hetzner (Anleitung: server/README.md)
-
-.claude/
-├── gedaechtnis/          Projektwissen, Entscheidungen, offene Punkte (Markdown)
-└── skills/               Abläufe als Claude-Code-Skills (z. B. neues-mitglied)
+└── scripts/
+    ├── apply-patches.sh   wendet alle Patches auf ein Verzeichnis an (oder prüft nur)
+    └── build-server.sh    baut das museum-Docker-Image mit unseren Patches
 
 .github/workflows/
-├── unlimited-pages.yml          veröffentlicht unlimited/website/ auf GitHub Pages
 ├── unlimited-upstream-sync.yml  holt nachts Ente-Updates und deaktiviert Ente-Workflows
 └── unlimited-patch-check.yml    prüft, dass die Patches noch passen und der Server baut
 ```
+
+Daneben gibt es den Branch `gh-pages`: Er enthält nur die veröffentlichte Infoseite (<https://juliancmayer.github.io/EnteUnlimited/>) und wird aus dem Betriebs-Repository befüllt. Er hat mit dem Ente-Code nichts zu tun.
 
 Die Workflows müssen in `.github/workflows/` liegen, weil GitHub sie nur dort findet. Das Präfix `unlimited-` macht sie als unsere kenntlich. Ente hat keine Dateien mit diesem Präfix, deshalb gibt es auch dort keine Konflikte.
 
@@ -68,20 +60,17 @@ Bevor eine Code-Änderung erwogen wird, prüfen, ob es einen dieser Wege gibt:
 
 1. **`museum.yaml` / Umgebungsvariablen** des Servers (siehe Entes Self-Hosting-Doku unter `docs/docs/self-hosting/`).
 2. **Ente-CLI als Admin**, zum Beispiel `ente admin user update-subscription` für Speicherkontingente.
-3. **Eigene Skripte in `unlimited/scripts/`**, die die CLI oder die Admin-API aufrufen.
+3. **Eigene Admin-Skripte**, die die CLI oder die Admin-API aufrufen.
 
-Unsere eigene Server-Konfiguration (Docker-Compose, `museum.yaml` ohne Geheimnisse) gehört nach `unlimited/server/`. **Geheimnisse wie Passwörter, Schlüssel und Tokens kommen nie ins Repository.**
+Server-Konfiguration (Docker-Compose, `museum.yaml`) und Admin-Skripte liegen im Betriebs-Repository, nicht hier. **Geheimnisse wie Passwörter, Schlüssel und Tokens kommen nie in ein Repository.**
 
 ## Speicherkontingent: 100 GB pro Euro
 
 Das ist, zusammen mit dem Startkontingent (siehe unten), die einzige fachliche Abweichung von Ente.
 
-- **Limit: höchstens 25 Mitglieder (Konten)**, vorerst und generell. Bei Erreichen schließen wir die Registrierung (`ENTE_INTERNAL_DISABLE_REGISTRATION=true`). Eine Anhebung entscheiden wir gemeinsam.
-- Jedes Mitglied zahlt einen Grundbeitrag von 1 € im Monat plus den Speicherbeitrag (z. B. 1, 2, 5, 10 €, jeder volle Euro geht).
 - **Pro Euro Speicherbeitrag gibt es 100 GB** (10 € pro TB): 1 € = 100 GB, 2 € = 200 GB, 10 € = 1000 GB.
 - Das Kontingent gilt **gemeinsam für Photos und Locker**. Es gibt keine getrennten, künstlichen Grenzen pro App.
-- Gesetzt wird es pro Konto mit `unlimited/scripts/set-quota.sh <email> <euro>`. Das Skript rechnet den Beitrag in Speicher um und ruft die Ente-CLI auf.
-- Die Kostenrechnung dahinter steht in [KOSTENTEILUNG.md](KOSTENTEILUNG.md).
+- Gesetzt wird es pro Konto per Ente-CLI (`ente admin user update-subscription <email> --storage <n>GB`); im Betrieb übernimmt das ein kleines Skript.
 
 ### Warum dafür ein Patch nötig ist
 
@@ -92,11 +81,11 @@ Der Patch `unlimited/patches/server/0001-locker-teilt-kontingent.patch` ändert 
 - `pkg/controller/usage.go`: Locker bekommt keine eigene Grenze mehr. Uploads aus Photos und Locker werden gegen dasselbe Kontingent geprüft, und Locker-Dateien zählen dabei mit.
 - `pkg/controller/user/locker_usage.go`: Die Locker-App bekommt als Grenze das gemeinsame Kontingent und die gemeinsame Belegung gemeldet.
 
-Grenze der Lösung: Die offiziellen Ente-Apps prüfen auch selbst, übernehmen aber die Werte des Servers. Die Locker-Web-App sperrt nach `fileLimit` und Kontingent vom Server (im Code geprüft, 20.12.2026); ihre Konstanten 1000 Dateien / 10 GB wählen nur den Fehlertext. Die **Locker-Handy-App** dagegen hat die Grenze fest eingebaut: 1000 Dateien pro Konto (`mobile/packages/accounts/lib/models/user_details.dart`, `_lockerFileLimitPaid`; bei eigenen Servern hebt sie die 100 für Gratis-Konten auf 1000). Sie zeigt „x von 1000“ und blockiert Uploads ab 1000, egal was der Server meldet. Ändern ginge nur mit einer selbst gebauten App. Ausweg: größere Mengen über `locker.enten.download` im Browser hochladen, dort gilt die Server-Grenze. Speicher prüft auch die Handy-App über das Kontingent. Fest bleibt überall 10 GB pro Einzeldatei.
+Grenze der Lösung: Die offiziellen Ente-Apps prüfen auch selbst, übernehmen aber die Werte des Servers. Die Locker-Web-App sperrt nach `fileLimit` und Kontingent vom Server (im Code geprüft, 20.12.2026); ihre Konstanten 1000 Dateien / 10 GB wählen nur den Fehlertext. Die **Locker-Handy-App** dagegen hat die Grenze fest eingebaut: 1000 Dateien pro Konto (`mobile/packages/accounts/lib/models/user_details.dart`, `_lockerFileLimitPaid`; bei eigenen Servern hebt sie die 100 für Gratis-Konten auf 1000). Sie zeigt „x von 1000“ und blockiert Uploads ab 1000, egal was der Server meldet. Ändern ginge nur mit einer selbst gebauten App. Ausweg: größere Mengen über die Locker-Web-App im Browser hochladen, dort gilt die Server-Grenze. Speicher prüft auch die Handy-App über das Kontingent. Fest bleibt überall 10 GB pro Einzeldatei.
 
 ### Startkontingent für neue Konten
 
-Neue Konten starten mit **100 GB** statt der 10 GB von Ente, damit Mitglieder sofort hochladen können, bevor Julian ihr Kontingent mit `set-quota.sh` setzt. Der Wert ist im Server fest eingebaut (`server/ente/billing.go`, `FreePlanStorage`) und nicht konfigurierbar, deshalb der Patch `unlimited/patches/server/0002-startkontingent-100-gb.patch`. Bestehende Konten ändert er nicht.
+Neue Konten starten mit **100 GB** statt der 10 GB von Ente, damit Mitglieder sofort hochladen können, bevor ihr Kontingent gesetzt wird. Der Wert ist im Server fest eingebaut (`server/ente/billing.go`, `FreePlanStorage`) und nicht konfigurierbar, deshalb der Patch `unlimited/patches/server/0002-startkontingent-100-gb.patch`. Bestehende Konten ändert er nicht.
 
 ## Patches
 
@@ -127,14 +116,11 @@ unlimited/scripts/build-server.sh            # baut das Image ente-unlimited/mus
 
 Das Image ersetzt in der Docker-Compose-Datei des Servers das offizielle `ghcr.io/ente-io/server`. Nach einem Ente-Update wird neu gebaut und der Container neu gestartet.
 
-## Webseite
-
-Die Community-Webseite liegt in `unlimited/website/` und wird bei jedem Push auf `main`, der diesen Ordner ändert, von `unlimited-pages.yml` auf GitHub Pages veröffentlicht. Die Adresse bleibt `https://juliancmayer.github.io/EnteUnlimited/`.
-
 ## Checkliste für jede Änderung
 
 - [ ] Liegt alles Geänderte in `unlimited/` oder in `.github/workflows/unlimited-*.yml`?
 - [ ] `git diff --stat upstream/main -- . ':!unlimited' ':!.github/workflows/unlimited-*'` ist leer (Ente-Dateien unverändert).
 - [ ] Code-Änderung an Ente nötig? Dann als Patch in `unlimited/patches/` und `unlimited/scripts/apply-patches.sh --check .` läuft durch.
 - [ ] Keine Geheimnisse im Repository.
-- [ ] Doku in `unlimited/` angepasst, wenn sich am Verfahren etwas ändert.
+- [ ] Gehört die Änderung überhaupt hierher (zum Bauen)? Betrieb, Konfiguration und Doku zum Server gehören ins Betriebs-Repository.
+- [ ] Doku in `unlimited/` angepasst, wenn sich am Bauverfahren etwas ändert.
