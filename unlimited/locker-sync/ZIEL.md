@@ -59,6 +59,40 @@ Rechner können mehrere Personen mit je eigenem Konto und eigenem Ordner eingeri
 8. **Konto entfernen:** Es passiert nichts mit den lokalen Dateien und nichts auf dem Server.
    Wird das Konto später wieder angeschlossen, werden die Hashes neu gebildet, verglichen und
    mögliche Änderungen synchronisiert.
+9. **Gespeicherter Sync-Stand:** Der Stand jeder Datei (synchron, nicht synchron, Konflikt,
+   Fehler) liegt als Datei vor und lässt sich im Fenster mit einem Klick filtern, auch bei
+   200.000 Dokumenten (siehe „Statusdatei“).
+
+## Statusdatei
+
+**Ziel:** Der Sync-Stand jeder Datei ist gespeichert, nicht nur angezeigt. Auch nach einem
+großen Abgleich (200.000 Dokumente, viele Stunden) sieht man nach dem Öffnen des Fensters sofort
+den letzten Stand, ohne neuen Vergleich: was synchron ist und was nicht, mit Konflikten und
+Fehlern ganz oben. Das Konsolen-Protokoll im Fenster wird nicht gespeichert.
+
+**Datei:**
+- `~/.local/state/ente-locker-sync/<root-id>-status.csv`, eine Datei pro Root und Konto, neben
+  der Zustandsdatei.
+- CSV, UTF-8, Trennzeichen `;` (öffnet sich in einem deutschen LibreOffice oder Excel direkt in
+  Spalten), erste Zeile mit Spaltennamen.
+- Eine Zeile pro Datei: `zustand`, `tag`, `titel`, `groesse`, `geaendert` (lokale Änderungszeit),
+  `server_id`, `detail` (Fehlertext), `geprueft` (Zeit der Prüfung, ISO 8601, UTC).
+- Zustände: `synchron`, `neu lokal`, `lokal geändert`, `neu auf dem Server`,
+  `auf dem Server geändert`, `Konflikt`, `wird geprüft`, `lokal gelöscht`,
+  `auf dem Server gelöscht`, `doppelt auf dem Server`, `Fehler`.
+- Wird nach jedem Abgleich und jedem „Aktualisieren“ vollständig neu geschrieben, immer erst in
+  eine temporäre Datei und dann umbenannt: Es liegt nie eine halbe Liste da. Fehler beim
+  Abgleich einer Datei erscheinen dort als Zustand `Fehler` mit Text.
+
+**Anzeige im Fenster:**
+- Beim Start wird die Statusdatei gelesen und mit ihrem Zeitpunkt angezeigt („Stand vom …“).
+- Über der Liste eine Reihe Knöpfe, je Zustand einer mit Anzahl („Konflikte 3“, „Fehler 12“,
+  „Synchron 180.233“ …), dazu „Alle“. Ein Klick filtert. Dazu ein Suchfeld für Tag und Name.
+- Sortierung: Probleme zuerst (Konflikt, Fehler, gelöscht, Dubletten, wird geprüft), dann was
+  noch zu tun ist (hoch- und herunterzuladen), dann synchron; innerhalb nach Tag und Name.
+- Bleibt mit Hunderttausenden Zeilen flüssig: nur sichtbare Zeilen zeichnen, Zählungen und
+  Filter nur bei Änderung neu berechnen.
+- Später: die gefilterte Liste als CSV exportieren.
 
 ## Änderungen und Konflikte
 
@@ -129,6 +163,9 @@ heruntergeladen und eine auf dem Server gelöschte sofort wieder hochgeladen.
   selbst (der soll ein ganz normaler Ordner bleiben): je Datei Tag, Titel, Server-ID, Größe,
   Änderungszeit, Hash und Stand des Servers beim letzten Abgleich. Geht sie verloren, folgt
   daraus nur ein erneuter Vergleich, nie ein Löschen.
+- **Statusdatei pro Root** unter `~/.local/state/ente-locker-sync/<root-id>-status.csv`
+  (siehe „Statusdatei“).
+- **Alte lokale Fassungen** unter `~/.local/share/ente-locker-sync/versionen/`.
 
 ### Was Ente dafür schon bietet
 
@@ -153,12 +190,16 @@ heruntergeladen und eine auf dem Server gelöschte sofort wieder hochgeladen.
    Hash prüfen; Test, wie eine geänderte Datei auf dem Server ersetzt werden kann.
 3. **Zustand und Abgleich:** Zustandsdatei, ein Plan (was würde passieren) getrennt von der
    Ausführung, die Tabelle oben für einen Root.
-4. **Einstellungen und Konten:** Datenmodell mit Konto und Root, Umzug der alten Einstellungen,
+4. **Statusdatei:** Sync-Stand als CSV wie unter „Statusdatei“ beschrieben, aus Fenster und
+   Kommandozeile gleich; Fenster zeigt beim Start den letzten Stand.
+5. **Auswertung und Massentauglichkeit:** Filterknöpfe und Sortierung der Statusliste, flüssig
+   bei 200.000 Zeilen; Massentest mit 200.000 Dateien.
+6. **Einstellungen und Konten:** Datenmodell mit Konto und Root, Umzug der alten Einstellungen,
    mehrere Konten und Sitzungen in der Oberfläche, Regeln „ein Konto, ein Root“.
-5. **Tag-Auswahl** pro Konto, in beiden Richtungen wirksam.
-6. **Bestätigungen und Fortschritt:** Zusammenfassung vor dem ersten Herunterladen,
+7. **Tag-Auswahl** pro Konto, in beiden Richtungen wirksam.
+8. **Bestätigungen und Fortschritt:** Zusammenfassung vor dem ersten Herunterladen,
    Konflikt-Anzeige, Kommandozeile auf Mehrkonto angepasst.
-7. **Hintergrunddienst und Symbol** im Systemabschnitt.
+9. **Hintergrunddienst und Symbol** im Systemabschnitt.
 
 ## Nicht Teil des Ziels
 

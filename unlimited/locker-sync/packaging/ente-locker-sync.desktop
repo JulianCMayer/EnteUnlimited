@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Locker-Sync
+GenericName=Ordner-Abgleich mit Ente Locker
+Comment=Gleicht einen Ordner mit Ente Locker ab
+Exec=ente-locker-sync-gui
+Icon=ente-locker-sync
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=Ente;Locker;Sync;Abgleich;Cloud;
+StartupNotify=true
+StartupWMClass=ente-locker-sync

@@ -17,6 +17,7 @@ use ente_core::{
 use md5::{Digest as _, Md5};
 use sha2::Sha256;
 
+use crate::net::Logged;
 use crate::remote::{HASH_FIELD, RemoteFile};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -76,35 +77,44 @@ pub async fn create_collection(session: &Session, name: &str, kind: &str) -> Res
             "nameDecryptionNonce": b64::encode(name_box.nonce.as_bytes()),
             "type": kind,
         }))
-        .send()
+        .logged("POST /collections")
         .await?
-        .error_for_status()?
         .json()
         .await?;
     Ok((response.collection.id, key))
 }
 
-async fn put_object(session: &Session, url: &str, data: Vec<u8>, md5: &str) -> Result<Option<String>> {
-    put(session, url, data, md5, true).await
+async fn put_object(url: &str, data: Vec<u8>, md5: &str, attempt: (u32, u32)) -> Result<Option<String>> {
+    put("PUT objekt", url, data, md5, true, attempt).await
 }
 
 /// PUT an eine vom Server signierte Adresse. Teile eines mehrteiligen Uploads werden wie in
 /// der Web-App ohne `Content-Type` gesendet (die Signatur deckt nur `Content-MD5` ab).
 async fn put(
-    session: &Session,
+    what: &'static str,
     url: &str,
     data: Vec<u8>,
     md5: &str,
     with_content_type: bool,
+    attempt: (u32, u32),
 ) -> Result<Option<String>> {
-    let _ = session;
     let mut request = crate::transfer::client().put(url).header("Content-MD5", md5);
     if with_content_type {
         request = request.header("Content-Type", "application/octet-stream");
     }
-    let response = request
-        .body(data)
-        .send()
+    // Als Strom in 64-KiB-Stücken senden, damit der Fortschritt mitgezählt werden kann. Die
+    // Länge steht im Kopf, damit der Speicher keinen Teil-Upload (chunked) bekommt.
+    let length = data.len();
+    let pieces: Vec<bytes::Bytes> = data.chunks(64 * 1024).map(bytes::Bytes::copy_from_slice).collect();
+    let stream = futures_util::stream::iter(pieces.into_iter().map(|piece| {
+        if crate::progress::cancelled() {
+            return Err(std::io::Error::other(crate::progress::CANCELLED));
+        }
+        crate::progress::transfer_add(piece.len() as u64);
+        Ok::<_, std::io::Error>(piece)
+    }));
+    let request = request.header(reqwest::header::CONTENT_LENGTH, length).body(reqwest::Body::wrap_stream(stream));
+    let response = crate::net::storage(what, url, length as u64, attempt, request)
         .await
         .map_err(|e| anyhow::anyhow!("Verbindung zum Speicher fehlgeschlagen: {}", e.without_url()))?;
     let status = response.status();
@@ -121,25 +131,29 @@ async fn put(
 async fn upload_single(session: &Session, data: Vec<u8>) -> Result<String> {
     let md5 = md5_b64(&data);
     let mut last = None;
-    for _ in 0..3 {
+    for n in 1..=3u32 {
+        ensure!(!crate::progress::cancelled(), crate::progress::CANCELLED);
         let attempt = async {
             let url: UploadUrl = session
                 .api
                 .post("/files/upload-url")
                 .query(&[("ts", chrono_free_ts())])
                 .json(&json!({ "contentLength": data.len(), "contentMD5": md5 }))
-                .send()
+                .logged("POST /files/upload-url")
                 .await?
-                .error_for_status()?
                 .json()
                 .await?;
-            put_object(session, &url.url, data.clone(), &md5).await?;
+            crate::progress::transfer_start(crate::progress::Direction::Up, data.len() as u64);
+            put_object(&url.url, data.clone(), &md5, (n, 3)).await?;
             anyhow::Ok(url.object_key)
         }
         .await;
         match attempt {
             Ok(key) => return Ok(key),
-            Err(error) => last = Some(error),
+            Err(error) => {
+                tracing::warn!("Upload-Versuch {n}/3 fehlgeschlagen: {error:#}");
+                last = Some(error);
+            }
         }
     }
     Err(last.unwrap()).context("Upload zum Speicher fehlgeschlagen")
@@ -171,6 +185,8 @@ async fn upload_file_body(session: &Session, path: &Path, file_key: &Key) -> Res
     let mut hasher = Sha256::new();
 
     let mut read_chunk = |index: usize| -> Result<Vec<u8>> {
+        // Anhalten auch während des Verschlüsselns (große Dateien brauchen dafür eine Weile).
+        ensure!(!crate::progress::cancelled(), crate::progress::CANCELLED);
         let start = index * CHUNK;
         let end = (start + CHUNK).min(length);
         let mut plain = vec![0u8; end - start];
@@ -217,28 +233,35 @@ async fn upload_file_body(session: &Session, path: &Path, file_key: &Key) -> Res
             "partLength": part_lengths[0],
             "partMd5s": part_md5s,
         }))
-        .send()
+        .logged("POST /files/multipart-upload-url")
         .await?
-        .error_for_status()?
         .json()
         .await?;
     ensure!(urls.part_urls.len() >= part_lengths.len(), "Server lieferte zu wenige Upload-Adressen");
 
     spool.seek(SeekFrom::Start(0))?;
     let mut parts_xml = Vec::new();
+    crate::progress::transfer_start(crate::progress::Direction::Up, size as u64);
     for (index, part_length) in part_lengths.iter().enumerate() {
         let mut part = vec![0u8; *part_length];
         spool.read_exact(&mut part)?;
         let mut etag = None;
         let mut last_error = None;
-        for _ in 0..3 {
-            match put(session, &urls.part_urls[index], part.clone(), &part_md5s[index], false).await {
+        for n in 1..=3u32 {
+            ensure!(!crate::progress::cancelled(), crate::progress::CANCELLED);
+            match put("PUT teil", &urls.part_urls[index], part.clone(), &part_md5s[index], false, (n, 3)).await {
                 Ok(Some(tag)) => {
                     etag = Some(tag);
                     break;
                 }
-                Ok(None) => last_error = Some(anyhow::anyhow!("Speicher lieferte kein ETag")),
-                Err(error) => last_error = Some(error),
+                Ok(None) => {
+                    tracing::warn!("Teil {} Versuch {n}/3: Speicher lieferte kein ETag", index + 1);
+                    last_error = Some(anyhow::anyhow!("Speicher lieferte kein ETag"));
+                }
+                Err(error) => {
+                    tracing::warn!("Teil {} Versuch {n}/3 fehlgeschlagen: {error:#}", index + 1);
+                    last_error = Some(error);
+                }
             }
         }
         if etag.is_none()
@@ -250,11 +273,11 @@ async fn upload_file_body(session: &Session, path: &Path, file_key: &Key) -> Res
         parts_xml.push(format!("<Part><PartNumber>{}</PartNumber><ETag>{etag}</ETag></Part>", index + 1));
     }
     let body = format!("<CompleteMultipartUpload>\n{}\n</CompleteMultipartUpload>", parts_xml.join("\n"));
-    let response = crate::transfer::client()
+    let request = crate::transfer::client()
         .post(&urls.complete_url)
         .header("Content-Type", "text/xml")
-        .body(body.into_bytes())
-        .send()
+        .body(body.into_bytes());
+    let response = crate::net::storage("POST abschluss", &urls.complete_url, 0, (1, 1), request)
         .await
         .map_err(|e| anyhow::anyhow!("Verbindung zum Speicher fehlgeschlagen: {}", e.without_url()))?;
     if !response.status().is_success() {
@@ -347,9 +370,8 @@ pub async fn upload_file(
                 "header": b64::encode(pub_magic.decryption_header.as_bytes()),
             },
         }))
-        .send()
+        .logged("POST /files")
         .await?
-        .error_for_status()?
         .json()
         .await?;
     if created.id <= 0 {
@@ -395,9 +417,8 @@ pub async fn replace_file(session: &Session, path: &Path, remote: &RemoteFile) -
                 "decryptionHeader": b64::encode(metadata.decryption_header.as_bytes()),
             },
         }))
-        .send()
-        .await?
-        .error_for_status()
+        .logged("PUT /files/update")
+        .await
         .context("Server hat das Ersetzen abgelehnt")?;
 
     // Hash nachtragen (wie die Web-App beim Umbenennen: bestehende Felder übernehmen).
@@ -424,9 +445,8 @@ pub async fn replace_file(session: &Session, path: &Path, remote: &RemoteFile) -
                 },
             }],
         }))
-        .send()
-        .await?
-        .error_for_status()
+        .logged("PUT /files/public-magic-metadata")
+        .await
         .context("Inhalt ersetzt, aber Hash nicht gespeichert (wird beim nächsten Abgleich wiederholt)")?;
     Ok(body.sha256)
 }

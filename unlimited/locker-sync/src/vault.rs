@@ -71,6 +71,10 @@ impl Login {
     pub fn session(&self) -> &Session {
         &self.session
     }
+
+    pub fn into_session(self) -> Session {
+        self.session
+    }
 }
 
 fn cli_home() -> Result<PathBuf> {

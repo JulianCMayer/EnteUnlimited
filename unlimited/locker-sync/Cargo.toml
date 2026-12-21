@@ -3,7 +3,11 @@ name = "ente-locker-sync"
 version = "0.1.0"
 edition = "2024"
 publish = false
-description = "Schlanker Ordner-Sync für Ente Locker (nutzt die Ente-Crates und das Login der Ente-CLI)"
+description = "Ordner-Sync für Ente Locker auf Linux (Fenster und Kommandozeile)"
+# Vorläufig (RELEASE-PLAN.md, Entscheidung 6): wie die eingebundenen Ente-Crates.
+license = "AGPL-3.0-only"
+repository = "https://github.com/JulianCMayer/EnteUnlimited"
+homepage = "https://juliancmayer.github.io/EnteUnlimited/"
 
 [lib]
 name = "ente_locker_sync"
@@ -24,16 +28,62 @@ dirs = "7"
 keyring = { version = "3.6.3", default-features = false, features = ["linux-native", "async-secret-service", "tokio", "crypto-rust"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 ente-core = { path = "../../rust/crates/core" }
 ente-accounts = { path = "../../rust/crates/accounts" }
 ente-locker = { path = "../../rust/crates/locker" }
 md-5 = "0.10"
 tempfile = "3"
 ente-collections = { path = "../../rust/crates/collections" }
-eframe = "0.38.1"
+# `glow` (OpenGL) zusätzlich zu wgpu: Standard ist glow, wgpu nur als Rückfall (RELEASE-PLAN.md, Entscheidung 5).
+eframe = { version = "0.38.1", features = ["glow"] }
 rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
 sha2 = "0.10"
 hex = "0.4.3"
 futures-util = "0.3.34"
 reqwest = { version = "0.12.28", default-features = false, features = ["http2", "rustls-tls-native-roots", "rustls-tls-webpki-roots", "stream"] }
+bytes = "1"
+tracing = "0.1.45"
+tracing-log = "0.2.0"
+libc = "0.2.192"
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "registry", "env-filter", "std"] }
+regex = "1.13.2"
+zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
+log = "0.4"
+ksni = "0.3.9"
+notify = { version = "9", default-features = false }
+png = "0.18"
+
+# Lesbare Backtraces im Log (LOG-PLAN.md, Entscheidung 7): Zeilentabellen, keine volle Debug-Info.
+[profile.release]
+debug = "line-tables-only"
+
+# Installationspaket: `packaging/build-deb.sh` (trennt Debug-Infos ab, ruft `cargo deb`). `$auto` ermittelt die
+# Bibliotheken samt glibc-Mindestversion aus dem Bau: auf Ubuntu 22.04 gebaut libc6 >= 2.35.
+[package.metadata.deb]
+name = "ente-locker-sync"
+maintainer = "EnteUnlimited <https://github.com/JulianCMayer/EnteUnlimited>"
+copyright = "EnteUnlimited; Ente-Crates: Ente Technologies, Inc. (AGPL-3.0)"
+license-file = ["../../LICENSE", "0"]
+section = "net"
+priority = "optional"
+extended-description = """\
+Gleicht einen Ordner auf diesem Rechner mit Ente Locker ab, in beide Richtungen.
+Für den eigenen Ente-Server https://api.enten.download vorbelegt.
+Enthält das Fenster (Menüeintrag „Locker-Sync“) und die Kommandozeile ente-locker-sync."""
+depends = "$auto, libxkbcommon0, libegl1 | libgl1"
+recommends = "gnome-keyring | kwalletmanager, xdg-desktop-portal, xdg-desktop-portal-xapp | xdg-desktop-portal-gtk"
+assets = [
+    ["target/paket/ente-locker-sync", "usr/bin/", "755"],
+    ["target/paket/ente-locker-sync-gui", "usr/bin/", "755"],
+    ["packaging/ente-locker-sync.desktop", "usr/share/applications/", "644"],
+    ["assets/icon.svg", "usr/share/icons/hicolor/scalable/apps/ente-locker-sync.svg", "644"],
+    ["assets/icon-16.png", "usr/share/icons/hicolor/16x16/apps/ente-locker-sync.png", "644"],
+    ["assets/icon-32.png", "usr/share/icons/hicolor/32x32/apps/ente-locker-sync.png", "644"],
+    ["assets/icon-48.png", "usr/share/icons/hicolor/48x48/apps/ente-locker-sync.png", "644"],
+    ["assets/icon-64.png", "usr/share/icons/hicolor/64x64/apps/ente-locker-sync.png", "644"],
+    ["assets/icon-128.png", "usr/share/icons/hicolor/128x128/apps/ente-locker-sync.png", "644"],
+    ["assets/icon-256.png", "usr/share/icons/hicolor/256x256/apps/ente-locker-sync.png", "644"],
+    ["assets/icon-512.png", "usr/share/icons/hicolor/512x512/apps/ente-locker-sync.png", "644"],
+    ["CHANGELOG.md", "usr/share/doc/ente-locker-sync/", "644"],
+]

@@ -18,11 +18,21 @@ use futures_util::StreamExt;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
+use crate::net::Logged;
 use crate::remote::RemoteFile;
 
 #[derive(Deserialize)]
 struct UrlResponse {
     url: String,
+}
+
+/// `.partial` entfernen; fehlt sie, ist das in Ordnung, alles andere steht im Log.
+fn remove_partial(partial: &Path) {
+    match fs::remove_file(partial) {
+        Ok(()) => tracing::debug!("{} entfernt", crate::logging::tilde(partial)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => tracing::warn!("{} nicht entfernbar: {error}", crate::logging::tilde(partial)),
+    }
 }
 
 fn partial_path(dest: &Path) -> Result<PathBuf> {
@@ -39,7 +49,7 @@ pub struct Fetched {
 impl Fetched {
     /// Verwirft den geladenen Inhalt.
     pub fn discard(self) {
-        let _ = fs::remove_file(&self.partial);
+        remove_partial(&self.partial);
     }
 
     /// Legt den Inhalt unter `dest` ab; eine bestehende Datei wird nie überschrieben.
@@ -65,21 +75,24 @@ pub async fn fetch(session: &Session, file: &RemoteFile, dest: &Path) -> Result<
     let mut attempt = 0;
     let sha256 = loop {
         attempt += 1;
-        let _ = fs::remove_file(&partial);
-        match fetch_into(session, file, &partial).await {
+        remove_partial(&partial);
+        match fetch_into(session, file, &partial, attempt).await {
             Ok(sha256) => break sha256,
-            Err(error) if attempt < 3 => {
-                eprintln!("Download-Versuch {attempt} fehlgeschlagen, neuer Versuch: {error:#}");
+            Err(error) if attempt < 3 && !crate::progress::cancelled() => {
+                tracing::warn!(server_id = file.id, "Download-Versuch {attempt}/3 fehlgeschlagen, neuer Versuch: {error:#}");
             }
             Err(error) => {
-                let _ = fs::remove_file(&partial);
+                remove_partial(&partial);
                 return Err(error.context(format!("nach {attempt} Versuchen")));
             }
         }
     };
     if let Some(ms) = file.modification_ms.filter(|ms| *ms > 0) {
         let time = UNIX_EPOCH + Duration::from_millis(ms as u64);
-        let _ = File::options().write(true).open(&partial).and_then(|f| f.set_modified(time));
+        if let Err(error) = File::options().write(true).open(&partial).and_then(|f| f.set_modified(time)) {
+            // Folge: die Datei gilt beim nächsten Lauf als geändert und wird neu gehasht.
+            tracing::warn!("Änderungszeit für {} nicht gesetzt: {error}", crate::logging::tilde(&partial));
+        }
     }
     Ok(Fetched { partial, sha256 })
 }
@@ -106,19 +119,17 @@ pub async fn download(
     Ok(sha256)
 }
 
-async fn fetch_into(session: &Session, file: &RemoteFile, partial: &Path) -> Result<String> {
+async fn fetch_into(session: &Session, file: &RemoteFile, partial: &Path, attempt: u32) -> Result<String> {
     let url: UrlResponse = session
         .api
         .get(&format!("/files/download/v3/{}", file.id))
-        .send()
+        .logged("GET /files/download/v3/{id}")
         .await?
-        .error_for_status()?
         .json()
         .await
         .context("Download-Adresse nicht erhalten")?;
-    let response = crate::transfer::client()
-        .get(&url.url)
-        .send()
+    let started = std::time::Instant::now();
+    let response = crate::net::storage("GET objekt", &url.url, 0, (attempt, 3), crate::transfer::client().get(&url.url))
         .await
         .and_then(|r| r.error_for_status())
         .map_err(|e| anyhow::anyhow!("Download vom Speicher fehlgeschlagen: {}", e.without_url()))?;
@@ -140,9 +151,15 @@ async fn fetch_into(session: &Session, file: &RemoteFile, partial: &Path) -> Res
         Ok(is_final)
     };
 
+    let total = response.content_length().or(file.size).unwrap_or(0);
+    crate::progress::transfer_start(crate::progress::Direction::Down, total);
     let mut body = response.bytes_stream();
+    let mut received: u64 = 0;
     while let Some(bytes) = body.next().await {
+        ensure!(!crate::progress::cancelled(), crate::progress::CANCELLED);
         let bytes = bytes.map_err(|e| anyhow::anyhow!("Download abgebrochen: {}", e.without_url()))?;
+        crate::progress::transfer_add(bytes.len() as u64);
+        received += bytes.len() as u64;
         buffer.extend_from_slice(&bytes);
         while buffer.len() > stream::DECRYPTION_CHUNK_SIZE {
             ensure!(!seen_final, "Daten nach dem Ende des verschlüsselten Stroms");
@@ -158,5 +175,12 @@ async fn fetch_into(session: &Session, file: &RemoteFile, partial: &Path) -> Res
     ensure!(seen_final, "Download unvollständig (Ende des Stroms fehlt)");
     decryptor.finish().context("Download unvollständig")?;
     out.sync_all()?;
+    tracing::info!(
+        target: "ente_locker_sync::http",
+        "speicher GET objekt fertig server_id={} bytes={} dauer={}",
+        file.id,
+        crate::logging::human_bytes(received),
+        crate::logging::human_duration(started.elapsed())
+    );
     Ok(hex::encode(hasher.finalize()))
 }

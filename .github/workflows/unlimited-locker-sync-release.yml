@@ -1,0 +1,191 @@
+name: "Unlimited: Locker-Sync bauen und veröffentlichen"
+
+# Baut ente-locker-sync (Kommandozeile und Fenster) als .deb und tar.gz für x86_64.
+# - Bei Änderungen an unlimited/locker-sync/ oder rust/crates/: nur bauen und testen.
+# - Bei einem Tag locker-sync-v<version>: zusätzlich ein GitHub-Release anlegen.
+# - Von Hand (workflow_dispatch): bauen, Pakete als Artefakt zum Herunterladen, kein Release.
+# Gebaut wird in einem Ubuntu-22.04-Container (glibc 2.35), damit das Paket auf Linux Mint 21
+# und 22 läuft. Plan und Begründungen: unlimited/locker-sync/RELEASE-PLAN.md.
+# Keine Geheimnisse nötig; das Release legt GITHUB_TOKEN an.
+
+on:
+    push:
+        branches: [main]
+        tags: ["locker-sync-v*"]
+        paths:
+            - ".github/workflows/unlimited-locker-sync-release.yml"
+            - "unlimited/locker-sync/**"
+            - "rust/crates/**"
+            - "rust/Cargo.toml"
+    pull_request:
+        paths:
+            - ".github/workflows/unlimited-locker-sync-release.yml"
+            - "unlimited/locker-sync/**"
+            - "rust/crates/**"
+            - "rust/Cargo.toml"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: unlimited-locker-sync-${{ github.ref }}
+    cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+    # Gleiche Rust-Version wie beim lokalen Test (RELEASE-PLAN.md, Testnachweise).
+    RUST_VERSION: "1.100.1"
+    CARGO_DEB_VERSION: "3.8.0"
+    CARGO_HOME: /usr/local/cargo
+    RUSTUP_HOME: /usr/local/rustup
+    CARGO_TERM_COLOR: never
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        container: ubuntu:22.04
+        defaults:
+            run:
+                shell: bash
+                working-directory: unlimited/locker-sync
+        steps:
+            # Git vor dem Checkout, sonst lädt actions/checkout nur ein Archiv ohne .git und
+            # build.rs kann den Commit nicht in die Programmdatei schreiben.
+            - name: Systempakete
+              working-directory: /
+              run: |
+                  apt-get update
+                  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                      build-essential pkg-config ca-certificates curl git dpkg-dev binutils file
+
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  # Die Ente-Crates erben Einstellungen aus rust/Cargo.toml; mehr braucht der Bau nicht.
+                  # Dateien im obersten Ordner (LICENSE) holt der Cone-Modus immer mit.
+                  sparse-checkout: |
+                      rust
+                      unlimited/locker-sync
+
+            - name: Rust
+              working-directory: /
+              run: |
+                  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+                      | sh -s -- -y --profile minimal --default-toolchain "$RUST_VERSION" --no-modify-path
+                  echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
+
+            - name: Cache
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      /usr/local/cargo/registry
+                      /usr/local/cargo/git
+                      unlimited/locker-sync/target
+                  key: locker-sync-${{ env.RUST_VERSION }}-${{ hashFiles('unlimited/locker-sync/Cargo.lock') }}
+                  restore-keys: locker-sync-${{ env.RUST_VERSION }}-
+
+            - name: cargo-deb
+              run: cargo install cargo-deb --locked --version "$CARGO_DEB_VERSION"
+
+            - name: Testen
+              run: cargo test --locked --lib
+
+            - name: Bauen
+              run: cargo build --release --locked
+
+            - name: Prüfen (Version, glibc)
+              run: |
+                  version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+                  echo "VERSION=$version" >> "$GITHUB_ENV"
+                  ./target/release/ente-locker-sync --version
+                  ./target/release/ente-locker-sync-gui --version
+                  ./target/release/ente-locker-sync --version | grep -F " $version (Commit "
+                  ./target/release/ente-locker-sync-gui --version | grep -F " $version (Commit "
+                  if [[ "$GITHUB_REF" == refs/tags/locker-sync-v* ]]; then
+                      tag_version="${GITHUB_REF#refs/tags/locker-sync-v}"
+                      if [[ "$tag_version" != "$version" ]]; then
+                          echo "::error::Tag $tag_version passt nicht zu Cargo.toml $version"; exit 1
+                      fi
+                      if ! grep -qxF "## $version" CHANGELOG.md; then
+                          echo "::error::CHANGELOG.md hat keinen Abschnitt '## $version'"; exit 1
+                      fi
+                  fi
+                  for bin in ente-locker-sync ente-locker-sync-gui; do
+                      max=$(objdump -T "target/release/$bin" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1)
+                      echo "$bin braucht höchstens $max"
+                      if [[ "$(printf '%s\n' "$max" GLIBC_2.35 | sort -V | tail -1)" != GLIBC_2.35 ]]; then
+                          echo "::error::$bin braucht $max, Mint 21 hat nur GLIBC_2.35"; exit 1
+                      fi
+                  done
+                  ldd target/release/ente-locker-sync-gui
+
+            - name: Pakete
+              run: |
+                  # Gleiches Skript wie beim lokalen Bau: trennt die Zeilentabellen ab, baut das .deb.
+                  packaging/build-deb.sh --no-build
+                  deb="target/dist/ente-locker-sync_${VERSION}_amd64.deb"
+                  dpkg-deb --info "$deb"
+                  dpkg-deb --contents "$deb"
+                  # Fester Name für den Link .../releases/latest/download/ente-locker-sync_amd64.deb
+                  cp "$deb" target/dist/ente-locker-sync_amd64.deb
+                  tar_dir="ente-locker-sync-${VERSION}-x86_64-linux"
+                  mkdir -p "target/$tar_dir"
+                  cp target/paket/ente-locker-sync target/paket/ente-locker-sync-gui CHANGELOG.md \
+                      ../../LICENSE packaging/ente-locker-sync.desktop assets/icon-256.png "target/$tar_dir/"
+                  tar -C target -czf "target/dist/$tar_dir.tar.gz" "$tar_dir"
+                  echo "$VERSION" > target/dist/version.txt
+                  (cd target/dist && sha256sum -- *.deb *.tar.gz version.txt > SHA256SUMS && cat SHA256SUMS)
+                  # Release-Text: Abschnitt der Version aus dem Changelog.
+                  awk -v v="## $VERSION" '$0==v{on=1;next} on&&/^## /{exit} on' CHANGELOG.md > target/release-notes.md
+                  {
+                      echo
+                      echo "Gebaut aus Commit $GITHUB_SHA (Ubuntu 22.04, läuft auf Linux Mint 21 und 22)."
+                      echo "Installieren: ente-locker-sync_amd64.deb herunterladen und doppelt anklicken."
+                  } >> target/release-notes.md
+
+            - name: Artefakt
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: locker-sync-${{ env.VERSION }}
+                  path: |
+                      unlimited/locker-sync/target/dist/
+                      unlimited/locker-sync/target/release-notes.md
+                  retention-days: 14
+                  if-no-files-found: error
+
+    release:
+        if: startsWith(github.ref, 'refs/tags/locker-sync-v')
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            # Für den Herkunftsnachweis (siehe unten), sobald der Schritt aktiv ist:
+            # id-token: write
+            # attestations: write
+        steps:
+            - name: Artefakt holen
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  pattern: locker-sync-*
+                  merge-multiple: true
+                  path: out
+
+            # Herkunftsnachweis (RELEASE-PLAN.md, „Vertrauen und Sicherheit“). Vor dem Einschalten
+            # actions/attest-build-provenance auf einen Commit-Hash pinnen.
+            # - uses: actions/attest-build-provenance@<commit> # v<x>
+            #   with:
+            #       subject-path: out/dist/*
+
+            - name: Release anlegen
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ github.ref_name }}
+              run: |
+                  version="${TAG#locker-sync-v}"
+                  flags=()
+                  # Vorabversionen (z. B. 0.1.0-rc.1) werden nie zum „latest“-Download.
+                  if [[ "$version" == *-* ]]; then flags+=(--prerelease); else flags+=(--latest); fi
+                  gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+                      --title "Locker-Sync $version" --notes-file out/release-notes.md "${flags[@]}" \
+                      out/dist/*

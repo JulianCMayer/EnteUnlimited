@@ -1,4 +1,4 @@
-//! Eigenes Konto der App. Token und Schlüssel liegen im System-Schlüsselbund, nie im Klartext
+//! Konten der App (ein Schlüsselbund-Eintrag pro Konto-ID). Token und Schlüssel liegen im System-Schlüsselbund, nie im Klartext
 //! in einer Datei. Das Passwort wird nicht gespeichert.
 
 use anyhow::{Context, Result};
@@ -16,7 +16,8 @@ use serde::{Deserialize, Serialize};
 pub const USER_AGENT: &str = concat!("ente-locker-sync/", env!("CARGO_PKG_VERSION"));
 pub const LOCKER_PACKAGE: &str = "io.ente.locker";
 const KEYRING_SERVICE: &str = "ente-locker-sync";
-const KEYRING_USER: &str = "konto";
+/// Name des einzigen Eintrags vor den Mehrkonto-Einstellungen (v1).
+const LEGACY_USER: &str = "konto";
 
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Stored {
@@ -56,33 +57,55 @@ pub fn from_authenticated(
     })
 }
 
-fn entry() -> Result<keyring::Entry> {
-    keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER)
-        .context("Zugriff auf den System-Schlüsselbund nicht möglich")
+/// Schlüsselbund-Eintrag eines Kontos: Dienst `ente-locker-sync`, Name = zufällige Konto-ID.
+fn entry(id: &str) -> Result<keyring::Entry> {
+    anyhow::ensure!(!id.is_empty() && id != LEGACY_USER, "ungültige Konto-ID");
+    keyring::Entry::new(KEYRING_SERVICE, id).context("Zugriff auf den System-Schlüsselbund nicht möglich")
 }
 
-/// Blockierend: vom Aufrufer in `spawn_blocking` ausführen.
-pub fn save(stored: &Stored) -> Result<()> {
-    entry()?
-        .set_secret(&serde_json::to_vec(stored)?)
-        .context("Konto konnte nicht im Schlüsselbund gespeichert werden")
+fn legacy_entry() -> Result<keyring::Entry> {
+    keyring::Entry::new(KEYRING_SERVICE, LEGACY_USER).context("Zugriff auf den System-Schlüsselbund nicht möglich")
 }
 
-/// Blockierend: vom Aufrufer in `spawn_blocking` ausführen.
-pub fn load() -> Result<Option<Stored>> {
-    match entry()?.get_secret() {
+fn read(entry: keyring::Entry) -> Result<Option<Stored>> {
+    match entry.get_secret() {
         Ok(bytes) => Ok(Some(serde_json::from_slice(&bytes).context("Gespeichertes Konto unlesbar")?)),
         Err(keyring::Error::NoEntry) => Ok(None),
         Err(error) => Err(error).context("Schlüsselbund nicht lesbar"),
     }
 }
 
-/// Blockierend: vom Aufrufer in `spawn_blocking` ausführen.
-pub fn forget() -> Result<()> {
-    match entry()?.delete_credential() {
+fn delete(entry: keyring::Entry) -> Result<()> {
+    match entry.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(error) => Err(error).context("Konto konnte nicht entfernt werden"),
+        Err(error) => Err(error).context("Konto konnte nicht aus dem Schlüsselbund entfernt werden"),
     }
+}
+
+/// Blockierend: vom Aufrufer in `spawn_blocking` ausführen.
+pub fn save(id: &str, stored: &Stored) -> Result<()> {
+    entry(id)?
+        .set_secret(&serde_json::to_vec(stored)?)
+        .context("Konto konnte nicht im Schlüsselbund gespeichert werden")
+}
+
+/// Blockierend: vom Aufrufer in `spawn_blocking` ausführen.
+pub fn load(id: &str) -> Result<Option<Stored>> {
+    read(entry(id)?)
+}
+
+/// Blockierend: vom Aufrufer in `spawn_blocking` ausführen.
+pub fn forget(id: &str) -> Result<()> {
+    delete(entry(id)?)
+}
+
+/// Eintrag aus der Zeit mit nur einem Konto (Name `konto`); nur für den Umzug.
+pub fn load_legacy() -> Result<Option<Stored>> {
+    read(legacy_entry()?)
+}
+
+pub fn forget_legacy() -> Result<()> {
+    delete(legacy_entry()?)
 }
 
 pub async fn open_session(stored: &Stored) -> Result<Session> {
