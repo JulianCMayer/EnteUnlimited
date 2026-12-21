@@ -1,5 +1,0 @@
-# Geheimnisse und lokale Daten nie ins Repository
-.env
-caddy/web.caddy
-backups/
-test/.env
