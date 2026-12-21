@@ -48,6 +48,9 @@ if [[ -z "$user" || -z "$host" || "$user$host" == *"<"* ]]; then
 fi
 
 # Storage Box: SSH/rsync auf Port 23, Anmeldung per SSH-Schlüssel (README).
+# Die Foto-Sicherung (backup-fotos.sh) liegt im selben Ordner: ausnehmen,
+# sonst löscht --delete sie bei jedem Lauf (Fehler bis 21.12.2026).
 rsync -a --delete -e "ssh -p 23 -o BatchMode=yes" \
+    --exclude=/fotos/ --exclude=/fotos-geloescht/ \
     backups/ "$user@$host:$dir/"
 echo "Hochgeladen nach $host:$dir/"
