@@ -43,6 +43,24 @@ Postgres läuft nur im Docker-Netz auf dem Server, Port 5432 ist von außen durc
 
 Login-Daten im Sinne von Passwörtern gibt es keine: Ente nutzt SRP (`srp_auth`), der Server kennt das Passwort nie.
 
+## Rollen: Superadmin und Subadmin (Entwurf, 21.12.2026)
+
+Entschieden am 21.12.2026, **noch nicht auf dem Server eingerichtet**. Technik und Einrichtung: [`unlimited/server/admin-zugang/README.md`](../../unlimited/server/admin-zugang/README.md), Ablauf als Skill-Entwurf: [`../skills/subadmin-zugang/SKILL.md`](../skills/subadmin-zugang/SKILL.md).
+
+| | **Superadmin** | **Subadmin** |
+| --- | --- | --- |
+| Wer | Julian | von Julian bestätigte Personen und Claude-Sitzungen |
+| Zugang | SSH als root (`ssh ente`), Admin-Konto der Ente-CLI (`home-server`) | SSH als `ente-admin` mit eigenem Schlüssel; **nur** feste Befehle über einen Wrapper |
+| Darf | alles, inkl. `.env`, Datenbank, Löschen, Updates, Rechte vergeben | Kontingent setzen, Dienste starten/stoppen/neu starten, Logs und Bestätigungscodes lesen, Konten und Backup-Status ansehen |
+| Darf nicht | – | Shell, Root, Daten/Konten/Volumes löschen, `.env`, freies SQL, andere Admins einsetzen |
+| Entzug | – | Zeile in `authorized_keys` löschen (sofort) |
+
+Grundsätze: minimale Rechte, ein eigener Schlüssel pro Person und Gerät (nie der Schlüssel des privaten Kontos oder des Superadmins), privater Schlüssel verlässt das Gerät nie, Vergabe nur nach ausdrücklichem Ja des Superadmins, jeder Aufruf im Journal (`journalctl -t ente-admin`). Die Ente-CLI nutzt der Subadmin nur mit seinem eigenen Mitgliedskonto; Admin-Befehle der CLI bleiben beim Superadmin, das Kontingent setzt der Subadmin über den Wrapper.
+
+**Schlüssel für Claude-Sitzungen:** eigener ed25519-Schlüssel `ente-admin-claude-2026-12-21`, privater Teil im Projektordner (`/mnt/project-files/ssh/`), nie im Repo und nie im Chat. Der Projektordner ist auf dem Dateisystem nicht auf Rechte 600 beschränkbar; wer Zugriff auf das Projekt hat, kommt an den Schlüssel. Beim Verdacht: Zeile löschen, neuen Schlüssel erzeugen.
+
+**Aktive Subadmins:** noch keine (Server nicht eingerichtet).
+
 ## To-do Administration
 
 - [ ] **Datenbank auswerten** (Julian, Wunsch: Postgres kennenlernen, Erfahrung aus SAP HANA Cloud): Leserechte-Benutzer anlegen, SSH-Tunnel + DBeaver einrichten, erste Abfragen (Konten, Speicher pro Konto, Dateien pro App, Wachstum über Zeit). Erste Hilfe: Skill `.claude/skills/datenbank-abfrage/SKILL.md` (nur lesend per SSH und psql, E-Mails über die CLI zugeordnet).
@@ -51,3 +69,4 @@ Login-Daten im Sinne von Passwörtern gibt es keine: Ente nutzt SRP (`srp_auth`)
 - [x] Zweites Konto zum Üben: Julians Nutzerkonto (ID 1580559962386439), Kontingent mit `set-quota.sh … 1` auf 100 GB gesetzt, später auf 300 GB (3 €) erhöht (20.12.2026). Erstes Mitglied: ID 1580559962386440, 500 GB (5 €).
 - [ ] Registrierung hart schließen (`ENTE_INTERNAL_DISABLE_REGISTRATION=true`) erst beim 25. Konto oder bei vielen fremden Code-Anfragen im Log. Bis dahin bleibt sie offen (Entscheidung 20.12.2026, siehe `01-…`).
 - [x] Admin-Konto (ID 1580559962386438) nur für Verwaltung: Kontingent 1 MB (20.12.2026). Genau 0 lehnt die CLI ab (`size must be positive`).
+- [ ] **Subadmin-Zugang einrichten** (Entwurf 21.12.2026): Benutzer `ente-admin`, Wrapper und sudo-Regel auf dem Server installieren, Prüfungen aus `unlimited/server/admin-zugang/README.md` durchspielen, Claude-Schlüssel eintragen, danach Skill `subadmin-zugang` fertigstellen.

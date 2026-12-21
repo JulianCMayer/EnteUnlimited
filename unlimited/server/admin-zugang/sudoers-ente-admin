@@ -1,0 +1,6 @@
+# /etc/sudoers.d/ente-admin  (Modus 0440, Besitzer root; mit "visudo -c" prüfen)
+# Der Benutzer ente-admin darf genau ein Programm als root starten, ohne Argumente.
+# Der gewünschte Befehl reist in SSH_ORIGINAL_COMMAND mit.
+Defaults:ente-admin env_keep += "SSH_ORIGINAL_COMMAND SSH_CLIENT"
+Defaults:ente-admin !requiretty
+ente-admin ALL=(root) NOPASSWD: /usr/local/sbin/ente-admin ""

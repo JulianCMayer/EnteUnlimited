@@ -15,6 +15,7 @@
 ## Administration
 
 - **Datenbank auswerten** (Julian, Postgres kennenlernen): siehe [10-administration.md](10-administration.md#to-do-administration).
+- **Subadmin-Zugang einrichten** (Entwurf liegt vor, Server noch nicht eingerichtet): siehe [10-administration.md](10-administration.md#rollen-superadmin-und-subadmin-entwurf-21122026).
 
 ## Weitere Punkte
 

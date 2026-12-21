@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Admin-Wrapper für den eingeschränkten SSH-Schlüssel "ente-admin".
+#
+# Installiert als /usr/local/sbin/ente-admin (Besitzer root, Modus 755).
+# Aufgerufen per authorized_keys (command="sudo -n /usr/local/sbin/ente-admin"),
+# der gewünschte Befehl kommt aus $SSH_ORIGINAL_COMMAND. Alles, was nicht in
+# der Liste unten steht, wird abgelehnt. Es gibt keine Shell, kein eval und
+# nichts, was Daten oder Volumes löscht.
+#
+# Anleitung und Konzept: unlimited/server/admin-zugang/README.md
+set -euo pipefail
+
+SERVER_DIR="/opt/EnteUnlimited/unlimited/server"
+GB_BYTES=$((1024 * 1024 * 1024))   # wie die Ente-CLI: 1 GB = 1024^3 Byte
+SERVICES_RE='^(museum|postgres|caddy|web)$'
+
+cd "$SERVER_DIR"
+compose() { docker compose --profile web "$@"; }
+psql_ro() { # nur lesen
+    compose exec -T postgres psql -U ente -d ente_db -v ON_ERROR_STOP=1 -X -P pager=off \
+        -c "set default_transaction_read_only = on" "$@"
+}
+fehler() { echo "ente-admin: $*" >&2; exit 2; }
+
+# Protokoll: wer wann was (landet im Journal, abfragbar mit "journalctl -t ente-admin")
+logger -t ente-admin "client=${SSH_CLIENT:-?} befehl=${SSH_ORIGINAL_COMMAND:-<leer>}"
+
+read -r -a arg <<<"${SSH_ORIGINAL_COMMAND:-}"
+verb="${arg[0]:-hilfe}"
+
+case "$verb" in
+hilfe)
+    cat <<'TXT'
+Befehle (ssh ente-admin <befehl>):
+  status                        Container, Platz, letzte Backups
+  konten                        Konten mit ID, Kontingent, Belegung (ohne E-Mail)
+  logs <dienst> [zeilen]        Log lesen (museum|postgres|caddy|web, höchstens 1000 Zeilen)
+  codes [minuten]               Bestätigungscodes der letzten Minuten (Standard 15)
+  quota <konto-id> <euro>       Kontingent setzen: 1 € = 100 GB (Grundbeitrag zählt nicht)
+  start|stop|restart <dienst>   Dienst museum|postgres|caddy|web (kein "alle", kein "down")
+  backup-status                 Protokolle der nächtlichen Sicherungen
+Nicht enthalten, bewusst: Löschen von Konten, Dateien, Volumes, Datenbank.
+TXT
+    ;;
+
+status)
+    compose ps
+    echo; df -h / | tail -n 2
+    for f in /var/log/ente-backup.log /var/log/ente-backup-fotos.log; do
+        echo "Backup-Log $f, zuletzt geändert: $(date -r "$f" '+%F %T %Z' 2>/dev/null || echo fehlt)"
+    done
+    ;;
+
+konten)
+    psql_ro -c "select us.user_id,
+        to_timestamp(us.creation_time/1000000)::date as seit,
+        pg_size_pretty(s.storage) as kontingent,
+        pg_size_pretty(coalesce(u.storage_consumed,0)) as belegt
+      from users us
+      left join subscriptions s using (user_id)
+      left join usage u using (user_id)
+      order by us.creation_time"
+    ;;
+
+logs)
+    svc="${arg[1]:-}"; n="${arg[2]:-200}"
+    [[ "$svc" =~ $SERVICES_RE ]] || fehler "Dienst muss museum, postgres, caddy oder web sein"
+    [[ "$n" =~ ^[0-9]{1,4}$ ]] && (( n >= 1 && n <= 1000 )) || fehler "Zeilen: 1 bis 1000"
+    compose logs --no-color --tail "$n" "$svc"
+    ;;
+
+codes)
+    min="${arg[1]:-15}"
+    [[ "$min" =~ ^[0-9]{1,4}$ ]] && (( min >= 1 && min <= 1440 )) || fehler "Minuten: 1 bis 1440"
+    compose logs --no-color --since "${min}m" museum | grep "Verification code" || echo "keine Codes in den letzten ${min} Minuten"
+    ;;
+
+quota)
+    id="${arg[1]:-}"; euro="${arg[2]:-}"
+    [[ "$id" =~ ^[0-9]{1,19}$ ]] || fehler "Konto-ID: nur Ziffern (siehe: konten)"
+    [[ "$euro" =~ ^[0-9]{1,4}$ ]] && (( euro >= 1 && euro <= 1000 )) || fehler "Euro: ganze Zahl 1 bis 1000"
+    (( id != 1580559962386438 )) || fehler "Das Admin-Konto bleibt bei 1 MB (bewusst gesperrt)"
+    bytes=$(( euro * 100 * GB_BYTES ))
+    # Nur diese eine Spalte einer vorhandenen Zeile; vorher/nachher werden gezeigt.
+    compose exec -T postgres psql -U ente -d ente_db -v ON_ERROR_STOP=1 -X -P pager=off <<SQL
+select user_id, pg_size_pretty(storage) as vorher from subscriptions where user_id = $id;
+update subscriptions set storage = $bytes where user_id = $id;
+select user_id, pg_size_pretty(storage) as nachher from subscriptions where user_id = $id;
+SQL
+    ;;
+
+start|stop|restart)
+    svc="${arg[1]:-}"
+    [[ "$svc" =~ $SERVICES_RE ]] || fehler "Dienst muss museum, postgres, caddy oder web sein"
+    [[ -z "${arg[2]:-}" ]] || fehler "zu viele Argumente"
+    compose "$verb" "$svc"
+    compose ps "$svc"
+    ;;
+
+backup-status)
+    for f in /var/log/ente-backup.log /var/log/ente-backup-fotos.log; do
+        echo "== $f"; tail -n 8 "$f" 2>/dev/null || echo "(Datei fehlt)"
+    done
+    ;;
+
+*)
+    fehler "unbekannter Befehl '$verb' (ssh ente-admin hilfe)"
+    ;;
+esac
