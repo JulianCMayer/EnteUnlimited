@@ -22,6 +22,10 @@ Rechner können mehrere Personen mit je eigenem Konto und eigenem Ordner eingeri
    (höchstens als Zahl: „12 Einträge werden nicht synchronisiert“).
 5. **Nichts geht heimlich verloren.** Es wird nie etwas automatisch gelöscht. Wird eine Datei
    überschrieben, bleibt die alte Fassung erhalten und es steht im Protokoll.
+6. **Sammlungstyp statt Name.** `Uncategorized` wird immer am Sammlungstyp `uncategorized`
+   erkannt, nie am Namen (der kann je Sprache anders sein).
+7. **Leer bleibt leer.** Locker kennt keinen Tag ohne Datei: Ein leerer lokaler Ordner erzeugt
+   nichts auf dem Server, und ein Server-Tag ohne Dateien legt lokal keinen Ordner an.
 
 ## Was die App kann
 
@@ -60,15 +64,45 @@ gemeinsamen Stand (Zustandsdatei) verglichen:
 | neu | fehlt | hochladen |
 | fehlt | neu | herunterladen (nur wenn Herunterladen an ist) |
 | gleich | gleich | nichts |
-| geändert | unverändert | auf den Server aktualisieren, alte Serverfassung bleibt erhalten |
-| unverändert | geändert | lokal aktualisieren, alte lokale Fassung bleibt als Kopie |
-| geändert | geändert | **Konflikt**: beide Fassungen bleiben, die andere als `Name (Konflikt 2026-12-21).ext` |
-| gelöscht | vorhanden | **bleibt**: nichts wird gelöscht, die Datei erscheint als „nur Server“ |
-| vorhanden | gelöscht | **bleibt**: nichts wird gelöscht, die Datei erscheint als „nur lokal“ |
+| geändert | unverändert | auf den Server aktualisieren; alte Serverfassung nach Regel „Serverfassungen“ unten |
+| unverändert | geändert | lokal aktualisieren; alte lokale Fassung wandert in den Versionsordner (siehe unten) |
+| geändert | geändert | **Konflikt**: beide Fassungen bleiben, die andere als `Name (Konflikt 2026-12-21).ext` **im Root** (wird bewusst mit hochgeladen) |
+| gelöscht | vorhanden | Zustand sagt „war synchron“: **gelöscht auf Seite lokal**, siehe unten |
+| vorhanden | gelöscht | Zustand sagt „war synchron“: **gelöscht auf Seite Server**, siehe unten |
 
-Ohne bekannten gemeinsamen Stand (zum Beispiel nach dem Wiederanschließen eines Kontos) gilt
-„beide geändert“, solange die Hashes nicht übereinstimmen. Es wird nie automatisch entschieden,
-welche Fassung gewinnt.
+Ohne bekannten gemeinsamen Stand (zum Beispiel nach dem Wiederanschließen eines Kontos oder auf
+einem neuen Rechner) gilt „beide geändert“, solange die Hashes nicht übereinstimmen; fehlt eine
+Seite ganz, ist es „nur Server“ bzw. „nur lokal“. Es wird nie automatisch entschieden, welche
+Fassung gewinnt.
+
+### Löschen ohne Wiederauferstehung
+
+Sagt der Zustand „war synchron“ und fehlt die Datei jetzt auf einer Seite, gilt sie als
+„gelöscht auf Seite X“. Sie wird weder geladen noch hochgeladen, nur angezeigt; der Nutzer kann
+sie per Klick wiederherstellen. Sonst würde eine lokal gelöschte Datei sofort wieder
+heruntergeladen und eine auf dem Server gelöschte sofort wieder hochgeladen.
+
+### Alte Fassungen
+
+- **Lokal:** Die alte Fassung wird nie im Root abgelegt (sonst würde sie als neue Datei
+  hochgeladen), sondern außerhalb: `~/.local/share/ente-locker-sync/versionen/<konto>/…`, mit
+  Hinweis im Protokoll. Konflikt-Kopien dagegen liegen bewusst im Root.
+- **Server:** `PUT /files/update` ersetzt die Datei und löscht die alten Objekte; die alte
+  Serverfassung wäre danach weg. Entscheidung offen (siehe „Offene Punkte“); bis dahin gilt die
+  Vorsicht-Variante: alte Datei per `editedName` in `Name (Fassung 2026-12-20).ext` umbenennen
+  und die neue als neue Datei hochladen. Das kostet Kontingent und erzeugt Einträge.
+
+### Besondere Fälle
+
+- **Doppelte Titel auf dem Server** (gleicher Tag, gleicher Titel): lokal `Name (2).ext`, die
+  Zuordnung läuft über die Server-ID im Zustand. Ein Push mit einem Titel, der auf dem Server
+  doppelt vorkommt, wird nicht automatisch aufgelöst, sondern angezeigt.
+- **Pfadsicherheit:** Titel und Tag-Namen vom Server können `/`, `..` oder lokal nicht erlaubte
+  Zeichen enthalten. Beim Herunterladen wird bereinigt und geprüft, dass das Ziel im Root bleibt.
+  Der echte Titel bleibt im Zustand.
+- **Eine Datei in mehreren Tags** (Locker erlaubt das): lokal eine Kopie pro Tag, im Zustand über
+  dieselbe Datei-ID verknüpft. Wird eine Kopie geändert und die andere weicht ab, ist das ein
+  Konflikt.
 
 ## Technik
 
@@ -101,8 +135,10 @@ welche Fassung gewinnt.
 - Der Server kennt `GET /files/download/v3/{id}` (Download) und `PUT /files/update` (Datei
   ersetzen). Die Rust-Crates haben dafür noch keine Funktionen; der Download folgt dem Ablauf
   der Locker-Web-App (`download.ts`), das Hochladen dem bestehenden `upload.rs`.
-- Offen: Ob eine geänderte Datei am selben Datei-ID ersetzt werden kann oder als neue Datei
-  hochgeladen werden muss (und die alte in den Papierkorb kommt), klärt ein früher Test.
+- `PUT /files/update` ersetzt eine Datei unter derselben ID (geprüft in `server/pkg/controller/file.go`),
+  löscht dabei aber die alten Objekte. Eine alte Serverfassung bleibt so nicht erhalten.
+- Die Locker-Web-App behält beim Umbenennen bestehende Felder der öffentlichen Magic-Metadaten
+  (`items.ts`), unser Hash überlebt also Web-Bearbeitungen. Die Handy-App ist nicht geprüft.
 
 ## Meilensteine
 
@@ -124,7 +160,19 @@ welche Fassung gewinnt.
 Kein Windows und kein Mac. Kein Teilen und keine Versionsverwaltung über die Konflikt-Kopien
 hinaus. Keine Fotos (die laufen über Ente Photos). Keine Notizen und Zugangsdaten.
 
+## Grenzen und Risiken
+
+- Fest 10 GB pro Einzeldatei. Die Locker-Handy-App sperrt Uploads ab 1000 Dateien pro Konto
+  (siehe `../GOVERNANCE.md`); große Roots können Handy-Nutzer dort aussperren. Größere Mengen
+  gehen nur über die Web-App oder diese App.
+- Der Hash im Metadatenfeld ist ein eigenes Feld; die Handy-App könnte es beim Bearbeiten
+  verwerfen. Dann wird die Datei einmal neu gehasht.
+
 ## Offene Punkte
+
+- **Alte Serverfassung bei Änderung (Nutzer entscheidet):** (a) ersetzen, alte Fassung ist
+  weg; (b) alte Datei umbenennen und neue hochladen (kostet Kontingent, nichts geht verloren,
+  Vorschlag); (c) nur lokale Sicherung, Serverfassung wird ersetzt.
 
 - **Löschen:** Ein lokal oder auf dem Server gelöschtes Dokument verschwindet zunächst nie auf
   der anderen Seite.
