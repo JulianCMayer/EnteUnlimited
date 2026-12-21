@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 80 760 410" role="img" aria-label="Eine sichere Cloud mit Schloss. Darin ein Aktenschrank „Locker“, eine Fotogalerie „Photos“ und ein Schlüssel „Auth“">
+  <title>Sichere Cloud mit Locker, Photos und Auth</title>
+  <defs>
+    <style>text{font-family:'Segoe UI',Helvetica,Arial,sans-serif;text-anchor:middle}</style>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C9CFF"/><stop offset="1" stop-color="#1F4FBF"/></linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE066"/><stop offset="1" stop-color="#F2A900"/></linearGradient>
+    <linearGradient id="slate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6F82A6"/><stop offset="1" stop-color="#3A4A6B"/></linearGradient>
+    <clipPath id="cc"><path id="cp" d="M170 470 A95 95 0 0 1 140 285 A125 125 0 0 1 375 175 A115 115 0 0 1 600 205 A110 110 0 0 1 650 470 Z"/></clipPath>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0B2060" flood-opacity=".3"/></filter>
+    <filter id="sh2" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0B2060" flood-opacity=".25"/></filter>
+  </defs>
+  <path d="M170 470 A95 95 0 0 1 140 285 A125 125 0 0 1 375 175 A115 115 0 0 1 600 205 A110 110 0 0 1 650 470 Z" fill="url(#cloud)"/>
+  <g clip-path="url(#cc)"><ellipse cx="400" cy="120" rx="360" ry="190" fill="url(#gloss)"/></g>
+
+  <g transform="translate(175 215)" filter="url(#sh2)">
+    <rect width="150" height="215" rx="22" fill="#fff"/>
+    <rect x="28" y="22" width="94" height="130" rx="10" fill="url(#slate)"/>
+    <g fill="#9DB0D0"><rect x="35" y="29" width="80" height="35" rx="6"/><rect x="35" y="69" width="80" height="35" rx="6"/><rect x="35" y="109" width="80" height="35" rx="6"/></g>
+    <g fill="url(#gold)"><rect x="60" y="41" width="30" height="8" rx="4"/><rect x="60" y="81" width="30" height="8" rx="4"/><rect x="60" y="121" width="30" height="8" rx="4"/></g>
+    <text x="75" y="192" font-size="26" font-weight="700" fill="#1B3A8C">Locker</text>
+  </g>
+
+  <g transform="translate(355 215)" filter="url(#sh2)">
+    <rect width="240" height="215" rx="22" fill="#fff"/>
+    <g transform="translate(20 20)">
+      <rect width="62" height="62" rx="10" fill="#8FB8FF"/><rect x="72" width="62" height="62" rx="10" fill="#FFE08A"/><rect x="144" width="62" height="62" rx="10" fill="#FFAFA3"/>
+      <rect y="72" width="62" height="62" rx="10" fill="#A8E0B0"/><rect x="72" y="72" width="62" height="62" rx="10" fill="#8FB8FF"/><rect x="144" y="72" width="62" height="62" rx="10" fill="#FFE08A"/>
+      <g fill="#fff" opacity=".85"><path d="M6 62 L26 30 L38 48 L46 38 L58 62Z"/><path d="M78 62 L100 26 L126 62Z"/><path d="M150 62 L172 32 L200 62Z"/><path d="M6 134 L28 100 L44 124 L58 134Z"/><path d="M78 134 L102 98 L128 134Z"/><path d="M150 134 L176 104 L200 134Z"/></g>
+      <g fill="#F2A900"><circle cx="48" cy="14" r="5"/><circle cx="120" cy="14" r="5"/><circle cx="186" cy="86" r="5"/></g>
+    </g>
+    <text x="120" y="192" font-size="26" font-weight="700" fill="#1B3A8C">Photos</text>
+  </g>
+
+  <g transform="translate(690 352)">
+    <g filter="url(#sh2)"><circle r="34" fill="url(#gold)"/><circle r="34" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/></g>
+    <g fill="none" stroke="#5A4300" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="-8" cy="-7" r="9"/><path d="M-1 0 L16 17 M9 10 L15 4 M13 14 L18 9"/></g>
+    <text y="64" font-size="22" font-weight="700" fill="#fff">Auth</text>
+  </g>
+  <g transform="translate(648 228) rotate(14)" filter="url(#sh)"><path d="M-26 -34 V-52 A26 26 0 0 1 26 -52 V-34" fill="none" stroke="#C9D3E6" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-26 -34 V-52 A26 26 0 0 1 26 -52 V-34" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7" transform="translate(-1 -1)"/>
+    <rect x="-40" y="-36" width="80" height="66" rx="16" fill="url(#gold)"/>
+    <rect x="-40" y="-36" width="80" height="30" rx="16" fill="#fff" opacity=".22"/>
+    <circle cx="0" cy="-8" r="7" fill="#5A4300"/><rect x="-3" y="-6" width="6" height="18" rx="3" fill="#5A4300"/></g>
+</svg>
