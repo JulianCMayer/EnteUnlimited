@@ -5,7 +5,8 @@
 #   apply-patches.sh --check <ziel>   nur prüfen, ob alle Patches passen
 #
 # <ziel> ist ein Verzeichnis mit derselben Struktur wie die Repository-Wurzel
-# (also mit server/ darin). Siehe unlimited/GOVERNANCE.md.
+# (also mit server/ und/oder rust/ darin). Patches für Ordner, die dort
+# fehlen, werden übersprungen. Siehe unlimited/GOVERNANCE.md.
 set -euo pipefail
 
 check=""
@@ -31,6 +32,17 @@ unset IFS
 
 for p in "${patches[@]}"; do
     name="${p#"$patch_dir"/}"
+    # Patches für Ordner, die im Ziel fehlen, überspringen (z. B. CLI-Patches,
+    # wenn nur server/ kopiert wurde). Geprüft wird der erste Ordner jeder
+    # Datei im Patch.
+    missing=""
+    while read -r top; do
+        [[ -d "$target/$top" ]] || missing="$top"
+    done < <(sed -n 's|^diff --git a/\([^/]*\)/.*|\1|p' "$p" | sort -u)
+    if [[ -n "$missing" ]]; then
+        echo "übersprungen: $name ($missing/ fehlt im Ziel)"
+        continue
+    fi
     # git apply funktioniert auch außerhalb eines Git-Repositorys.
     if git -C "$target" apply $check --whitespace=nowarn "$p"; then
         echo "ok: $name"
