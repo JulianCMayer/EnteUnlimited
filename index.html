@@ -6,56 +6,10 @@
 <title>Meine Cloud für ente-Familien – 1 € Grundbeitrag + 1 € = 100 GB</title>
 <meta name="description" content="Eine kleine Gemeinschaft, die Fotos und Dokumente privat und verschlüsselt speichert. Kosten und Speicher werden fair durch alle geteilt.">
 <link rel="icon" href="logo.svg?v=4" type="image/svg+xml">
-<style>
-  :root{--ink:#2b3a4a;--soft:#5b6b7a;--bg:#fffaf0;--card:#fff;--gelb:#ffd84d;--orange:#ff9f43;--blau:#7fb8e6;--gruen:#3aa56b}
-  *{box-sizing:border-box}
-  body{margin:0;font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
-  header{text-align:center;padding:40px 0 24px}
-  .hero img{display:block;width:100%;height:auto;margin:0 auto}
-  h1 a.ente{color:inherit;text-decoration:underline;text-decoration-color:var(--gelb);text-decoration-thickness:4px;text-underline-offset:4px}
-  h1{font-size:2rem;line-height:1.2;margin:12px 0 8px}
-  h2{font-size:1.5rem;margin:0 0 12px}
-  .an{font-weight:700;color:var(--soft)}
-  .apps .app{margin:14px 0}
-  .apps img{height:44px;width:auto;margin:6px 8px 0 0;vertical-align:middle}
-  .lead{font-size:1.2rem;color:var(--soft)}
-  section{background:var(--card);border-radius:18px;padding:24px;margin:20px 0;box-shadow:0 2px 0 rgba(43,58,74,.08)}
-  ul{padding-left:1.2em}li{margin:6px 0}
-  .ziel{background:var(--gelb);text-align:center}
-  .ziel .gross{font-size:1.6rem;font-weight:700}
-  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:1rem}
-  th,td{padding:8px 6px;border-bottom:1px solid #e6e1d4;text-align:left}
-  td.r,th.r{text-align:right}
-  tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
-  .rechner label{display:block;margin:14px 0 4px;font-weight:600}
-  .rechner input[type=range]{width:100%;accent-color:var(--orange)}
-  .ergebnis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-  .box{background:#fff4cc;border-radius:12px;padding:12px;text-align:center}
-  .box b{display:block;font-size:1.6rem}
-  figure.chart{margin:16px 0}
-  figure.chart svg{width:100%;height:auto;display:block}
-  figure.chart text{font:12px system-ui,sans-serif;fill:#5b6b7a}
-  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
-  .hinweis{font-size:.9rem;color:var(--soft)}
-  .cta{background:var(--gruen);color:#fff;text-align:center}
-  section a{color:var(--ink)}
-  .cta a{display:inline-block;margin-top:8px;background:#fff;color:var(--ink);padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none}
-  .schritte{padding-left:1.4em}
-  .schritte li{margin:12px 0}
-  .schritte code,.tipp code{background:#fff4cc;padding:2px 6px;border-radius:6px;font-size:.95em;white-space:nowrap}
-  .wege{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:12px 0}
-  .weg{background:#fafafa;border:1px solid #e6e6e6;border-radius:12px;padding:4px 16px}
-  .weg h3{margin:12px 0 4px}
-  .achtung{background:#fff4e5;border-left:4px solid #f0a020;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:1rem}
-  .achtung ul{margin:8px 0;padding-left:1.3em}
-  .achtung li{margin:6px 0}
-  .tipp{background:#eef6fc;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:1rem}
-  footer{text-align:center;color:var(--soft);font-size:.9rem;padding:20px 0 40px}
-  @media(max-width:480px){.ergebnis{grid-template-columns:1fr}}
-</style>
+<link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
+<nav class="menu" aria-label="Hauptmenü"><ul><li><a href="./" aria-current="page">Projekt</a></li><li><a href="mitmachen.html">Mitmachen</a></li><li><a href="tipps.html">Tipps</a></li></ul></nav>
 <div class="wrap">
 
 <header>
@@ -63,7 +17,19 @@
   <img src="entenmarsch-cloud.svg?v=1" alt="Entenmarsch in die sichere Cloud: Vorne setzt die IT-Ente mit Brille und Krawatte schon einen Fuß in die Cloud, dahinter stehen Opa mit Stock, Oma, Familie, Kinder und Freunde Schlange. In der Cloud: Locker für Dokumente, Photos für Fotos und Auth für Zwei-Faktor-Codes">
   </div>
   <h1>Meine Cloud für <a class="ente" href="https://ente.com" target="_blank" rel="noopener">ente</a>n-Familien</h1>
+  <p class="lead">Ein sicherer Ort für unsere Fotos und Dokumente, gemeinsam als Familie und Freunde.</p>
+  <div class="knoepfe"><a class="knopf" href="mitmachen.html">So machst du mit</a><a class="knopf hell" href="tipps.html">Tipps zu den Apps</a></div>
 </header>
+
+<section>
+  <h2>Kurz gesagt</h2>
+  <ul class="kurz">
+    <li><strong>Eigener Speicher statt Konzern</strong>Fotos, Videos und Dokumente liegen auf einem Server, den ich für uns in Europa betreibe.</li>
+    <li><strong>Nur du kannst hineinsehen</strong>Alles wird schon auf deinem Gerät verschlüsselt. Auch ich sehe nichts.</li>
+    <li><strong>Ab 2 € im Monat</strong>1 € Grundbeitrag plus 1 € je 100 GB. Ich verdiene nichts daran.</li>
+    <li><strong>Höchstens 25 Plätze</strong>Für meine Familie, ihre Freunde und deren Familien.</li>
+  </ul>
+</section>
 
 <section>
   <h2>Worum geht es?</h2>
@@ -77,62 +43,7 @@
 <section>
   <h2>Wie funktioniert es?</h2>
   <p>Als Grundlage nutze ich <strong><a href="https://ente.io" rel="noopener">Ente</a></strong>, eine freie Software für verschlüsselte Fotos (Photos), Dateien und Dokumente (Locker) und für Authenticator-Codes (Auth). Ich betreibe sie selbst auf einem gemieteten Server in Europa. Wer Lust hat, beim Betreiben zu helfen, darf sich gerne bei mir melden.</p>
-  <p>Ihr nutzt dafür die kostenlosen Original-Apps von Ente und meldet euch einfach auf meinem Server an:</p>
-  <div class="apps">
-    <div class="app"><strong>Photos</strong> – Fotos und Videos<br>
-      <a href="https://apps.apple.com/app/id1542026904" rel="noopener"><img src="app-store-badge.svg" alt="Ente Photos im App Store laden"></a>
-      <a href="https://play.google.com/store/apps/details?id=io.ente.photos" rel="noopener"><img src="play-store-badge.png" alt="Ente Photos bei Google Play laden"></a></div>
-    <div class="app"><strong>Locker</strong> – wichtige Dokumente<br>
-      <a href="https://apps.apple.com/us/app/ente-locker/id6747611956" rel="noopener"><img src="app-store-badge.svg" alt="Ente Locker im App Store laden"></a>
-      <a href="https://play.google.com/store/apps/details?id=io.ente.locker" rel="noopener"><img src="play-store-badge.png" alt="Ente Locker bei Google Play laden"></a></div>
-    <div class="app"><strong>Auth</strong> – Zwei-Faktor-Codes<br>
-      <a href="https://apps.apple.com/app/id6444121398" rel="noopener"><img src="app-store-badge.svg" alt="Ente Auth im App Store laden"></a>
-      <a href="https://play.google.com/store/apps/details?id=io.ente.auth" rel="noopener"><img src="play-store-badge.png" alt="Ente Auth bei Google Play laden"></a></div>
-  </div>
-</section>
-
-<section id="anmelden">
-  <h2>So meldest du dich an</h2>
-  <p>Wenn wir uns einig sind, dauert die Anmeldung fünf Minuten. Such dir aus, womit du anfängst: am <strong>Laptop im Browser</strong> oder am <strong>Handy</strong>. Das Konto legst du nur einmal an, danach meldest du dich überall mit denselben Daten an. Am besten hast du einen Passwortmanager zur Hand.</p>
-  <div class="wege">
-    <div class="weg">
-      <h3>💻 Am Laptop im Browser</h3>
-      <ol class="schritte">
-        <li><strong>Seite öffnen:</strong> <a href="https://fotos.enten.download" rel="noopener">fotos.enten.download</a>. Der Server ist hier schon eingestellt; unten auf der Seite steht <code>api.enten.download</code>.</li>
-        <li><strong>Konto erstellen:</strong> auf „Sign up“ bzw. „Registrieren“, dann deine E-Mail-Adresse und ein gutes Passwort. Lass den Browser das Passwort speichern.</li>
-        <li><strong>Bestätigungscode</strong> eingeben (siehe unten).</li>
-        <li><strong>Wiederherstellungsschlüssel</strong> sichern (siehe unten).</li>
-      </ol>
-      <p>Dokumente legst du im Browser unter <a href="https://locker.enten.download" rel="noopener">locker.enten.download</a> ab, mit demselben Konto. Auf dem Laptop gibt es auch die Ente-Photos-App für Windows, Mac und Linux; dort trägst du den Server ein wie am Handy (7-mal auf den Startbildschirm klicken).</p>
-    </div>
-    <div class="weg">
-      <h3>📱 Am Handy</h3>
-      <ol class="schritte">
-        <li><strong>App installieren:</strong> Ente Photos (Links direkt oben bei „Wie funktioniert es?“).</li>
-        <li><strong>Meinen Server eintragen:</strong> Auf dem ersten Bildschirm der App <strong>7-mal schnell</strong> auf eine freie Stelle tippen. Im Fenster, das dann erscheint, eintragen:<br><code>https://api.enten.download</code><br>Wichtig: <strong>mit <code>https://</code> davor</strong>, sonst hängt die App beim Verbinden.</li>
-        <li><strong>Konto erstellen</strong> mit E-Mail-Adresse und Passwort; oder, wenn du es schon am Laptop angelegt hast, <strong>„Anmelden“</strong> wählen.</li>
-        <li><strong>Bestätigungscode</strong> eingeben (siehe unten).</li>
-        <li><strong>Wiederherstellungsschlüssel</strong> sichern (siehe unten, nur beim Neuanlegen).</li>
-      </ol>
-      <p>Locker und Auth funktionieren genauso: 7-mal tippen, Server eintragen, dann mit demselben Konto <strong>anmelden</strong> (nicht neu erstellen).</p>
-    </div>
-  </div>
-  <h3>Für beide Wege</h3>
-  <ul class="schritte">
-    <li><strong>Bestätigungscode:</strong> Es kommt <strong>keine Mail</strong>. Den Code schicke ich dir persönlich, per Signal, WhatsApp oder Mail. So weiß ich, dass wirklich du es bist. Er gilt nur kurz; falls er abgelaufen ist, tipp auf „Code erneut senden“ und sag mir Bescheid.</li>
-    <li><strong>Wiederherstellungsschlüssel:</strong> Ente zeigt dir 24 Wörter. Heb sie gut auf, im Passwortmanager oder ausgedruckt. Ohne Passwort und diese Wörter kommt niemand mehr an deine Daten, auch ich nicht.</li>
-    <li><strong>Speicher:</strong> Am Anfang hast du 100 GB und kannst sofort loslegen. Sobald dein Beitrag feststeht, stelle ich deinen Speicher ein (1 € = 100 GB). Fotos und Dokumente teilen sich diesen Speicher.</li>
-  </ul>
-  <div class="tipp"><strong>Tipp zum Passwort:</strong> Wenn du dein Passwort im Browser gespeichert hast, steht es im Passwortmanager unter <code>enten.download</code>. Die Handy-App gehört aber zu ente und schlägt es deshalb nicht von selbst vor. Öffne den Passwortmanager, kopiere das Passwort und füge es in der App ein.</div>
-  <div class="achtung"><strong>⚠️ Gut zu wissen: Die Apps sind die normalen Apps von ente.</strong> Ein paar Menüs sind für Kunden von ente gedacht. <strong>Bitte nicht nutzen, sprich lieber mit mir (Julian):</strong>
-    <ul>
-      <li><strong>Nichts kaufen:</strong> Ein Tipp auf die Speicheranzeige öffnet die Abo-Seite von ente. Ein Kauf dort ginge über Google Play oder den App Store an ente; bei uns bekämst du dadurch keinen Speicher. Mehr Speicher? Sag mir einfach Bescheid.</li>
-      <li><strong>„Familie“:</strong> Wer dort jemanden einlädt, teilt mit ihm den eigenen Speicher; das bringt unsere Abrechnung durcheinander. Zum Teilen nimmst du geteilte Alben. Wollt ihr als Haushalt einen gemeinsamen Speicher, sprich mich an.</li>
-      <li><strong>„Empfehlungen“ / Freunde werben:</strong> bringt bei uns keinen Extra-Speicher. Wer mitmachen möchte, meldet sich direkt bei mir.</li>
-      <li><strong>Speicheranzeige:</strong> Am Anfang steht dort 100 GB. Das kann sich ändern, sobald ich deinen Speicher einstelle.</li>
-      <li><strong>Locker am Handy</strong> zeigt „x von 1000“ Dateien an; das ist fest in der App eingebaut. Für mehr Dateien nimm <a href="https://locker.enten.download" rel="noopener">locker.enten.download</a> im Browser, dort gilt dein ganzer Speicher.</li>
-    </ul>
-    Alles andere funktioniert ganz normal: Fotos sichern, Alben, Teilen, Locker, Auth. Wenn dir etwas komisch vorkommt, frag mich einfach.</div>
+  <p>Ihr nutzt dafür die kostenlosen Original-Apps von Ente und meldet euch einfach auf meinem Server an. <a href="mitmachen.html">Die Anleitung und alle Apps findest du unter „Mitmachen“.</a></p>
 </section>
 
 <section>
@@ -146,22 +57,20 @@
   </ul>
 </section>
 
-<section class="ziel">
-  <h2>Mein Versprechen</h2>
-  <p class="gross">1 € Grundbeitrag + 1 € = 100 GB im Monat</p>
-  <p>Ich garantiere diesen Satz, egal wie viele mitmachen. Kein Gewinn, kein Abo-Trick – nur die Rechnung, fair geteilt.</p>
-  <p><strong>Offene Frage: Was passiert mit einem Überschuss?</strong> Wir werden anfangs vermutlich keinen haben. Falls doch einer entsteht, gibt es drei Möglichkeiten, über die wir gemeinsam entscheiden:</p>
-  <ul style="text-align:left">
-    <li><strong>Spende an ente:</strong> Wir nutzen die Arbeit des ente-Teams mit und könnten den Überschuss an das Unternehmen hinter ente überweisen. Das ist mein Vorschlag.</li>
-    <li><strong>Auszahlung</strong> an die Mitglieder.</li>
-    <li><strong>Günstiger für alle:</strong> Der Grundbeitrag wird für alle gesenkt.</li>
-  </ul>
-  <p>Bei mir bleibt in keinem Fall etwas hängen.</p>
-</section>
-
-<section>
-  <h2>So rechne ich – ganz einfach</h2>
-  <p>Ich miete Server und Speicher bei <a href="https://www.hetzner.com" rel="noopener">Hetzner</a>, einem deutschen Anbieter mit Rechenzentren in der EU (Deutschland und Finnland). Das kostet im Monat ungefähr:</p>
+<section id="kosten">
+  <h2>Was kostet es?</h2>
+  <p>Jede Person zahlt zwei Teile. Der <strong>Grundbeitrag von 1 € im Monat</strong> deckt Server, Sicherung der Datenbank und Domain, und zwar für alle gemeinsam. Dazu kommt der <strong>Speicherbeitrag: 1 € = 100 GB</strong>, also 10 € pro TB. Wer ein volles Terabyte für sich allein will, zahlt 10 €. Wer weniger braucht, zahlt anteilig weniger. Bezahlen kannst du gern jährlich.</p>
+  <table>
+    <tr><th>Dein Speicher</th><th class="r">Zusammen im Monat</th></tr>
+    <tr><td>100 GB</td><td class="r">2 €</td></tr>
+    <tr><td>200 GB</td><td class="r">3 €</td></tr>
+    <tr><td>500 GB</td><td class="r">6 €</td></tr>
+    <tr><td>1000 GB</td><td class="r">11 €</td></tr>
+  </table>
+  <p>Jeder volle Euro dazwischen geht auch. Diesen Anteil lege ich in Ente für jedes Konto als Obergrenze fest. So kann niemand mehr nehmen, als ihm zusteht.</p>
+  <h3>Du willst es genau wissen?</h3>
+  <details><summary>Was Server und Speicher kosten</summary><div>
+<p>Ich miete Server und Speicher bei <a href="https://www.hetzner.com" rel="noopener">Hetzner</a>, einem deutschen Anbieter mit Rechenzentren in der EU (Deutschland und Finnland). Das kostet im Monat ungefähr:</p>
   <ul>
     <li><a href="https://www.hetzner.com/cloud" rel="noopener">Hetzner Cloud-Server (CX23)</a>: der „Computer“, auf dem Ente läuft</li>
     <li><a href="https://www.hetzner.com/storage/object-storage" rel="noopener">Hetzner Object Storage</a>: hier liegen die verschlüsselten Fotos</li>
@@ -181,45 +90,18 @@
     <tr><td>Sicherung der Fotos (Storage Box): 1 / 5 / 10 / 20 TB</td><td class="r">3,81 / 12,97 / 24,75 / 48,31 €</td></tr>
   </table>
   <p class="hinweis">Preise inklusive Mehrwertsteuer, Stand 20.12.2026, gerundet. 1 TB entspricht etwa 1.000 GB, das sind grob 250.000 Fotos. Die Domain kostet 5,18 $ im Jahr. Die Storage Box gibt es nur in festen Stufen, im Schnitt kostet die Sicherung ca. 2,5 € pro TB.</p>
-
-  <h3>Die Regel: Grundbeitrag plus Speicher</h3>
-  <p>Jede Person zahlt zwei Teile. Der <strong>Grundbeitrag von 1 € im Monat</strong> deckt Server, Sicherung der Datenbank und Domain, und zwar für alle gemeinsam. Dazu kommt der <strong>Speicherbeitrag: 1 € = 100 GB</strong>, also 10 € pro TB. Wer ein volles Terabyte für sich allein will, zahlt 10 €. Wer weniger braucht, zahlt anteilig weniger. Bezahlen kannst du gern jährlich.</p>
-  <table>
-    <tr><th>Speicher</th><th class="r">Speicherbeitrag</th><th class="r">+ Grundbeitrag</th><th class="r">Gesamt im Monat</th></tr>
-    <tr><td>100 GB</td><td class="r">1 €</td><td class="r">1 €</td><td class="r">2 €</td></tr>
-    <tr><td>200 GB</td><td class="r">2 €</td><td class="r">1 €</td><td class="r">3 €</td></tr>
-    <tr><td>500 GB</td><td class="r">5 €</td><td class="r">1 €</td><td class="r">6 €</td></tr>
-    <tr><td>1000 GB</td><td class="r">10 €</td><td class="r">1 €</td><td class="r">11 €</td></tr>
-  </table>
-  <p>Jeder volle Euro dazwischen geht auch. Diesen Anteil lege ich in Ente für jedes Konto als Obergrenze fest. So kann niemand mehr nehmen, als ihm zusteht.</p>
-
-  <h3>Wer trägt was?</h3>
-  <ul>
+</div></details>
+  <details><summary>Wer trägt was, und wer trägt das Risiko?</summary><div>
+<ul>
     <li><strong>Du</strong> trägst nur die durchschnittlichen Kosten für den Speicher, den du selbst bekommst, plus 1 € Grundbeitrag.</li>
     <li><strong>Ich</strong> trage die Sprünge. Hetzner berechnet den Object Storage nach tatsächlicher Belegung (1 TB ist im Grundpreis enthalten, jedes weitere TB kostet + 7,74 €), die Sicherungs-Box nur in festen Stufen (bis 1, 5, 10, 20 TB) und der Server wächst mit der Gemeinschaft. Löst dein Konto so einen Sprung aus, bekommst du keine Extrarechnung. Das Risiko liegt bei mir.</li>
     <li><strong>Warum 10 € pro TB?</strong> Die Kosten steigen vor allem durch die Stufen der Sicherungs-Box. Ich habe den Preis so gewählt, dass die Beitragsgerade ungefähr mittig durch die Stufen geht (Steigung der Treppe: ca. 10,0 bis 10,3 € pro TB, bestehend aus ca. 7,74 € Object Storage und ca. 2,4 € Foto-Sicherung). So liegt mein Risiko nach einem Sprung mal darunter, mal darüber.</li>
   </ul>
   <p><strong>Wer trägt das Risiko?</strong> Ich. Mit etwa <strong>16 bis 25 Mitgliedern</strong> tragen sich die Beiträge, je nach gewähltem Speicher. Davor lege ich drauf. Der kleine Server reicht für alle 25 Plätze. Ein möglicher Überschuss bleibt nicht bei mir (siehe „Mein Versprechen“).</p>
-
-  <h3>Die Treppe in Zahlen</h3>
-  <p>So steigen die Speicherkosten (Object Storage plus zusätzliche Sicherungs-Box), wenn immer mehr TB vergeben sind. Rechts siehst du die Speicherbeiträge zu 10 € pro TB und den Saldo (Beiträge minus Kosten) für zwei Fälle: <strong>halb</strong> (das letzte TB ist zur Hälfte vergeben, 50 % Auslastung) und <strong>voll</strong> (das letzte TB ist ganz vergeben, 100 % Auslastung). Ein Minus ist eine Unterdeckung, ein Plus ein Überschuss. Beispiel 2 TB: Bei 1,5 TB vergeben kommen 15 € Beiträge zusammen, die Kosten betragen 20,75 €, es fehlen 5,75 €. Bei 2 TB vergeben sind es 20 €, die Kosten betragen 24,62 €, es fehlen 4,62 €. Wichtig: Hetzner rechnet den Object Storage nach dem, was tatsächlich belegt ist, nicht nach der vergebenen Quota. Die Tabelle zeigt den ungünstigen Fall, dass alle Quotas voll belegt sind. Meist ist die Belegung niedriger, dann sinken auch die Kosten. Weil die Treppe zu Beginn der Stufen höher liegt, bleibt im Mittel eine Lücke von ca. 7 €. Sie wird aus dem Grundbeitrag gedeckt, zusätzlich zu den 12,65 € Fixkosten. Das ergibt ca. 20 €, also etwa 20 Mitglieder mit je 1 €.</p>
-  <table>
-    <tr><th>Vergeben bis</th><th class="r">Object Storage (voll)</th><th class="r">Sicherungs-Box zusätzlich</th><th class="r">Kosten halb / voll</th><th class="r">Beiträge halb / voll</th><th class="r">Saldo halb / voll</th></tr>
-    <tr><td>1 TB</td><td class="r">7,72 €</td><td class="r">0 €</td><td class="r">7,72 € / 7,72 €</td><td class="r">5 / 10 €</td><td class="r">−2,72 € / +2,28 €</td></tr>
-    <tr><td>2 TB</td><td class="r">15,46 €</td><td class="r">9,16 €</td><td class="r">20,75 € / 24,62 €</td><td class="r">15 / 20 €</td><td class="r">−5,75 € / −4,62 €</td></tr>
-    <tr><td>3 TB</td><td class="r">23,20 €</td><td class="r">9,16 €</td><td class="r">28,49 € / 32,36 €</td><td class="r">25 / 30 €</td><td class="r">−3,49 € / −2,36 €</td></tr>
-    <tr><td>5 TB</td><td class="r">38,68 €</td><td class="r">9,16 €</td><td class="r">43,97 € / 47,84 €</td><td class="r">45 / 50 €</td><td class="r">+1,03 € / +2,16 €</td></tr>
-    <tr><td>6 TB</td><td class="r">46,42 €</td><td class="r">20,94 €</td><td class="r">63,49 € / 67,36 €</td><td class="r">55 / 60 €</td><td class="r">−8,49 € / −7,36 €</td></tr>
-    <tr><td>10 TB</td><td class="r">77,38 €</td><td class="r">20,94 €</td><td class="r">94,45 € / 98,32 €</td><td class="r">95 / 100 €</td><td class="r">+0,55 € / +1,68 €</td></tr>
-    <tr><td>11 TB</td><td class="r">85,12 €</td><td class="r">44,50 €</td><td class="r">125,75 € / 129,62 €</td><td class="r">105 / 110 €</td><td class="r">−20,75 € / −19,62 €</td></tr>
-  </table>
-  <p class="hinweis">Die Sicherungs-Box kostet gesamt 3,81 € (bis 1 TB, schon in den Fixkosten), 12,97 € (bis 5 TB), 24,75 € (bis 10 TB) und 48,31 € (bis 20 TB). Der Server kostet bis 25 Mitglieder 8,44 €, bis 75 Mitglieder ca. 20 € und bis 200 Mitglieder ca. 40 € (Planwerte). Die komplette Rechnung steht in <a href="https://github.com/JulianCMayer/EnteUnlimited/blob/gh-pages/KOSTENTEILUNG.md" rel="noopener">KOSTENTEILUNG.md</a>.</p>
-</section>
-
-<section class="rechner">
-  <h2>Probier es selbst aus</h2>
-  <p><strong>Limit: höchstens 25 Mitglieder.</strong> Vorerst nehmen wir nicht mehr auf.</p>
-  <p>Stelle ein, wie viele Personen es mit welchem Speicherbeitrag gibt (insgesamt höchstens 25 Personen). Jede Person zahlt zusätzlich 1 € Grundbeitrag. Der vergebene Speicher ist 100 GB mal die Summe der Speicherbeiträge, die Kosten folgen den Tabellen oben. Dein Ergebnis erscheint auch als Punkt in der Grafik unten.</p>
+</div></details>
+  <details id="rechner"><summary>Kostenrechner zum Ausprobieren</summary><div>
+<div class="rechner"><p><strong>Limit: höchstens 25 Mitglieder.</strong> Vorerst nehmen wir nicht mehr auf.</p>
+  <p>Stelle ein, wie viele Personen es mit welchem Speicherbeitrag gibt (insgesamt höchstens 25 Personen). Jede Person zahlt zusätzlich 1 € Grundbeitrag. Der vergebene Speicher ist 100 GB mal die Summe der Speicherbeiträge, die Kosten folgen den Tabellen oben. Dein Ergebnis erscheint auch als Punkt in der Grafik unter „Ab wann es sich selbst trägt“.</p>
   <div id="regler"></div>
   <div class="ergebnis">
     <div class="box">Vergebener Speicher<b id="vergeben">–</b>Terabyte (Box-Stufe aufgerundet)</div>
@@ -228,12 +110,10 @@
     <div class="box" id="saldobox">Überschuss / Unterdeckung<b id="saldo">–</b>im Monat</div>
   </div>
   <p class="hinweis" id="monat"></p>
-  <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt. Die Kostentabelle oben gilt auch ohne.</p></noscript>
-</section>
-
-<section>
-  <h2>Erst eine kritische Masse, dann trägt es sich selbst</h2>
-  <p>Zu Beginn tragen die Beiträge die Kosten noch nicht. Wir müssen zuerst eine <strong>kritische Masse</strong> erreichen. Der Grund sind die Fixkosten von ca. 12,65 € und die sprungfixen Kosten: Object Storage zahle ich nach tatsächlicher Belegung, die Foto-Sicherung gibt es nur in festen Stufen. Jede Person bringt 1 € Grundbeitrag mit, und ihr Speicherbeitrag deckt die Speicherkosten im Mittel (10 € pro TB). Die Sprünge trage ich.</p>
+  <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt. Die Kostentabelle oben gilt auch ohne.</p></noscript></div>
+</div></details>
+  <details><summary>Ab wann es sich selbst trägt (Grafiken)</summary><div>
+<p>Zu Beginn tragen die Beiträge die Kosten noch nicht. Wir müssen zuerst eine <strong>kritische Masse</strong> erreichen. Der Grund sind die Fixkosten von ca. 12,65 € und die sprungfixen Kosten: Object Storage zahle ich nach tatsächlicher Belegung, die Foto-Sicherung gibt es nur in festen Stufen. Jede Person bringt 1 € Grundbeitrag mit, und ihr Speicherbeitrag deckt die Speicherkosten im Mittel (10 € pro TB). Die Sprünge trage ich.</p>
   <figure class="chart">
     <svg id="chart2" viewBox="0 0 700 380" role="img" aria-labelledby="ct2 cd2">
       <title id="ct2">Speicher-Treppe: Speicherkosten und Speicherbeiträge je vergebenem Terabyte</title>
@@ -255,6 +135,36 @@
     <li><strong>Limit: höchstens 25 Mitglieder.</strong> Dafür reicht der kleine Server (8,44 €). Einen größeren Server (ab 26 Mitgliedern ca. 20 €, ab 76 ca. 40 €) plane ich nicht ein. Er wäre nur eine spätere Option, falls wir das Limit anheben.</li>
   </ul>
   <p class="hinweis">Die tatsächlichen Preise können sich ändern. Ein kleiner Puffer ist eingeplant.</p>
+</div></details>
+  <details><summary>Die Treppe in Zahlen</summary><div>
+<p>So steigen die Speicherkosten (Object Storage plus zusätzliche Sicherungs-Box), wenn immer mehr TB vergeben sind. Rechts siehst du die Speicherbeiträge zu 10 € pro TB und den Saldo (Beiträge minus Kosten) für zwei Fälle: <strong>halb</strong> (das letzte TB ist zur Hälfte vergeben, 50 % Auslastung) und <strong>voll</strong> (das letzte TB ist ganz vergeben, 100 % Auslastung). Ein Minus ist eine Unterdeckung, ein Plus ein Überschuss. Beispiel 2 TB: Bei 1,5 TB vergeben kommen 15 € Beiträge zusammen, die Kosten betragen 20,75 €, es fehlen 5,75 €. Bei 2 TB vergeben sind es 20 €, die Kosten betragen 24,62 €, es fehlen 4,62 €. Wichtig: Hetzner rechnet den Object Storage nach dem, was tatsächlich belegt ist, nicht nach der vergebenen Quota. Die Tabelle zeigt den ungünstigen Fall, dass alle Quotas voll belegt sind. Meist ist die Belegung niedriger, dann sinken auch die Kosten. Weil die Treppe zu Beginn der Stufen höher liegt, bleibt im Mittel eine Lücke von ca. 7 €. Sie wird aus dem Grundbeitrag gedeckt, zusätzlich zu den 12,65 € Fixkosten. Das ergibt ca. 20 €, also etwa 20 Mitglieder mit je 1 €.</p>
+  <div class="breit"><table>
+    <tr><th>Vergeben bis</th><th class="r">Object Storage (voll)</th><th class="r">Sicherungs-Box zusätzlich</th><th class="r">Kosten halb / voll</th><th class="r">Beiträge halb / voll</th><th class="r">Saldo halb / voll</th></tr>
+    <tr><td>1 TB</td><td class="r">7,72 €</td><td class="r">0 €</td><td class="r">7,72 € / 7,72 €</td><td class="r">5 / 10 €</td><td class="r">−2,72 € / +2,28 €</td></tr>
+    <tr><td>2 TB</td><td class="r">15,46 €</td><td class="r">9,16 €</td><td class="r">20,75 € / 24,62 €</td><td class="r">15 / 20 €</td><td class="r">−5,75 € / −4,62 €</td></tr>
+    <tr><td>3 TB</td><td class="r">23,20 €</td><td class="r">9,16 €</td><td class="r">28,49 € / 32,36 €</td><td class="r">25 / 30 €</td><td class="r">−3,49 € / −2,36 €</td></tr>
+    <tr><td>5 TB</td><td class="r">38,68 €</td><td class="r">9,16 €</td><td class="r">43,97 € / 47,84 €</td><td class="r">45 / 50 €</td><td class="r">+1,03 € / +2,16 €</td></tr>
+    <tr><td>6 TB</td><td class="r">46,42 €</td><td class="r">20,94 €</td><td class="r">63,49 € / 67,36 €</td><td class="r">55 / 60 €</td><td class="r">−8,49 € / −7,36 €</td></tr>
+    <tr><td>10 TB</td><td class="r">77,38 €</td><td class="r">20,94 €</td><td class="r">94,45 € / 98,32 €</td><td class="r">95 / 100 €</td><td class="r">+0,55 € / +1,68 €</td></tr>
+    <tr><td>11 TB</td><td class="r">85,12 €</td><td class="r">44,50 €</td><td class="r">125,75 € / 129,62 €</td><td class="r">105 / 110 €</td><td class="r">−20,75 € / −19,62 €</td></tr>
+  </table></div>
+  <p class="hinweis">Die Sicherungs-Box kostet gesamt 3,81 € (bis 1 TB, schon in den Fixkosten), 12,97 € (bis 5 TB), 24,75 € (bis 10 TB) und 48,31 € (bis 20 TB). Der Server kostet bis 25 Mitglieder 8,44 €, bis 75 Mitglieder ca. 20 € und bis 200 Mitglieder ca. 40 € (Planwerte). Die komplette Rechnung steht in <a href="https://github.com/JulianCMayer/EnteUnlimited/blob/gh-pages/KOSTENTEILUNG.md" rel="noopener">KOSTENTEILUNG.md</a>.</p>
+</div></details>
+</section>
+
+<section class="ziel">
+  <h2>Mein Versprechen</h2>
+  <p class="gross">1 € Grundbeitrag + 1 € = 100 GB im Monat</p>
+  <p>Ich garantiere diesen Satz, egal wie viele mitmachen. Kein Gewinn, kein Abo-Trick – nur die Rechnung, fair geteilt.</p>
+  <div style="text-align:left"><details><summary>Was passiert mit einem Überschuss?</summary><div>
+<p><strong>Offene Frage: Was passiert mit einem Überschuss?</strong> Wir werden anfangs vermutlich keinen haben. Falls doch einer entsteht, gibt es drei Möglichkeiten, über die wir gemeinsam entscheiden:</p>
+  <ul style="text-align:left">
+    <li><strong>Spende an ente:</strong> Wir nutzen die Arbeit des ente-Teams mit und könnten den Überschuss an das Unternehmen hinter ente überweisen. Das ist mein Vorschlag.</li>
+    <li><strong>Auszahlung</strong> an die Mitglieder.</li>
+    <li><strong>Günstiger für alle:</strong> Der Grundbeitrag wird für alle gesenkt.</li>
+  </ul>
+  <p>Bei mir bleibt in keinem Fall etwas hängen.</p>
+</div></details></div>
 </section>
 
 <section>
@@ -268,16 +178,17 @@
 
 <section class="cta">
   <h2>Mach mit!</h2>
-  <p>Du gehörst zu meiner Familie, zu den Freunden meiner Familie oder zu den Familien meiner Freunde? Dann bist du herzlich willkommen. Je mehr wir teilen, desto günstiger wird es für alle. Schreib mir einfach.</p>
-  <a href="mailto:juliancmayer@gmail.com?subject=Ich%20m%C3%B6chte%20bei%20der%20Familien-Cloud%20mitmachen&amp;body=Hallo%2C%0A%0Aich%20habe%20Interesse%20an%20der%20Familien-Cloud.%20Ich%20w%C3%BCrde%20gern%20mit%20einem%20Speicherbeitrag%20von%20___%20%E2%82%AC%20im%20Monat%20mitmachen.%0A">Schreib mir</a>
+  <p>Du gehörst zu meiner Familie, zu den Freunden meiner Familie oder zu den Familien meiner Freunde? Dann bist du herzlich willkommen. Je mehr wir teilen, desto günstiger wird es für alle.</p>
+  <a href="mitmachen.html">So machst du mit</a>
 </section>
 
 <section lang="en">
-  <h2>For my friends at Ente (English)</h2>
-  <p>This page is a small, unofficial German-speaking family community built on top of <a href="https://ente.io" rel="noopener">Ente</a>. I self-host Ente for my family and friends in Germany, share the running costs fairly, and want to make end-to-end encrypted photo storage easy for non-technical people.</p>
+  <details><summary>For my friends at Ente (English)</summary><div>
+<p>This page is a small, unofficial German-speaking family community built on top of <a href="https://ente.io" rel="noopener">Ente</a>. I self-host Ente for my family and friends in Germany, share the running costs fairly, and want to make end-to-end encrypted photo storage easy for non-technical people.</p>
   <p><strong>A huge thank you to the Ente team.</strong> I think the product and the company behind it are great, and I hope this German community can be a friendly "branch" of the Ente family. I am not affiliated with Ente; my logo is a duck march in the friendly golden style of Ente's artwork: the IT duck with glasses and tie leads the way into the secure cloud, followed by grandpa, grandma, family, kids and friends. It is an unofficial community drawing, not an official Ente logo.</p>
   <p><strong>Open question, surplus:</strong> Contributions only cover my costs (servers, backups, domain), and at first we will probably have no surplus. Should one arise, I will not keep it. My proposal is to donate it to ente, because we benefit from your work. The alternatives are paying it out to members or lowering the base fee for everyone. We will decide together.</p>
   <p><strong>An invitation:</strong> I would love to keep cooperating with you. Even better, I would be happy if Ente itself offered something like this for German-speaking families, for example an official family or community plan with simple shared billing. Then I would not have to run it myself at all, and I would gladly point everyone to your offer. If that is of interest, or if you would like me to do this differently, please write to me at <a href="mailto:juliancmayer@gmail.com">juliancmayer@gmail.com</a>.</p>
+</div></details>
 </section>
 
 <footer>
@@ -285,7 +196,7 @@
   Logo: Entenmarsch im Stil des Ente-Artworks – die IT-Ente geht voran in die sichere Cloud, Familie und Freunde folgen. Inoffiziell, kein offizielles Ente-Logo. Ente ist freie Software (ente.io).
 </footer>
 </div>
-
+<script>if(location.hash==="#anmelden")location.replace("mitmachen.html#anmelden");</script>
 <script>
 (function(){
   var GBE=100, GRUND=1, DOM=0.40, TB1=7.72, TBN=7.74, STUFEN=[1,2,5,10], START={1:1,2:3,5:1}, MAXN=25, NMAX=25;

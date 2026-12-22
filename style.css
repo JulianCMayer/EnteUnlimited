@@ -1,0 +1,88 @@
+:root{--ink:#2b3a4a;--soft:#5b6b7a;--bg:#fffaf0;--card:#fff;--gelb:#ffd84d;--orange:#ff9f43;--blau:#7fb8e6;--gruen:#3aa56b}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{text-align:center;padding:40px 0 24px}
+.hero img{display:block;width:100%;height:auto;margin:0 auto}
+h1 a.ente{color:inherit;text-decoration:underline;text-decoration-color:var(--gelb);text-decoration-thickness:4px;text-underline-offset:4px}
+h1{font-size:2rem;line-height:1.2;margin:12px 0 8px}
+h2{font-size:1.5rem;margin:0 0 12px}
+.an{font-weight:700;color:var(--soft)}
+.apps .app{margin:14px 0}
+.apps img{height:44px;width:auto;margin:6px 8px 0 0;vertical-align:middle}
+.lead{font-size:1.2rem;color:var(--soft)}
+section{background:var(--card);border-radius:18px;padding:24px;margin:20px 0;box-shadow:0 2px 0 rgba(43,58,74,.08)}
+ul{padding-left:1.2em}li{margin:6px 0}
+.ziel{background:var(--gelb);text-align:center}
+.ziel .gross{font-size:1.6rem;font-weight:700}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:1rem}
+th,td{padding:8px 6px;border-bottom:1px solid #e6e1d4;text-align:left}
+td.r,th.r{text-align:right}
+tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
+.rechner label{display:block;margin:14px 0 4px;font-weight:600}
+.rechner input[type=range]{width:100%;accent-color:var(--orange)}
+.ergebnis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.box{background:#fff4cc;border-radius:12px;padding:12px;text-align:center}
+.box b{display:block;font-size:1.6rem}
+figure.chart{margin:16px 0}
+figure.chart svg{width:100%;height:auto;display:block}
+figure.chart text{font:12px system-ui,sans-serif;fill:#5b6b7a}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.hinweis{font-size:.9rem;color:var(--soft)}
+.cta{background:var(--gruen);color:#fff;text-align:center}
+section a{color:var(--ink)}
+.cta a{display:inline-block;margin-top:8px;background:#fff;color:var(--ink);padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none}
+.schritte{padding-left:1.4em}
+.schritte li{margin:12px 0}
+.schritte code,.tipp code{background:#fff4cc;padding:2px 6px;border-radius:6px;font-size:.95em;white-space:nowrap}
+.wege{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:12px 0}
+.weg{background:#fafafa;border:1px solid #e6e6e6;border-radius:12px;padding:4px 16px}
+.weg h3{margin:12px 0 4px}
+.achtung{background:#fff4e5;border-left:4px solid #f0a020;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:1rem}
+.achtung ul{margin:8px 0;padding-left:1.3em}
+.achtung li{margin:6px 0}
+.tipp{background:#eef6fc;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:1rem}
+footer{text-align:center;color:var(--soft);font-size:.9rem;padding:20px 0 40px}
+@media(max-width:480px){.ergebnis{grid-template-columns:1fr}}
+
+/* Drei Seiten mit Menü (22.12.2026) */
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{overflow-wrap:break-word}
+.menu{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid #eadfc6;padding:8px 12px}
+.menu ul{display:flex;gap:6px;max-width:736px;margin:0 auto;padding:0;list-style:none}
+.menu li{flex:1;margin:0}
+.menu a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:1rem}
+.menu a[aria-current]{background:var(--gelb)}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible+label{outline:3px solid #1f6fb2;outline-offset:2px}
+header{padding:20px 0 8px}
+header .lead{margin:0 0 16px}
+h3{line-height:1.3}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 22px;border-radius:999px;background:var(--ink);color:#fff!important;font-weight:700;text-decoration:none}
+.knopf.hell{background:#fff;color:var(--ink)!important;border:2px solid var(--ink)}
+.kurz{list-style:none;padding:0;margin:0}
+.kurz li{padding:12px 0;margin:0;border-bottom:1px solid #eee6d6}
+.kurz li:last-child{border:0;padding-bottom:0}.kurz li:first-child{padding-top:0}
+.kurz strong{display:block}
+.breit{overflow-x:auto}.breit table{min-width:640px}
+details{border-top:1px solid #e6e1d4}
+details:last-of-type{border-bottom:1px solid #e6e1d4}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:10px 0;font-weight:700;line-height:1.35}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(225deg)}
+details>div{padding:0 0 14px}details>div>:first-child{margin-top:0}
+.wahl{position:absolute;opacity:0;pointer-events:none}
+.wahlen{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f3ecdc;border-radius:14px;padding:5px;margin:16px 0}
+.wahlen label{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;font-weight:700;cursor:pointer;text-align:center}
+#w-handy:checked~.wahlen [for=w-handy],#w-laptop:checked~.wahlen [for=w-laptop]{background:#fff;box-shadow:0 1px 3px rgba(43,58,74,.25)}
+#w-handy:focus-visible~.wahlen [for=w-handy],#w-laptop:focus-visible~.wahlen [for=w-laptop]{outline:3px solid #1f6fb2}
+.pfad{display:none}
+#w-handy:checked~.p-handy,#w-laptop:checked~.p-laptop{display:block}
+.adresse{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.adresse button{min-height:44px;padding:6px 16px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.schritte code,.tipp code,.adresse code,details code{white-space:normal;overflow-wrap:anywhere;background:#fff4cc;padding:2px 6px;border-radius:6px}
+.suche{width:100%;min-height:54px;padding:10px 16px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:inherit}
+.leer{display:none}
+[hidden]{display:none!important}
+@media(max-width:480px){.wrap{padding:0 14px}section{padding:20px 18px;margin:14px 0}h1{font-size:1.7rem}h2{font-size:1.35rem}.lead{font-size:1.1rem}.knoepfe .knopf{flex:1 1 100%}.schritte{padding-left:1.3em}}

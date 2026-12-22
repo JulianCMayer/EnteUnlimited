@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipps – Meine Cloud für ente-Familien</title>
+<meta name="description" content="Schnelle Antworten und Tipps zu Ente Photos, Locker und Auth in unserer Familien-Cloud.">
+<link rel="icon" href="logo.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<nav class="menu" aria-label="Hauptmenü"><ul><li><a href="./">Projekt</a></li><li><a href="mitmachen.html">Mitmachen</a></li><li><a href="tipps.html" aria-current="page">Tipps</a></li></ul></nav>
+<div class="wrap">
+
+<header>
+  <h1>Tipps</h1>
+  <p class="lead">Such dein Thema oder tippe auf eine Frage.</p>
+  <input class="suche" id="suche" type="search" placeholder="Zum Beispiel Akku oder Gesichter" aria-label="Tipps durchsuchen" autocomplete="off" hidden>
+</header>
+
+<section id="leer" aria-live="polite" hidden>
+  <p>Dazu gibt es noch keinen Tipp. Versuch ein anderes Wort oder frag mich.</p>
+</section>
+
+<section class="gruppe" id="fotos">
+  <h2>Fotos</h2>
+<details class="t" id="akku" data-k="strom batterie heiß warm indizierung maschinelles lernen verbrauch"><summary>Ente braucht viel Akku. Was hilft?</summary><div>
+<p><strong>Lass den Computer rechnen statt das Handy.</strong> Für Suche und Gesichter untersucht Ente jedes Foto einmal. Das passiert auf deinem Gerät und kostet Akku, bis alle Fotos fertig sind.</p>
+<ol class="schritte">
+<li>Installiere Ente Photos auf dem Computer und melde dich mit demselben Konto an.</li>
+<li>Schalte dort in den Einstellungen das maschinelle Lernen ein. Lass die App laufen, bis alles verarbeitet ist.</li>
+<li>Öffne am Handy in den Einstellungen <strong>Maschinelles Lernen</strong>. Lass <strong>Aktiviert</strong> an und schalte <strong>Lokale Verarbeitung</strong> aus.</li>
+</ol>
+<p>Die Ergebnisse kommen von selbst aufs Handy. Neue Fotos findest du über Suche und Gesichter erst, wenn der Computer sie verarbeitet hat.</p>
+<p>Auch <strong>Streambare Videos</strong> kostet Akku. Schalte es am Handy aus, wenn du es nicht brauchst.</p>
+</div></details>
+<details class="t" id="pausiert" data-k="status indizierung maschinelles lernen fortgesetzt"><summary>„Die Indizierung ist pausiert“: Muss ich etwas tun?</summary><div>
+<p>Nein. Der Text erscheint, wenn der Akku fast leer oder das Handy zu warm ist. Danach geht es von selbst weiter.</p>
+<p>Hast du <strong>Lokale Verarbeitung</strong> ausgeschaltet, startet am Handy nichts mehr, auch wenn dort „wird automatisch fortgesetzt“ steht.</p>
+</div></details>
+<details class="t" id="beenden" data-k="schließen killen wegwischen backup sicherung hintergrund akku iphone"><summary>Soll ich die App nach dem Benutzen beenden?</summary><div>
+<p><strong>Nein, wechsle einfach zum Homescreen.</strong> Ständiges Beenden spart kaum Akku. Auf dem iPhone kann Ente dann im Hintergrund nichts mehr sichern, bis du die App wieder öffnest.</p>
+</div></details>
+<details class="t" id="kinderfotos" data-k="gesichtserkennung gesichter person kind tochter sohn baby ähnlich verwechselt trennen"><summary>Ente verwechselt mich mit meinem Kind</summary><div>
+<p><strong>Lege deine eigenen Kinderfotos als zweite Person an</strong>, zum Beispiel „Anna (Kind)“ neben „Anna“. Sonst vergleicht Ente dein Kind mit deinen Kinderfotos und hält euch für ähnlich.</p>
+<p>So trennst du eine schon vermischte Person. Das geht nur in der Handy-App, Fotos werden dabei nicht gelöscht:</p>
+<ol class="schritte">
+<li><strong>Dein Kind zuerst:</strong> Ordne die Gruppen deines Kindes seinem Namen zu. Was ihm gehört, schlägt Ente bei dir nicht mehr vor.</li>
+<li><strong>Zuordnung lösen:</strong> Öffne deine Person, dann <strong>Mehr</strong> und <strong>Bearbeiten</strong>. Tippe unter <strong>Zusammengeführte Fotos</strong> bei jeder falschen Gruppe auf das <strong>Minus</strong>.</li>
+<li><strong>Neu benennen:</strong> Öffne die gelösten Gruppen unter <strong>Personen</strong>. Gib deinen Kinderfotos den neuen Namen und ordne die Gruppen deines Kindes ihm zu.</li>
+</ol>
+<p>Deine Kinderfotos erscheinen danach nur noch bei „Anna (Kind)“. Schlägt Ente dort dein Kind vor, lehne es ab.</p>
+</div></details>
+<details class="t" id="falsches-gesicht" data-k="gesichtserkennung gesichter person falsch entfernen gruppe gemischt"><summary>Ein Foto ist der falschen Person zugeordnet</summary><div>
+<ol class="schritte">
+<li>Öffne in der Handy-App die Person, dann <strong>Mehr</strong> und <strong>Bearbeiten</strong>.</li>
+<li>Tippe unter <strong>Zusammengeführte Fotos</strong> die Gruppe mit dem falschen Foto an.</li>
+<li>Halte das falsche Foto gedrückt und wähle <strong>Nicht diese Person?</strong></li>
+</ol>
+<div class="achtung"><strong>Vorsicht mit „Entfernen“</strong> im Menü einer Person: Das löscht alle Zuordnungen und Vorschläge zu ihr. Die Fotos bleiben.</div>
+</div></details>
+</section>
+
+<section class="gruppe" id="dokumente">
+  <h2>Dokumente</h2>
+<details class="t" id="locker-1000" data-k="dateien grenze limit dokumente voll"><summary>Locker zeigt „x von 1000“. Ist das meine Grenze?</summary><div>
+<p>Nur in der Handy-App, dort ist die Zahl fest eingebaut. Für mehr Dateien nimm <a href="https://locker.enten.download" rel="noopener">locker.enten.download</a> im Browser. Dort gilt dein ganzer Speicher.</p>
+</div></details>
+</section>
+
+<section class="gruppe" id="konto">
+  <h2>Konto und Speicher</h2>
+<details class="t" id="code" data-k="bestätigungscode mail email registrieren anmelden"><summary>Der Bestätigungscode kommt nicht an</summary><div>
+<p>Unser Server verschickt keine Mails. Ich schicke dir den Code persönlich. Ist er abgelaufen, tipp auf „Code erneut senden“ und sag mir Bescheid.</p>
+</div></details>
+<details class="t" id="server" data-k="verbinden hängt adresse 7-mal api anmelden"><summary>Die App verbindet sich nicht</summary><div>
+<p>Prüfe die Server-Adresse. Sie muss genau so lauten, mit <strong>https://</strong> davor:</p><p><code>https://api.enten.download</code></p><p>Du trägst sie ein, indem du auf dem ersten Bildschirm der App 7-mal schnell auf eine freie Stelle tippst. <a href="mitmachen.html#anmelden">Zur ganzen Anleitung</a></p>
+</div></details>
+<details class="t" id="passwort" data-k="passwort vergessen schlüssel wiederherstellung 24 wörter"><summary>Ich habe mein Passwort vergessen</summary><div>
+<p>Mit deinem <strong>Wiederherstellungsschlüssel</strong> (24 Wörter) kommst du wieder hinein und setzt ein neues Passwort. Ohne Passwort und Schlüssel sind die Daten verloren, auch ich kann sie nicht öffnen.</p>
+</div></details>
+<details class="t" id="speicher" data-k="mehr speicher kaufen abo voll gb preis"><summary>Ich brauche mehr Speicher</summary><div>
+<p><strong>Bitte nichts in der App kaufen.</strong> Das Geld ginge an ente, und bei uns bekämst du dadurch keinen Speicher. Schreib mir einfach: 1 € im Monat bringt 100 GB.</p>
+</div></details>
+<details class="t" id="familie" data-k="familie empfehlungen einladen teilen album"><summary>Soll ich „Familie“ oder „Empfehlungen“ nutzen?</summary><div>
+<p>Nein. Mit „Familie“ teilst du deinen eigenen Speicher mit anderen, „Empfehlungen“ bringt bei uns nichts. Zum Teilen von Fotos nimmst du geteilte Alben.</p>
+</div></details>
+</section>
+
+<section class="cta">
+  <h2>Nichts gefunden?</h2>
+  <p>Frag mich einfach. Gute Fragen landen als neuer Tipp auf dieser Seite.</p>
+  <a href="mailto:juliancmayer@gmail.com?subject=Frage%20zur%20Familien-Cloud">Frage stellen</a>
+</section>
+
+<footer>
+  Diese Seite ist öffentlich. Wenn du sie online gefunden hast, ist das völlig in Ordnung. Vielleicht machst du dasselbe für deine eigene Familie.<br>
+  Logo: Entenmarsch im Stil des Ente-Artworks – die IT-Ente geht voran in die sichere Cloud, Familie und Freunde folgen. Inoffiziell, kein offizielles Ente-Logo. Ente ist freie Software (ente.io).
+</footer>
+</div>
+<script>
+(function(){
+  var s=document.getElementById('suche'),ts=[].slice.call(document.querySelectorAll('.t'));
+  s.hidden=false;
+  s.addEventListener('input',function(){
+    var w=s.value.toLowerCase().split(/\s+/).filter(Boolean),n=0;
+    ts.forEach(function(t){
+      var x=(t.dataset.k+' '+t.textContent).toLowerCase();
+      t.hidden=!w.every(function(q){return x.indexOf(q)>=0;});
+      if(!t.hidden)n++;
+    });
+    document.querySelectorAll('.gruppe').forEach(function(g){g.hidden=!g.querySelector('.t:not([hidden])');});
+    document.getElementById('leer').hidden=n>0;
+  });
+  function auf(){var e=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView();}}
+  addEventListener('hashchange',auf);auf();
+})();
+</script>
+</body>
+</html>
