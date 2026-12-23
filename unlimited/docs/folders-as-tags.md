@@ -28,7 +28,7 @@ If a tag is identified by its name only:
 - A document filed in `/Car/2025` and `/House/2026` carries `Car, 2025, House, 2026`. Nothing says which year belongs to which branch, so it also shows up in `/Car/2026`.
 - The order is lost: `{A, B}` can mean `/A/B` or `/B/A`.
 
-So requirement 1 is not met. **Each folder needs its own identity**: one collection per folder node, plus a reference to its parent. Two folders may then have the same name and still be different.
+So name tags alone do not meet requirement 1. One way out is a separate collection per folder node. We prefer to keep a tag standing on its own and to store the tree elsewhere, see 8.
 
 ### 4.2 Should ancestor tags be stored on the document?
 
@@ -73,10 +73,9 @@ Seen in the code and in `docs/docs/locker/`:
 
 (Design conclusions, not tested.)
 
-- To keep the substructure visible, **every folder collection in the subtree has to be shared** with the same people. Storing ancestor tags is then not needed for sharing. Sharing only the top folder, with ancestor tags on the documents, would give the recipient one flat list.
-- The **client** has to keep this up to date: a new or moved-in folder gets shared, a moved-out folder gets unshared. A client that does not know the tree will not do this.
-- A document moved into a shared folder is shared because it now belongs to a shared collection. Moving it out ends the access, unless it is still in another shared folder.
-- The parent reference must be in the **public** collection metadata, otherwise recipients cannot rebuild the tree. A parent the recipient has no access to is treated as the root.
+- Recipients only see documents in collections shared with them. Sharing a folder therefore means sharing collections, and the **client** has to keep that up to date on every create and move.
+- Since a tag stands on its own and is reused (see 7.3), sharing a tag shares **all** its documents, also those from other hierarchies. Sharing `Car` including `Insurance` would expose house insurance too. This is not solved yet.
+- Anything recipients need to rebuild the tree (paths, levels) must be in public metadata, not in the owner's private metadata.
 - Recipients can look, but not add or move. Changing that would need more than switching the role: moving other people's files is not possible today.
 
 ## 7. Handling hundreds or thousands of tags
@@ -96,31 +95,50 @@ The global search does match collection names, but these four places have no sea
 
 ### 7.2 Principle: never show all tags at once
 
-1. **One searchable tag picker**, used for filtering, adding and "all collections". Typing `ins 25` finds `Car / Insurance / 2025`.
+1. **One searchable tag picker**, used for filtering, adding and "all collections". Typing `ins` finds `Insurance`.
 2. **A short chip row:** selected tags first, then the tags that still occur in the result, limited to about ten (pinned, recently used, most documents), then "more". The collection model already has an `order` field, which Locker's sorting does not use.
 3. **Drill-down with the existing filter.** Both apps already narrow the chips to tags that occur on the remaining documents. If a document also carries its ancestor tags, selecting `Car` offers `Insurance`, `2025` and so on, with no new logic.
-4. **Top level first.** With the optional parent reference, the unfiltered chip row can show only root tags.
-5. **Path as the label** where names repeat (`Insurance · Car`), and a document count per tag.
+4. **Top level first.** The unfiltered chip row shows level 1 tags (see 7.3).
+5. A document count per tag.
 
 This changes the recommendation in 4.2: **store the ancestor tags**, as in the initial idea. Drill-down then works with the existing filter, even in unchanged apps. The price is that moving a subtree re-tags every document below it, which the desktop client has to do.
 
 Still to measure: sync time with 1000 collections (see 4.3). No UI change helps there.
 
+### 7.3 Tag levels
+
+Proposal: a tag stands on its own and may occur in several hierarchies. Each tag gets a **level**: the highest place (closest to the root) where it occurs. Selection starts with level 1. After tapping a tag, the level 2 tags found on the remaining documents are offered first, and everything else is under "more".
+
+In favour:
+
+- Clicking through feels like a folder tree, while Locker stays a tag system.
+- One number per tag, no parent references needed for selection.
+- One tag (`Insurance`) serves all hierarchies.
+
+Against:
+
+- **A tag used at different depths only has one level.** If `2025` is a top folder once and a sub-folder of `Car` elsewhere, it becomes level 1, appears among the top tags and is missing from the second step under `Car` (it is under "more"). Alternative: store **all** levels of a tag (`2025`: 1 and 2) and offer it at each.
+- A level says nothing about which parent. That is fine for filtering, because only tags found on the remaining documents are offered, but it cannot rebuild the desktop tree (4.1).
+- Unchanged apps ignore levels, so the two-step selection needs app changes. The plain narrowing filter works today.
+- Levels change when folders move and must be updated by the client.
+- Tags created by hand in the app have no level; treat them as level 1.
+
 ## 8. Proposed direction (draft)
 
-1. **One collection per folder**, with an optional `parentID` in the collection's public (encrypted) metadata. We assume this needs no server change. Older clients keep showing a flat list.
-2. **A document carries the tags of its folder and all folders above** (see 7.2).
-3. **Sharing a folder shares all its sub-folders** (bulk endpoint), and the client maintains this on every create and move.
-4. **Smarter tag selection** as in 7.2, useful even without any hierarchy.
-5. **Tree view with moving in the web app** for the desktop.
+1. **One tag (collection) per folder name**, usable in several hierarchies.
+2. **A document carries all tags of its path** (see 7.2).
+3. **Store the full paths with each document** (encrypted file metadata), for example `Car/Insurance/2025`. The paths are the source of truth for the desktop tree, the tags are derived from them, and levels can be computed from them. Without this, the tree is ambiguous (4.1). Not yet checked: whether existing apps keep such an extra field when a document is edited. Empty folders would need to be stored separately.
+4. **Sharing a folder shares all tags below it**, maintained by the client. **Caution:** because tags are reused, sharing `Car` must not share the whole `Insurance` tag, which also holds house documents. See open question 1.
+5. **Smarter tag selection** as in 7.2 and 7.3.
+6. **Tree view with moving in the web app** for the desktop.
 
-A small first step for upstream could be item 4 alone: it helps everyone with many collections and does not depend on the hierarchy decision.
+A small first step for upstream could be item 5 without levels: it helps everyone with many collections and does not depend on the hierarchy decision.
 
 ## 9. Open questions
 
-1. Should people a folder is shared with only view it, or also add documents? (Left open.)
-2. Can recipients put shared documents under their own tags? The server only lets users add files they own to a collection, so probably not directly. To be tried out.
-3. How many tags and documents do we realistically expect?
-4. Would the Ente team accept a parent reference in collection metadata?
+1. How can sharing a folder work with reused tags? Sharing a tag shares all its documents. Options: separate tags for shared trees, or an extra collection per shared folder.
+2. Should people a folder is shared with only view it, or also add documents? (Left open.)
+3. Can recipients put shared documents under their own tags? The server only lets users add files they own to a collection, so probably not directly. To be tried out.
+4. Would the Ente team accept the extra metadata (paths, levels)?
 
-Decided so far: equally named folders must stay distinct (one collection per folder node), documents and folders can be moved on the desktop, sharing includes the substructure, and Locker's basic structure stays unchanged.
+Decided so far: documents and folders can be moved on the desktop, sharing includes the substructure, Locker's basic structure stays unchanged, a tag stands on its own and may occur in several hierarchies. Expected size: at least 100 tags, probably several hundred.
