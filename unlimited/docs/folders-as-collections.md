@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Many people file documents in folders: taxes, insurance, contracts, one folder per year. Ente Locker offers a flat list of collections instead. We propose to keep that structure and to treat every folder name as a **collection**. A document belongs to the collections of its whole folder path, so it can appear in several hierarchies without being copied. On a PC the archive can then look like an ordinary folder tree. The main obstacle is number: such an archive quickly has hundreds of collections. We suggest a collection search, level-by-level selection that builds on Locker's existing filter, and the option for a partner to add documents to shared collections. The smallest step, a search field in the tag filter, is useful on its own.
+Many people file documents in folders: taxes, insurance, contracts, one folder per year. Ente Locker offers a flat list of collections instead. We propose to keep that structure and to treat every folder name as a **collection**. A document belongs to the collections of its whole folder path, so it can appear in several hierarchies without being copied. On a PC the archive can then look like an ordinary folder tree. The main obstacle is number: such an archive quickly has hundreds of collections. We suggest a collection search, level-by-level selection that builds on Locker's existing filter, and the option for a partner to add documents to shared collections. The smallest step, a search field in the collection filter, is useful on its own.
 
 Statements about how Locker behaves today come from reading its source code and documentation. Nothing proposed here has been built or tested.
 
