@@ -123,6 +123,20 @@ Against:
 - Levels change when folders move and must be updated by the client.
 - Tags created by hand in the app have no level; treat them as level 1.
 
+### 7.4 Search
+
+Goal: in the filter, type to find tags, select them, and see the documents carrying them.
+
+Seen in the code:
+
+- The global search matches collection names (substring) as well as documents, with a switch between "items" and "collections" (mobile `ui/mixins/search_mixin.dart`, `ui/components/search_result_view.dart`; web `components/items/ItemList.tsx`). Matching collections are listed as entries of their own; they do not act as filters.
+- The filter has all the logic needed (several tags, documents must carry all of them), but **no text field**: mobile shows every chip in a small scrolling sheet (`_FilterBottomSheet` in `recents_section_widget.dart`), web a menu of all collections (`CollectionFilters.tsx`).
+- Search and tag filter cannot be combined: while searching, the filtered home view is replaced.
+
+Proposal: a search field at the top of the filter sheet or menu that narrows the offered tags. Selected tags stay visible while typing.
+
+Assessment (not built or tested): this is a small, purely client-side change in both apps. Selections are stored as collection IDs, independent of which chips are shown, and name matching already exists. No server or data model change, and it needs neither levels nor paths. Searching text **within** the filtered documents would be a further step.
+
 ## 8. Proposed direction (draft)
 
 1. **One tag (collection) per folder name**, usable in several hierarchies.
@@ -132,7 +146,7 @@ Against:
 5. **Smarter tag selection** as in 7.2 and 7.3.
 6. **Tree view with moving in the web app** for the desktop.
 
-A small first step for upstream could be item 5 without levels: it helps everyone with many collections and does not depend on the hierarchy decision.
+**First step for upstream:** the search field in the tag filter (7.4). It helps everyone with many collections and does not depend on any other decision here.
 
 ## 9. Open questions
 
