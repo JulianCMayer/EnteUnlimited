@@ -8,10 +8,11 @@ We would like to organise documents in Ente Locker the way we do on a Linux or W
 
 ## 2. Requirements
 
-1. **Tree view on the desktop.** On Linux and Windows the archive should be able to look like a normal folder tree. There is no native Locker app for these systems, which is acceptable.
+1. **Folder tree on the desktop.** On Linux and Windows the archive should be able to look like a normal folder tree, and **documents and folders can be moved there**. There is no native Locker app for these systems, which is acceptable.
 2. **Every folder maps to a tag**, that is, to a Locker collection.
 3. **One document, several places.** A document can appear in two different hierarchies without being duplicated.
 4. **Usable on the phone** with hundreds or even a thousand collections.
+5. **Sharing follows the tree.** Sharing a folder shares its whole substructure. Whatever is moved into a shared folder becomes shared.
 
 ## 3. Initial idea
 
@@ -54,24 +55,50 @@ Looking at the current code:
 - Search matches collection names (`ui/mixins/search_mixin.dart`).
 - A document can be in several collections.
 
-## 6. Proposed direction (first draft)
+## 6. Sharing
 
-1. **One collection per folder**, with an optional `parentID` in the collection's encrypted metadata. No server change should be needed (assumption, not yet verified). Older clients would keep showing a flat list.
-2. **Store only the folder a document is filed in**, and compute the levels above on the client. (Open, see 4.2 and question 3.)
-3. **Smarter collection selection**, useful even without any hierarchy:
+### 6.1 How it works today
+
+Seen in the code and in `docs/docs/locker/`:
+
+- Only **whole collections** can be shared with other Ente users. A single item needs a collection of its own, or a public link.
+- Locker shares **view-only**: web sends the role `VIEWER` (`web/apps/locker/src/services/collection-sharing.ts`), mobile fixes it to viewer and the participant menu only offers "Remove access" (`ui/sharing/add_email_bottom_sheet.dart`, `share_collection_bottom_sheet.dart`).
+- The server also knows `COLLABORATOR` and `ADMIN`, which may add files (`server/ente/access.go`). Adding only works with one's own files, and `move-files` requires owning both collections and the files (`server/pkg/controller/collections/file_action.go`).
+- Each collection has its own key, which is encrypted for every recipient. There is no inheritance between collections.
+- The server has a bulk endpoint, `/collections/share/bulk`, for up to 100 collections per call. Ente Photos uses it, Locker does not.
+- People a collection is shared with receive its public metadata, but not the owner's private collection metadata (`GetCollectionsSharedWithUser` in `server/pkg/repo/collection.go`).
+- Public links exist per item and per collection.
+
+### 6.2 What this means for a shared folder tree
+
+(Design conclusions, not tested.)
+
+- To keep the substructure visible, **every folder collection in the subtree has to be shared** with the same people. Storing ancestor tags is then not needed for sharing. Sharing only the top folder, with ancestor tags on the documents, would give the recipient one flat list.
+- The **client** has to keep this up to date: a new or moved-in folder gets shared, a moved-out folder gets unshared. A client that does not know the tree will not do this.
+- A document moved into a shared folder is shared because it now belongs to a shared collection. Moving it out ends the access, unless it is still in another shared folder.
+- The parent reference must be in the **public** collection metadata, otherwise recipients cannot rebuild the tree. A parent the recipient has no access to is treated as the root.
+- Recipients can look, but not add or move. Changing that would need more than switching the role: moving other people's files is not possible today.
+
+## 7. Proposed direction (draft)
+
+1. **One collection per folder**, with an optional `parentID` in the collection's public (encrypted) metadata. We assume this needs no server change. Older clients keep showing a flat list.
+2. **Store only the folder a document is filed in**, and compute the levels above on the client. The price: apps that do not know the tree only show direct documents when filtering by a top folder.
+3. **Sharing a folder shares all its sub-folders** (bulk endpoint), and the client maintains this on every create and move.
+4. **Smarter collection selection**, useful even without any hierarchy:
    - a search field in the picker and in "all collections",
    - show and search the full path (`Car / Insurance`),
    - recently used and pinned collections first,
    - a collapsible tree picker,
    - filters that only offer collections which still lead to a result.
-4. **Tree view in the web app** for the desktop.
+5. **Tree view with moving in the web app** for the desktop.
 
-A small first step for upstream could be item 3 alone: it helps everyone with many collections and does not depend on the hierarchy decision.
+A small first step for upstream could be item 4 alone: it helps everyone with many collections and does not depend on the hierarchy decision.
 
-## 7. Open questions
+## 8. Open questions
 
-1. Should equally named folders in different places be the same tag or different folders?
-2. On the desktop, is viewing the tree enough, or should documents and folders also be moved there?
-3. Must older or unchanged apps find everything below a top-level folder, and must sharing a folder include its subfolders?
-4. How many folders and documents do we realistically expect?
-5. Would the Ente team accept a parent reference in collection metadata, and how would it interact with sharing?
+1. Should people a folder is shared with only view it, or also add and move things?
+2. Is it acceptable that unchanged apps do not show sub-folder documents under the top folder?
+3. How many folders and documents do we realistically expect?
+4. Would the Ente team accept a parent reference in collection metadata?
+
+Decided so far: equally named folders must stay distinct (one collection per folder node), documents and folders can be moved on the desktop, and sharing includes the substructure.
