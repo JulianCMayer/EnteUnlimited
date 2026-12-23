@@ -14,6 +14,30 @@ We would like to organise documents in Ente Locker the way we do on a Linux or W
 4. **Usable on the phone** with hundreds or even a thousand collections.
 5. **Sharing follows the tree.** Sharing a folder shares its whole substructure. Whatever is moved into a shared folder becomes shared.
 
+## Example: the yearly tax file
+
+A use everyone knows, and the one we have in mind:
+
+```
+Tax
+└── 2026
+    ├── Letters from the tax office
+    ├── Receipts
+    └── To be submitted later
+```
+
+As tags, a receipt from 2026 simply carries `Tax`, `2026` and `Receipts`. In the filter, tapping `Tax`, then `2026`, then `To be submitted later` leaves exactly the documents still to be sent in. A document that also belongs elsewhere (say a tradesman's invoice under `House`) gets one more tag instead of a copy.
+
+**Filing together.** One partner keeps the tax tags and shares them. The other sees them as today, and can also **add** their own documents to `Tax` and `2026`, without being able to change the owner's documents or structure.
+
+What this needs:
+
+- Seen in the code: the server has a `COLLABORATOR` role that may add one's own files to a shared collection. The mobile upload and edit pickers already offer every collection the user may add to.
+- Missing: Locker always shares as `VIEWER`, so there is no way to grant this role, and the web app's create dialog only offers one's own collections. Not tried out.
+- To watch: a tag like `2026` is likely used elsewhere too. Sharing it shares all of those documents (see 6.2).
+
+**Why we do not want a file limit.** Tax documents pile up every year and have to be kept. An archive like this is a very good use of Locker, and a fixed number of files (currently 1000 in the mobile app) works against it.
+
 ## 3. Initial idea
 
 Every folder becomes a tag. A document gets the tags of all folders on its path up to the root, so a document on level 5 has 5 tags. This is very flexible: several places simply means several sets of tags.
@@ -76,7 +100,7 @@ Seen in the code and in `docs/docs/locker/`:
 - Recipients only see documents in collections shared with them. Sharing a folder therefore means sharing collections, and the **client** has to keep that up to date on every create and move.
 - Since a tag stands on its own and is reused (see 7.3), sharing a tag shares **all** its documents, also those from other hierarchies. Sharing `Car` including `Insurance` would expose house insurance too. This is not solved yet.
 - Anything recipients need to rebuild the tree (paths, levels) must be in public metadata, not in the owner's private metadata.
-- Recipients can look, but not add or move. Changing that would need more than switching the role: moving other people's files is not possible today.
+- Recipients can look today. **Adding** their own documents to a shared tag is supported by the server (`COLLABORATOR`), but Locker does not offer it. Changing or moving the owner's documents is not wanted.
 
 ## 7. Handling hundreds or thousands of tags
 
@@ -151,8 +175,7 @@ Assessment (not built or tested): this is a small, purely client-side change in 
 ## 9. Open questions
 
 1. How can sharing a folder work with reused tags? Sharing a tag shares all its documents. Options: separate tags for shared trees, or an extra collection per shared folder.
-2. Should people a folder is shared with only view it, or also add documents? (Left open.)
-3. Can recipients put shared documents under their own tags? The server only lets users add files they own to a collection, so probably not directly. To be tried out.
-4. Would the Ente team accept the extra metadata (paths, levels)?
+2. Can recipients also put documents they **received** under their own tags? The server only lets users add files they own, so probably not directly. To be tried out.
+3. Would the Ente team accept the extra metadata (paths, levels)?
 
-Decided so far: documents and folders can be moved on the desktop, sharing includes the substructure, Locker's basic structure stays unchanged, a tag stands on its own and may occur in several hierarchies. Expected size: at least 100 tags, probably several hundred.
+Decided so far: documents and folders can be moved on the desktop, sharing includes the substructure, Locker's basic structure stays unchanged, a tag stands on its own and may occur in several hierarchies. Recipients view as today and may add their own documents to shared tags. Expected size: at least 100 tags, probably several hundred.
