@@ -79,26 +79,48 @@ Seen in the code and in `docs/docs/locker/`:
 - The parent reference must be in the **public** collection metadata, otherwise recipients cannot rebuild the tree. A parent the recipient has no access to is treated as the root.
 - Recipients can look, but not add or move. Changing that would need more than switching the role: moving other people's files is not possible today.
 
-## 7. Proposed direction (draft)
+## 7. Handling hundreds or thousands of tags
+
+Guiding decision: Locker's basic structure stays as it is. We consider tagging the better filing system, so we only change how tags are **found and offered**.
+
+### 7.1 Where all tags are listed today
+
+| | Mobile | Web |
+| --- | --- | --- |
+| Filter chips above the documents | one chip per collection | one chip per collection |
+| Filter menu | sheet with all chips | dropdown with all collections |
+| "All collections" | one list | one grid |
+| Choosing collections for a document | all chips, no search | a row with all chips |
+
+The global search does match collection names, but these four places have no search of their own.
+
+### 7.2 Principle: never show all tags at once
+
+1. **One searchable tag picker**, used for filtering, adding and "all collections". Typing `ins 25` finds `Car / Insurance / 2025`.
+2. **A short chip row:** selected tags first, then the tags that still occur in the result, limited to about ten (pinned, recently used, most documents), then "more". The collection model already has an `order` field, which Locker's sorting does not use.
+3. **Drill-down with the existing filter.** Both apps already narrow the chips to tags that occur on the remaining documents. If a document also carries its ancestor tags, selecting `Car` offers `Insurance`, `2025` and so on, with no new logic.
+4. **Top level first.** With the optional parent reference, the unfiltered chip row can show only root tags.
+5. **Path as the label** where names repeat (`Insurance · Car`), and a document count per tag.
+
+This changes the recommendation in 4.2: **store the ancestor tags**, as in the initial idea. Drill-down then works with the existing filter, even in unchanged apps. The price is that moving a subtree re-tags every document below it, which the desktop client has to do.
+
+Still to measure: sync time with 1000 collections (see 4.3). No UI change helps there.
+
+## 8. Proposed direction (draft)
 
 1. **One collection per folder**, with an optional `parentID` in the collection's public (encrypted) metadata. We assume this needs no server change. Older clients keep showing a flat list.
-2. **Store only the folder a document is filed in**, and compute the levels above on the client. The price: apps that do not know the tree only show direct documents when filtering by a top folder.
+2. **A document carries the tags of its folder and all folders above** (see 7.2).
 3. **Sharing a folder shares all its sub-folders** (bulk endpoint), and the client maintains this on every create and move.
-4. **Smarter collection selection**, useful even without any hierarchy:
-   - a search field in the picker and in "all collections",
-   - show and search the full path (`Car / Insurance`),
-   - recently used and pinned collections first,
-   - a collapsible tree picker,
-   - filters that only offer collections which still lead to a result.
+4. **Smarter tag selection** as in 7.2, useful even without any hierarchy.
 5. **Tree view with moving in the web app** for the desktop.
 
 A small first step for upstream could be item 4 alone: it helps everyone with many collections and does not depend on the hierarchy decision.
 
-## 8. Open questions
+## 9. Open questions
 
-1. Should people a folder is shared with only view it, or also add and move things?
-2. Is it acceptable that unchanged apps do not show sub-folder documents under the top folder?
-3. How many folders and documents do we realistically expect?
+1. Should people a folder is shared with only view it, or also add documents? (Left open.)
+2. Can recipients put shared documents under their own tags? The server only lets users add files they own to a collection, so probably not directly. To be tried out.
+3. How many tags and documents do we realistically expect?
 4. Would the Ente team accept a parent reference in collection metadata?
 
-Decided so far: equally named folders must stay distinct (one collection per folder node), documents and folders can be moved on the desktop, and sharing includes the substructure.
+Decided so far: equally named folders must stay distinct (one collection per folder node), documents and folders can be moved on the desktop, sharing includes the substructure, and Locker's basic structure stays unchanged.
