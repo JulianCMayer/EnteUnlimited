@@ -1,22 +1,16 @@
-# Folders as collections: a folder tree for Ente Locker
+# Folders as Tags: Filing Large Document Archives in Ente Locker
 
-Status: draft, brainstorming in progress (last update 2026-12-23).
+*A proposal. December 2026.*
+
+## Abstract
+
+Many people file documents in folders: taxes, insurance, contracts, one folder per year. Ente Locker offers a flat list of collections instead. We propose to keep that structure and to treat every folder name as a **tag** (a collection). A document carries the tags of its whole folder path, so it can appear in several hierarchies without being copied. On a PC the archive can then look like an ordinary folder tree. The main obstacle is number: such an archive quickly has hundreds of tags. We suggest a tag search, level-by-level selection that builds on Locker's existing filter, and the option for a partner to add documents to shared tags. The smallest step, a search field in the tag filter, is useful on its own.
+
+Statements about how Locker behaves today come from reading its source code and documentation. Nothing proposed here has been built or tested.
 
 ## 1. Problem
 
-We would like to organise documents in Ente Locker the way we do on a Linux or Windows PC: a nested folder tree. Locker has a flat list of collections.
-
-## 2. Requirements
-
-1. **Folder tree on the desktop.** On Linux and Windows the archive should be able to look like a normal folder tree, and **documents and folders can be moved there**. There is no native Locker app for these systems, which is acceptable.
-2. **Every folder maps to a tag**, that is, to a Locker collection.
-3. **One document, several places.** A document can appear in two different hierarchies without being duplicated.
-4. **Usable on the phone** with hundreds or even a thousand collections.
-5. **Sharing follows the tree.** Sharing a folder shares its whole substructure. Whatever is moved into a shared folder becomes shared.
-
-## Example: the yearly tax file
-
-A use everyone knows, and the one we have in mind:
+A typical household archive is a tree:
 
 ```
 Tax
@@ -26,156 +20,128 @@ Tax
     └── To be submitted later
 ```
 
-As tags, a receipt from 2026 simply carries `Tax`, `2026` and `Receipts`. In the filter, tapping `Tax`, then `2026`, then `To be submitted later` leaves exactly the documents still to be sent in. A document that also belongs elsewhere (say a tradesman's invoice under `House`) gets one more tag instead of a copy.
+Folders are familiar from Linux and Windows, but they force one place per document. A tradesman's invoice belongs under `House` and under `Tax`, and ends up copied or hard to find.
 
-**Filing together.** One partner keeps the tax tags and shares them. The other sees them as today, and can also **add** their own documents to `Tax` and `2026`, without being able to change the owner's documents or structure.
+Tags solve this, and we consider tagging the better filing system. Locker already has it: collections are flat, and a document can be in several. What is missing is a way to work with **many** of them, and a way to see them as a tree where that is wanted.
 
-What this needs:
+## 2. Requirements
 
-- Seen in the code: the server has a `COLLABORATOR` role that may add one's own files to a shared collection. The mobile upload and edit pickers already offer every collection the user may add to.
-- Missing: Locker always shares as `VIEWER`, so there is no way to grant this role, and the web app's create dialog only offers one's own collections. Not tried out.
-- To watch: a tag like `2026` is likely used elsewhere too. Sharing it shares all of those documents (see 6.2).
+1. **Tags stay the basis.** Locker's basic structure does not change.
+2. **A folder tree on the desktop.** On Linux and Windows the archive can look like normal folders, and documents and folders can be moved there. No native app for these systems is required.
+3. **One document, several places,** without duplicates.
+4. **Usable with hundreds of tags** (at least 100, probably several hundred), on the phone as well.
+5. **Sharing follows the tree.** Sharing a folder covers its substructure, and what is moved into it becomes shared.
+6. **Filing together.** The people shared with can view, and can add their own documents to shared tags. They cannot change the owner's documents or structure.
+7. **No tight limit on the number of files.** Archives grow every year and documents often have to be kept for a long time.
 
-**Why we do not want a file limit.** Tax documents pile up every year and have to be kept. An archive like this is a very good use of Locker, and a fixed number of files (currently 1000 in the mobile app) works against it.
+## 3. Folders as tags
 
-## 3. Initial idea
+Every folder name becomes a tag. A document carries all tags on its path: a receipt in `Tax / 2026 / Receipts` has the tags `Tax`, `2026` and `Receipts`. A tag stands on its own and may be used in several hierarchies.
 
-Every folder becomes a tag. A document gets the tags of all folders on its path up to the root, so a document on level 5 has 5 tags. This is very flexible: several places simply means several sets of tags.
+**What tags alone cannot do** is rebuild the tree. A document filed in `Car / 2025` and `House / 2026` carries `Car, 2025, House, 2026`. Nothing says which year belongs where, so it would also show up in `Car / 2026`. The order of `{A, B}` is unknown as well.
 
-## 4. Critique
+**Proposal:** store the full paths with each document, in its encrypted metadata. The paths are the source of truth for the desktop tree, and the tags are derived from them. Locker's apps keep working with tags only. Moving a folder then means rewriting paths and re-tagging the documents below it, which the desktop client does. Empty folders have to be recorded separately. It still needs checking whether current apps preserve an extra metadata field when a document is edited.
 
-### 4.1 Plain name tags cannot be turned back into a tree
+*Alternative considered:* one collection per folder node with a reference to its parent. It rebuilds the tree directly and makes moving cheap, but `Insurance` under `Car` and under `House` become two different collections, which gives up the free use of tags.
 
-If a tag is identified by its name only:
+## 4. Hierarchy and selection
 
-- `/Car/Insurance` and `/House/Insurance` share the tag `Insurance`.
-- A document filed in `/Car/2025` and `/House/2026` carries `Car, 2025, House, 2026`. Nothing says which year belongs to which branch, so it also shows up in `/Car/2026`.
-- The order is lost: `{A, B}` can mean `/A/B` or `/B/A`.
-
-So name tags alone do not meet requirement 1. One way out is a separate collection per folder node. We prefer to keep a tag standing on its own and to store the tree elsewhere, see 8.
-
-### 4.2 Should ancestor tags be stored on the document?
-
-| | Store all ancestors | Store only the folder itself |
-| --- | --- | --- |
-| Filtering by a top-level folder in today's apps | works | only direct documents |
-| Sharing a top-level folder | includes everything below (as a flat list) | direct documents only |
-| Moving a folder with its subtree | every document below must be re-tagged | one change to the parent reference |
-| Consistency | can drift if a client only adds the leaf | nothing to keep in sync |
-
-A client that understands parent references can compute "everything below `Car`" itself, so storing ancestors mainly helps clients that do **not** understand the tree.
-
-### 4.3 Scale
-
-Looking at the current code:
-
-- The mobile app requests the files of each changed collection separately, all in parallel (`mobile/apps/locker/lib/services/collections/collections_service.dart`, `sync()`). The web app does it one after the other (`web/apps/locker/src/services/sync/sync.ts`). With 1000 folders, a first sign-in means about 1000 requests. This needs to be measured.
-- The collection picker on mobile lays out every collection as a chip in one wrapping list, without a search field (`ui/components/collection_selection_widget.dart`).
-- The "all collections" list is one flat, alphabetical list (favorites first).
-
-## 5. What already exists
-
-- Both apps let you select several collections and show only documents that are in **all** of them (mobile: `ui/components/recents_section_widget.dart`; web: `components/items/ItemList.tsx`). Both also reorder or narrow the other chips accordingly. This is already most of a tag filter.
-- Search matches collection names (`ui/mixins/search_mixin.dart`).
-- A document can be in several collections.
-
-## 6. Sharing
-
-### 6.1 How it works today
-
-Seen in the code and in `docs/docs/locker/`:
-
-- Only **whole collections** can be shared with other Ente users. A single item needs a collection of its own, or a public link.
-- Locker shares **view-only**: web sends the role `VIEWER` (`web/apps/locker/src/services/collection-sharing.ts`), mobile fixes it to viewer and the participant menu only offers "Remove access" (`ui/sharing/add_email_bottom_sheet.dart`, `share_collection_bottom_sheet.dart`).
-- The server also knows `COLLABORATOR` and `ADMIN`, which may add files (`server/ente/access.go`). Adding only works with one's own files, and `move-files` requires owning both collections and the files (`server/pkg/controller/collections/file_action.go`).
-- Each collection has its own key, which is encrypted for every recipient. There is no inheritance between collections.
-- The server has a bulk endpoint, `/collections/share/bulk`, for up to 100 collections per call. Ente Photos uses it, Locker does not.
-- People a collection is shared with receive its public metadata, but not the owner's private collection metadata (`GetCollectionsSharedWithUser` in `server/pkg/repo/collection.go`).
-- Public links exist per item and per collection.
-
-### 6.2 What this means for a shared folder tree
-
-(Design conclusions, not tested.)
-
-- Recipients only see documents in collections shared with them. Sharing a folder therefore means sharing collections, and the **client** has to keep that up to date on every create and move.
-- Since a tag stands on its own and is reused (see 7.3), sharing a tag shares **all** its documents, also those from other hierarchies. Sharing `Car` including `Insurance` would expose house insurance too. This is not solved yet.
-- Anything recipients need to rebuild the tree (paths, levels) must be in public metadata, not in the owner's private metadata.
-- Recipients can look today. **Adding** their own documents to a shared tag is supported by the server (`COLLABORATOR`), but Locker does not offer it. Changing or moving the owner's documents is not wanted.
-
-## 7. Handling hundreds or thousands of tags
-
-Guiding decision: Locker's basic structure stays as it is. We consider tagging the better filing system, so we only change how tags are **found and offered**.
-
-### 7.1 Where all tags are listed today
+### 4.1 Where Locker lists all collections today
 
 | | Mobile | Web |
 | --- | --- | --- |
-| Filter chips above the documents | one chip per collection | one chip per collection |
+| Filter chips above the documents | one per collection | one per collection |
 | Filter menu | sheet with all chips | dropdown with all collections |
 | "All collections" | one list | one grid |
 | Choosing collections for a document | all chips, no search | a row with all chips |
 
-The global search does match collection names, but these four places have no search of their own.
+This works for twenty collections, not for several hundred.
 
-### 7.2 Principle: never show all tags at once
+### 4.2 Principle: never show all tags at once
 
-1. **One searchable tag picker**, used for filtering, adding and "all collections". Typing `ins` finds `Insurance`.
-2. **A short chip row:** selected tags first, then the tags that still occur in the result, limited to about ten (pinned, recently used, most documents), then "more". The collection model already has an `order` field, which Locker's sorting does not use.
-3. **Drill-down with the existing filter.** Both apps already narrow the chips to tags that occur on the remaining documents. If a document also carries its ancestor tags, selecting `Car` offers `Insurance`, `2025` and so on, with no new logic.
-4. **Top level first.** The unfiltered chip row shows level 1 tags (see 7.3).
-5. A document count per tag.
+- A short chip row: selected tags first, then tags still present in the result, limited to about ten (pinned, recently used, most documents), then "more". Collections already have an `order` field, which Locker's sorting does not use.
+- A document count per tag.
+- One searchable tag picker everywhere (see 5).
 
-This changes the recommendation in 4.2: **store the ancestor tags**, as in the initial idea. Drill-down then works with the existing filter, even in unchanged apps. The price is that moving a subtree re-tags every document below it, which the desktop client has to do.
+### 4.3 Clicking through levels
 
-Still to measure: sync time with 1000 collections (see 4.3). No UI change helps there.
+Both apps already let you select several collections, show only documents that are in all of them, and then reorder or narrow the other chips. Because a document carries its ancestor tags, this **is** a drill-down: after `Tax`, only tags found on tax documents remain.
 
-### 7.3 Tag levels
+To make it feel like a tree, each tag gets a **level**. The selection starts with level 1. After a tap, the tags of the next level found on the remaining documents come first, and everything else is under "more".
 
-Proposal: a tag stands on its own and may occur in several hierarchies. Each tag gets a **level**: the highest place (closest to the root) where it occurs. Selection starts with level 1. After tapping a tag, the level 2 tags found on the remaining documents are offered first, and everything else is under "more".
+A tag can occur at different depths: `2026` may be a top folder in one place and a sub-folder of `Tax` in another. If it only had its highest level, it would be missing from the second step under `Tax`. We therefore suggest storing **all** levels of a tag. Using only the highest level is simpler and also possible.
 
-In favour:
+Levels can be computed from the paths. Tags created by hand count as level 1. Current apps ignore levels, so this ordering needs app changes, while the narrowing itself works today.
 
-- Clicking through feels like a folder tree, while Locker stays a tag system.
-- One number per tag, no parent references needed for selection.
-- One tag (`Insurance`) serves all hierarchies.
+## 5. Search
 
-Against:
+The goal: type in the filter, pick the matching tags, and see the documents that carry them.
 
-- **A tag used at different depths only has one level.** If `2025` is a top folder once and a sub-folder of `Car` elsewhere, it becomes level 1, appears among the top tags and is missing from the second step under `Car` (it is under "more"). Alternative: store **all** levels of a tag (`2025`: 1 and 2) and offer it at each.
-- A level says nothing about which parent. That is fine for filtering, because only tags found on the remaining documents are offered, but it cannot rebuild the desktop tree (4.1).
-- Unchanged apps ignore levels, so the two-step selection needs app changes. The plain narrowing filter works today.
-- Levels change when folders move and must be updated by the client.
-- Tags created by hand in the app have no level; treat them as level 1.
+- The global search already matches collection names as well as documents, with a switch between "items" and "collections". Matching collections are listed as entries; they do not act as filters.
+- The filter already combines several tags but has **no text field**.
+- Search and tag filter cannot be combined: while searching, the filtered view is replaced.
 
-### 7.4 Search
+**Proposal:** a search field at the top of the filter sheet (mobile) and filter menu (web) that narrows the offered tags, with selected tags staying visible. The same picker serves adding a document and "all collections". This appears to be a small change in the apps only: selections are kept as collection IDs, independent of which chips are shown, and name matching exists. It needs no server change, no levels and no paths. Searching text within the filtered documents could follow.
 
-Goal: in the filter, type to find tags, select them, and see the documents carrying them.
+## 6. Sharing
 
-Seen in the code:
+### 6.1 Today
 
-- The global search matches collection names (substring) as well as documents, with a switch between "items" and "collections" (mobile `ui/mixins/search_mixin.dart`, `ui/components/search_result_view.dart`; web `components/items/ItemList.tsx`). Matching collections are listed as entries of their own; they do not act as filters.
-- The filter has all the logic needed (several tags, documents must carry all of them), but **no text field**: mobile shows every chip in a small scrolling sheet (`_FilterBottomSheet` in `recents_section_widget.dart`), web a menu of all collections (`CollectionFilters.tsx`).
-- Search and tag filter cannot be combined: while searching, the filtered home view is replaced.
+- Only whole collections can be shared with other users. Single items can be shared by public link.
+- Locker shares **view-only**. This part works well for us.
+- The server also has a `COLLABORATOR` role that may add its **own** files to a shared collection. Locker does not offer it. The mobile upload and edit pickers already list every collection the user may add to; the web create dialog lists only the user's own.
+- Each collection has its own key; nothing is inherited between collections.
+- A bulk sharing endpoint exists (up to 100 collections per call). Ente Photos uses it, Locker does not.
+- Recipients receive a collection's public metadata, not the owner's private metadata.
 
-Proposal: a search field at the top of the filter sheet or menu that narrows the offered tags. Selected tags stay visible while typing.
+### 6.2 With folders as tags
 
-Assessment (not built or tested): this is a small, purely client-side change in both apps. Selections are stored as collection IDs, independent of which chips are shown, and name matching already exists. No server or data model change, and it needs neither levels nor paths. Searching text **within** the filtered documents would be a further step.
+- Sharing a folder means sharing its tags. The client has to keep this up to date on every create and move. To click through levels, recipients need the sub-tags too, and the level information must be in public metadata.
+- Filing together needs the collaborator role in Locker.
+- **Limit of reused tags:** sharing a tag shares all its documents. Sharing `2026` for the tax folder also shares everything else from 2026. Options: more specific names (`Tax 2026`), separate tags for shared trees, or an additional collection per shared folder.
+- The server lets a user add only files they own to a collection. The owner of a tree therefore cannot put a partner's document under further tags, and a recipient cannot put a received document under own tags.
+- A partner using an unchanged app adds tags but no paths. The desktop client would have to place such documents from their tags or show them as unsorted.
 
-## 8. Proposed direction (draft)
+## 7. Example: the yearly tax file
 
-1. **One tag (collection) per folder name**, usable in several hierarchies.
-2. **A document carries all tags of its path** (see 7.2).
-3. **Store the full paths with each document** (encrypted file metadata), for example `Car/Insurance/2025`. The paths are the source of truth for the desktop tree, the tags are derived from them, and levels can be computed from them. Without this, the tree is ambiguous (4.1). Not yet checked: whether existing apps keep such an extra field when a document is edited. Empty folders would need to be stored separately.
-4. **Sharing a folder shares all tags below it**, maintained by the client. **Caution:** because tags are reused, sharing `Car` must not share the whole `Insurance` tag, which also holds house documents. See open question 1.
-5. **Smarter tag selection** as in 7.2 and 7.3.
-6. **Tree view with moving in the web app** for the desktop.
+Two partners collect what they need for the tax return.
 
-**First step for upstream:** the search field in the tag filter (7.4). It helps everyone with many collections and does not depend on any other decision here.
+1. One of them has the folders `Tax / 2026 /` with `Letters from the tax office`, `Receipts` and `To be submitted later`.
+2. A letter from the tax office is scanned with the phone and tagged `Tax`, `2026`, `Letters from the tax office`.
+3. A tradesman's invoice gets `House` and also `Tax`, `2026`, `Receipts`. It exists once and appears in both places.
+4. The tax tags are shared. The other partner adds their own donation receipt with `Tax` and `2026`, without being able to change anything else.
+5. In spring, tapping `Tax`, `2026`, `To be submitted later` shows exactly what is still missing at the tax office.
+6. On the PC the same archive is a folder tree. Dragging a document from `To be submitted later` to `Receipts` changes its path and its tags.
 
-## 9. Open questions
+The next year adds another set of documents, and the old ones stay. This is why a fixed file limit works against the use: the mobile app currently stops at 1000 files per account for paid plans (the value is built into the app; the web app follows the server).
 
-1. How can sharing a folder work with reused tags? Sharing a tag shares all its documents. Options: separate tags for shared trees, or an extra collection per shared folder.
-2. Can recipients also put documents they **received** under their own tags? The server only lets users add files they own, so probably not directly. To be tried out.
-3. Would the Ente team accept the extra metadata (paths, levels)?
+## 8. Open questions
 
-Decided so far: documents and folders can be moved on the desktop, sharing includes the substructure, Locker's basic structure stays unchanged, a tag stands on its own and may occur in several hierarchies. Recipients view as today and may add their own documents to shared tags. Expected size: at least 100 tags, probably several hundred.
+1. How should a folder with reused tags be shared without exposing more than intended?
+2. How many documents and tags can the apps sync comfortably? The mobile app requests each changed collection separately and in parallel, the web app one after the other, so a first sign-in with 1000 tags means about 1000 requests. This should be measured.
+3. Do current apps preserve additional document metadata when editing?
+4. Should recipients be able to put received documents under their own tags?
+5. All levels per tag, or only the highest?
+
+## 9. Proposal to the Ente team
+
+We suggest four independent steps, smallest first.
+
+1. **Search field in the tag filter and picker** (mobile and web).
+2. **Keep long tag lists manageable:** a capped chip row, pinned and recent tags first, document counts.
+3. **Offer the collaborator role in Locker,** including shared collections in the web create dialog.
+4. **Hierarchy:** paths and levels in encrypted metadata, level-by-level selection, and a tree view with moving in the web app.
+
+Related request: let the mobile app follow the server's file limit, and consider a higher limit for document archives.
+
+We would be glad to hear whether these directions fit your plans for Locker, and which of them you would accept as contributions.
+
+## Appendix: where to look in the code
+
+| Topic | Files |
+| --- | --- |
+| Multi-tag filter | mobile `apps/locker/lib/ui/components/recents_section_widget.dart`; web `apps/locker/src/components/items/ItemList.tsx`, `collections/CollectionFilters.tsx` |
+| Search | mobile `ui/mixins/search_mixin.dart`, `ui/components/search_result_view.dart` |
+| Tag picker | mobile `ui/components/collection_selection_widget.dart` |
+| Sharing | web `apps/locker/src/services/collection-sharing.ts`; mobile `ui/sharing/`; server `ente/access.go`, `pkg/controller/collections/file_action.go`, `share.go` |
+| Sync | mobile `services/collections/collections_service.dart`; web `services/sync/sync.ts` |
