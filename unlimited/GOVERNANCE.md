@@ -28,7 +28,8 @@ unlimited/
 
 .github/workflows/
 ├── unlimited-upstream-sync.yml  holt nachts Ente-Updates und deaktiviert Ente-Workflows
-└── unlimited-patch-check.yml    prüft, dass die Patches noch passen und der Server baut
+├── unlimited-patch-check.yml    prüft, dass die Patches noch passen und der Server baut
+└── unlimited-dependabot-schliessen.yml  schließt Pull Requests von Dependabot
 ```
 
 Daneben gibt es den Branch `gh-pages`: Er enthält nur die veröffentlichte Infoseite (<https://juliancmayer.github.io/EnteUnlimited/>) und wird aus dem Betriebs-Repository befüllt. Er hat mit dem Ente-Code nichts zu tun.
@@ -54,7 +55,7 @@ Das Ente-Repository bringt rund 60 eigene Workflows mit (Builds, Releases, Deplo
 
 ### Dependabot
 
-Entes `.github/dependabot.yml` lässt Dependabot auch bei uns Pull Requests für Abhängigkeits-Updates öffnen. Diese ändern Ente-Dateien und werden **nie gemerged, sondern geschlossen**. Abhängigkeits-Updates bekommen wir über den Upstream-Sync, sobald Ente sie übernommen hat. Wer die Pull Requests ganz abstellen will, pausiert Dependabot in den Repository-Einstellungen unter *Code security*, ohne `dependabot.yml` zu ändern.
+Entes `.github/dependabot.yml` lässt Dependabot auch bei uns Pull Requests für Abhängigkeits-Updates öffnen. Diese ändern Ente-Dateien und werden **nie gemerged, sondern geschlossen**. Abhängigkeits-Updates bekommen wir über den Upstream-Sync, sobald Ente sie übernommen hat. Das Schließen übernimmt `unlimited-dependabot-schliessen.yml` von selbst, ohne `dependabot.yml` zu ändern. Von Hand wieder geöffnete Dependabot-PRs schließt er erneut.
 
 ## Konfiguration statt Code
 
