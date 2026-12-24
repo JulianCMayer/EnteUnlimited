@@ -80,7 +80,7 @@ class FlagService {
 
   bool get enableVectorDb => hasGrantedMLConsent;
 
-  bool get newMemories => internalUser;
+  bool get newMemories => true;
 
   bool get specialMemoriesViewerPreview => true;
 
@@ -133,6 +133,8 @@ class FlagService {
   bool get clusteringV2 => internalUser;
 
   bool get shareOptions => internalUser;
+
+  bool get photobook => internalUser;
 
   Future<void> tryRefreshFlags() async {
     try {
