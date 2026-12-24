@@ -131,7 +131,11 @@ Der Server liefert Admins die Belegung pro Konto (`GET /admin/user`: `storageCon
 - `ente admin user usage [--all]`: alle Konten mit belegt, Kontingent, Prozent und Dateien, dazu die Summe.
 - `ente admin user set-code <email> [--code N] [--minutes 30] [--for-app photos]`: setzt einen Code für Registrierung oder Anmeldung, ohne Angabe einen zufälligen 6-stelligen.
 
-Der Server begrenzt Admin-Aufrufe: `/admin/users` (Liste, also auch `usage`) und `add-ott` je 10 pro Stunde, `/admin/user` 60 pro Stunde.
+Der nächtliche Sync prüft nur die Server-Patches. Passt ein CLI-Patch nach einem Ente-Update nicht mehr, schlägt nur der Patch-Check fehl (Mail an den Besitzer); Ente-Updates für den Server kommen trotzdem an.
+
+Codes gelten nur für die angegebene App (Standard `photos`); wer sich in Locker registriert, braucht `--for-app locker`.
+
+Der Server begrenzt Admin-Aufrufe: `/admin/users` (Liste, also auch `usage`) und `add-ott` je 10 pro Stunde, `/admin/user` 60 pro Stunde. `usage` fragt jedes Konto einzeln ab; bei 25 Konten geht es also etwa zweimal pro Stunde.
 
 ```sh
 unlimited/scripts/build-cli.sh [ziel]        # baut ./ente (braucht Rust, unter Linux libdbus-1-dev und pkg-config)

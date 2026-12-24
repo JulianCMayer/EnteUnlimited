@@ -85,6 +85,10 @@ jobs:
               run: |
                   work="$RUNNER_TEMP/patched"
                   mkdir -p "$work"
+                  # Nur die Server-Patches blockieren den Sync: Ohne passenden
+                  # Server-Patch darf nichts nach main. Die CLI-Patches prüft
+                  # danach der Patch-Check; schlägt der fehl, kommt eine Mail,
+                  # Server-Updates von Ente kommen trotzdem an.
                   cp -a server "$work/server"
                   unlimited/scripts/apply-patches.sh --check "$work"
 
