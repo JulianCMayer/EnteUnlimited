@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>ente-locker-sync</title>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="#1F8A70"/>
+  <path d="M26 50V41q0-6 6-6h21l8 8h35q6 0 6 6v1z" fill="#F6D58E"/>
+  <rect x="26" y="50" width="76" height="48" rx="7" fill="#FFFFFF"/>
+  <g stroke="#1F8A70" stroke-width="7" fill="none" stroke-linecap="round">
+    <path d="M50 74A14 14 0 0 1 73.9 64.1"/>
+    <path d="M78 74A14 14 0 0 1 54.1 83.9"/>
+  </g>
+  <g fill="#1F8A70" stroke="#1F8A70" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M79.2 69.3L78.4 59.4L69.4 68.4z"/>
+    <path d="M48.8 78.7L49.6 88.6L58.6 79.6z"/>
+  </g>
+</svg>
