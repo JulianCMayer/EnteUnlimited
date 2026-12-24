@@ -89,7 +89,14 @@ jobs:
               run: cargo install cargo-deb --locked --version "$CARGO_DEB_VERSION"
 
             - name: Testen
-              run: cargo test --locked --lib
+              # Bei einem Fehler das Ende der Ausgabe als Anmerkung zeigen: Die ist ohne Anmeldung lesbar.
+              run: |
+                  if ! cargo test --locked --lib 2>&1 | tee /tmp/test.log; then
+                      msg=$(grep -vE '^ *(Compiling|Downloaded|Downloading) ' /tmp/test.log | tail -n 60)
+                      msg="${msg//'%'/'%25'}"; msg="${msg//$'\r'/}"; msg="${msg//$'\n'/'%0A'}"
+                      echo "::error title=cargo test::$msg"
+                      exit 1
+                  fi
 
             - name: Bauen
               run: cargo build --release --locked
