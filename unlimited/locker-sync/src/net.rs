@@ -115,6 +115,14 @@ impl WithoutUrlRef for reqwest::Error {
 mod tests {
     use super::*;
 
+    /// Beide Clients müssen starten. Sind in rustls zwei Krypto-Anbieter aktiv (ring und aws-lc-rs),
+    /// bricht der Client der Ente-Crates erst zur Laufzeit ab, nicht beim Bauen.
+    #[test]
+    fn clients_start() {
+        ente_core::http::Http::new().unwrap();
+        crate::transfer::client();
+    }
+
     #[test]
     fn host_only() {
         assert_eq!(host("https://s3.example.com/bucket/x?X-Amz-Signature=abc"), "s3.example.com");

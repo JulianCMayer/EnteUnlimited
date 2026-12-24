@@ -41,7 +41,9 @@ rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] 
 sha2 = "0.10"
 hex = "0.4.3"
 futures-util = "0.3.34"
-reqwest = { version = "0.12.28", default-features = false, features = ["http2", "rustls-tls-native-roots", "rustls-tls-webpki-roots", "stream"] }
+# Gleiche Hauptversion wie in rust/Cargo.toml: 0.12 brächte `ring` als zweiten Krypto-Anbieter in rustls,
+# dann bricht der HTTP-Client der Ente-Crates beim Start ab (Test `net::tests::clients_start`).
+reqwest = { version = "0.13.5", default-features = false, features = ["http2", "rustls", "stream", "system-proxy"] }
 bytes = "1"
 tracing = "0.1.45"
 tracing-log = "0.2.0"
