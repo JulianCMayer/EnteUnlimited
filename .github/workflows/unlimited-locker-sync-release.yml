@@ -99,12 +99,21 @@ jobs:
               run: |
                   set +e
                   apt-get install -y strace >/dev/null 2>&1
-                  { id; echo "HOME=$HOME"; git --version; stat -c '%u %a %F %n' "$HOME" "$HOME"/.[a-z]* "$HOME"/.config/* ../../.git ../.. . .gitignore; git config --list --show-origin; } > /tmp/d1 2>&1
-                  timeout 40 strace -f -s 200 -e trace=%file,getdents64 -o /tmp/st cargo test --locked --lib --no-run > /tmp/d2 2>&1
-                  { echo "--- cargo"; grep -v -E '^ *(Compiling|Downloaded)' /tmp/d2 | tail -12
-                    echo "--- fehler ausser ENOENT"; grep -E '= -1 E' /tmp/st | grep -v ENOENT | sort -k2 | uniq -f1 | head -30
-                    echo "--- letzte"; grep -nE '__w|gitignore|git/ignore|github/home' /tmp/st | tail -45; } | cut -c1-260 > /tmp/d3
-                  for f in d1 d3; do m=$(cat /tmp/$f); m="${m//'%'/'%25'}"; m="${m//$'\r'/}"; echo "::warning title=$f::${m//$'\n'/'%0A'}"; done
+                  w="$GITHUB_WORKSPACE"; git config --global --add safe.directory '*'
+                  ann() { m=$(cut -c1-220 | head -c 3800); m="${m//'%'/'%25'}"; m="${m//$'\r'/}"; echo "::warning title=$1::${m//$'\n'/'%0A'}"; }
+                  cargo fetch --locked >/dev/null 2>&1
+                  for k in 0 1 2 3 4 5; do cp -a "$w" /tmp/k$k; done
+                  probe() { (cd "$1/unlimited/locker-sync" && timeout -s INT 12 cargo check --lib --locked --offline > /tmp/p 2>&1; echo "$2: $(grep -c 'excludes stack' /tmp/p) Fehler, $(grep -c Checking /tmp/p) geprüft"); }
+                  strace -f -s 160 -e trace=file,read -o /tmp/st timeout -s INT 15 cargo check --lib --locked --offline >/tmp/p 2>&1
+                  grep -vE 'registry|rustup|/proc|/sys' /tmp/st | grep -E '__w|gitignore|git/|\.pack|objects' | tail -28 | ann spur
+                  { probe /tmp/k0 unveraendert
+                    (cd /tmp/k1 && git status --short | head -3); probe /tmp/k1 git-status
+                    (cd /tmp/k2 && git update-index -q --refresh); probe /tmp/k2 index-refresh
+                    (cd /tmp/k3 && git ls-files -s | grep -E 'gitignore' | cut -d' ' -f2 | git cat-file --batch >/dev/null); probe /tmp/k3 gitignore-inhalte-geholt
+                    (cd /tmp/k4 && git sparse-checkout disable); probe /tmp/k4 kein-sparse
+                    (cd /tmp/k5 && rm -f .git/config.worktree && git config --unset extensions.worktreeconfig); probe /tmp/k5 ohne-worktreeconfig
+                  } 2>&1 | ann proben
+                  { cat ../../.git/config.worktree ../../.git/info/sparse-checkout; ls -la ../../.git ../../.git/info; ls -a ../../unlimited .; git ls-files -t ../../unlimited | grep -E 'gitignore'; git ls-files -t ../../unlimited | cut -c1 | sort | uniq -c; } 2>&1 | ann git
                   exit 0
 
             - name: Testen
