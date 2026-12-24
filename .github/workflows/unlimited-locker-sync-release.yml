@@ -95,13 +95,23 @@ jobs:
             - name: cargo-deb
               run: cargo install cargo-deb --locked --version "$CARGO_DEB_VERSION"
 
+            - name: DIAGNOSE (vorübergehend)
+              run: |
+                  set +e
+                  apt-get install -y strace >/dev/null 2>&1
+                  { id; echo "HOME=$HOME"; git --version; stat -c '%u %a %F %n' "$HOME" "$HOME"/.[a-z]* "$HOME"/.config/* ../../.git ../.. . .gitignore; git config --list --show-origin; } > /tmp/d1 2>&1
+                  timeout 40 strace -f -s 200 -e trace=%file,getdents64 -o /tmp/st cargo test --locked --lib --no-run > /tmp/d2 2>&1
+                  { echo "--- cargo"; grep -v -E '^ *(Compiling|Downloaded)' /tmp/d2 | tail -12
+                    echo "--- fehler ausser ENOENT"; grep -E '= -1 E' /tmp/st | grep -v ENOENT | sort -k2 | uniq -f1 | head -30
+                    echo "--- letzte"; grep -nE '__w|gitignore|git/ignore|github/home' /tmp/st | tail -45; } | cut -c1-260 > /tmp/d3
+                  for f in d1 d3; do m=$(cat /tmp/$f); m="${m//'%'/'%25'}"; m="${m//$'\r'/}"; echo "::warning title=$f::${m//$'\n'/'%0A'}"; done
+                  exit 0
+
             - name: Testen
               # Bei einem Fehler das Ende der Ausgabe als Anmerkung zeigen: Die ist ohne Anmeldung lesbar.
               run: |
                   if ! cargo test --locked --lib 2>&1 | tee /tmp/test.log; then
                       msg=$(grep -vE '^ *(Compiling|Downloaded|Downloading) ' /tmp/test.log | tail -n 60)
-                      # DIAGNOSE (vorübergehend)
-                      msg+=$'\n'"$(set +e; { id; echo "HOME=$HOME"; git --version; stat -c '%U %u %a %F %n' "$HOME" "$HOME"/.[a-z]* "$HOME"/.config/git ../../.git ../../.git/info ../../.git/info/* ../.. .. . .gitignore ../../.gitignore target; git config --list --show-origin; git status --short | head; CARGO_LOG=cargo::sources::path=trace,gix=trace cargo test --locked --lib --no-run -vv; } 2>&1 | grep -vE '^ *(Compiling|Downloaded|Running) ' | tail -n 90 | cut -c1-400)"
                       msg="${msg//'%'/'%25'}"; msg="${msg//$'\r'/}"; msg="${msg//$'\n'/'%0A'}"
                       echo "::error title=cargo test::$msg"
                       exit 1
