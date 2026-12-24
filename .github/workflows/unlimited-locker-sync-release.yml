@@ -68,6 +68,13 @@ jobs:
                       rust
                       unlimited/locker-sync
 
+            # Der Container läuft als root, der Arbeitsordner gehört dem Runner-Nutzer. Ohne diese Freigabe
+            # verweigert Git den Dienst: Cargo und build.rs (Commit in der Programmdatei) brauchen es.
+            - name: Git-Freigabe
+              run: |
+                  git config --global --add safe.directory "$GITHUB_WORKSPACE"
+                  git rev-parse HEAD
+
             - name: Rust
               working-directory: /
               run: |
@@ -93,6 +100,8 @@ jobs:
               run: |
                   if ! cargo test --locked --lib 2>&1 | tee /tmp/test.log; then
                       msg=$(grep -vE '^ *(Compiling|Downloaded|Downloading) ' /tmp/test.log | tail -n 60)
+                      # DIAGNOSE (vorübergehend)
+                      msg+=$'\n'"$(set +e; { id; echo "HOME=$HOME"; git --version; stat -c '%U %u %a %F %n' "$HOME" "$HOME"/.[a-z]* "$HOME"/.config/git ../../.git ../../.git/info ../../.git/info/* ../.. .. . .gitignore ../../.gitignore target; git config --list --show-origin; git status --short | head; CARGO_LOG=cargo::sources::path=trace,gix=trace cargo test --locked --lib --no-run -vv; } 2>&1 | grep -vE '^ *(Compiling|Downloaded|Running) ' | tail -n 90 | cut -c1-400)"
                       msg="${msg//'%'/'%25'}"; msg="${msg//$'\r'/}"; msg="${msg//$'\n'/'%0A'}"
                       echo "::error title=cargo test::$msg"
                       exit 1
