@@ -59,6 +59,16 @@
 </ol>
 <p>Deine Kinderfotos erscheinen danach nur noch bei „Anna (Kind)“. Schlägt Ente dort dein Kind vor, lehne es ab.</p>
 </div></details>
+<details class="t" id="onedrive" data-k="linux rclone umzug umziehen herunterladen hochladen übernehmen microsoft cloud google fotos importieren überwachte ordner computer"><summary>Wie ziehe ich meine Fotos aus OneDrive um?</summary><div>
+<p><strong>Unter Linux klappt das gut mit zwei kostenlosen Programmen:</strong> <a href="https://rclone.org" rel="noopener">rclone</a> holt die Fotos aus OneDrive auf den Computer, Ente Photos lädt sie von dort hoch.</p>
+<ol class="schritte">
+<li><strong>Verbinden:</strong> Installiere rclone und melde dich damit bei OneDrive an. Leserechte genügen, dann kann dort nichts gelöscht werden.</li>
+<li><strong>Herunterladen:</strong> Kopiere einen Ordner nach dem anderen, zum Beispiel Jahr für Jahr. Bricht die Verbindung ab, startest du einfach noch einmal. Am Ende prüft rclone, ob alles vollständig ist.</li>
+<li><strong>Hochladen:</strong> Füge in Ente Photos am Computer unter <strong>Einstellungen</strong> und <strong>Überwachte Ordner</strong> einen Ordner hinzu und wähle <strong>Getrennte Alben</strong>. Schiebe die fertigen Ordner dort hinein. Ente lädt sie von selbst hoch und macht aus jedem ein Album.</li>
+</ol>
+<p>Du brauchst genug freien Platz auf dem Computer und bei vielen Fotos etwas Geduld. rclone wird im Terminal bedient. Wenn du dabei Hilfe möchtest, frag mich.</p>
+<div class="achtung"><strong>Erst die Überwachung beenden, dann aufräumen:</strong> Löschst du Fotos aus einem überwachten Ordner, nimmt Ente sie aus dem Album und legt sie unter „Unkategorisiert“ ab.</div>
+</div></details>
 <details class="t" id="falsches-gesicht" data-k="gesichtserkennung gesichter person falsch entfernen gruppe gemischt"><summary>Ein Foto ist der falschen Person zugeordnet</summary><div>
 <ol class="schritte">
 <li>Öffne in der Handy-App die Person, dann <strong>Mehr</strong> und <strong>Bearbeiten</strong>.</li>
