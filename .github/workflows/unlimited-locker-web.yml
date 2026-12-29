@@ -1,0 +1,60 @@
+name: "Unlimited: Locker-Web-Image bauen"
+
+# Baut unsere Locker-Web-App aus dem Zweig locker-web und legt das Image in der
+# GitHub Container Registry ab. Ausgerollt wird nichts.
+
+on:
+    push:
+        branches: [locker-web]
+        paths:
+            - ".github/workflows/unlimited-locker-web.yml"
+            - "unlimited/web/**"
+            - "unlimited/scripts/build-locker-web.sh"
+            - "web/**"
+            - "rust/**"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    packages: write
+
+concurrency:
+    group: unlimited-locker-web-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    build:
+        # Auch von Hand nur auf locker-web.
+        if: github.ref == 'refs/heads/locker-web'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Setup node
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+
+            - name: Test
+              working-directory: web
+              run: |
+                  npm ci
+                  npm run build --workspace ente-prelogin-wasm
+                  npm run build --workspace ente-locker-wasm
+                  npm run test --workspace locker
+
+            - name: Build image
+              run: unlimited/scripts/build-locker-web.sh ghcr.io/juliancmayer/ente-locker-web:latest
+
+            - name: Push image
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  image=ghcr.io/juliancmayer/ente-locker-web
+                  echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+                  docker tag "$image:latest" "$image:$GITHUB_SHA"
+                  docker push "$image:$GITHUB_SHA"
+                  docker push "$image:latest"
