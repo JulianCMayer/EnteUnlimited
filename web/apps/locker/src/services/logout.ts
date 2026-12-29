@@ -4,7 +4,9 @@ import {
     logoutClearStateAgain,
 } from "ente-accounts/services/logout";
 import log from "ente-base/log";
+import { clearSessionStorage } from "ente-base/session-storage";
 import { logoutContacts } from "ente-contacts";
+import { bounded } from "../unlimited/bounded";
 import { forgetRememberedSession } from "../unlimited/remember-session";
 import { clearAuthenticatedSession } from "./authenticated-session";
 import { clearLockerCache } from "./locker-cache";
@@ -30,13 +32,14 @@ export const lockerLogout = async () => {
 
     // Remote logout and clear state
 
-    await accountLogout();
+    // Every wait is bounded: logging out must always end on the login page.
+    await bounded("account logout", accountLogout(), 10_000);
 
     // Locker services
 
     try {
         if (userID !== undefined) {
-            await clearLockerDB(userID);
+            await bounded("deleting the Locker DB", clearLockerDB(userID));
         }
     } catch (error) {
         ignoreError("Locker DB", error);
@@ -56,6 +59,17 @@ export const lockerLogout = async () => {
 
     // Final sweep and reload
 
-    await logoutClearStateAgain();
+    await bounded("logout sweep", logoutClearStateAgain());
+    // In case the account logout above was cut off before it got here.
+    try {
+        clearSessionStorage();
+    } catch (error) {
+        ignoreError("Session storage", error);
+    }
+    try {
+        localStorage.clear();
+    } catch (error) {
+        ignoreError("Local storage", error);
+    }
     window.location.replace("/login");
 };

@@ -14,6 +14,7 @@ import log from "ente-base/log";
 import { haveMasterKeyInSession } from "ente-base/session-storage";
 import { savedAuthToken } from "ente-base/token";
 import { deleteDB, openDB } from "idb";
+import { bounded } from "./bounded";
 
 const dayMs = 24 * 60 * 60 * 1000;
 
@@ -76,11 +77,12 @@ const savedSince = () => {
 
 export const isRememberSessionEnabled = () => savedSince() !== undefined;
 
-/** Remove the stored key and the opt in. Never throws. */
+/** Remove the stored key and the opt in. Never throws and never hangs. */
 export const forgetRememberedSession = async () => {
     try {
+        // Without the opt in, the stored key is never used again.
         localStorage.removeItem(sinceKey);
-        await deleteDB(dbName);
+        await bounded("deleting the remembered session", deleteDB(dbName));
     } catch (e) {
         log.warn("Failed to forget remembered session", e);
     }

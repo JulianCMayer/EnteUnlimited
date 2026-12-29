@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { bounded } from "./bounded";
 import { restoreRememberedSession } from "./remember-session";
 
 /**
@@ -9,7 +10,11 @@ export const useRememberedSession = () => {
     const [isDone, setIsDone] = useState(false);
 
     useEffect(() => {
-        void restoreRememberedSession().then(() => setIsDone(true));
+        // The app waits for this, so it must not hang.
+        void bounded(
+            "restoring the remembered session",
+            restoreRememberedSession(),
+        ).then(() => setIsDone(true));
 
         const handleVisibility = () => {
             if (document.visibilityState === "visible")
