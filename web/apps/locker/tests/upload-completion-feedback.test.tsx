@@ -24,6 +24,7 @@ const completion = () => {
         uploads = useLockerUploads({
             refreshData,
             setToast,
+            openFolder: [],
             ensureUploadLimitState: () => Promise.resolve(undefined),
         });
         return null;

@@ -6,6 +6,7 @@ import {
     isLockerItemOwner,
     type LockerCollection,
     type LockerItem,
+    type LockerUploadCandidate,
 } from "@/types";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import CreateNewFolderOutlinedIcon from "@mui/icons-material/CreateNewFolderOutlined";
@@ -13,6 +14,7 @@ import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import DriveFileMoveOutlinedIcon from "@mui/icons-material/DriveFileMoveOutlined";
 import DriveFileRenameOutlineIcon from "@mui/icons-material/DriveFileRenameOutline";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import FolderSharedRoundedIcon from "@mui/icons-material/FolderSharedRounded";
 import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
@@ -34,6 +36,7 @@ import {
     Menu,
     MenuItem,
     Paper,
+    Snackbar,
     TextField,
     Typography,
 } from "@mui/material";
@@ -41,12 +44,16 @@ import log from "ente-base/log";
 import { t } from "i18next";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+    applyUndo,
+    completeFolders,
     createFolder,
     folderCollections,
     moveDocuments,
     relocateFolder,
     removeFolder,
+    undoFor,
     type FolderContext,
+    type Undo,
 } from "./folder-actions";
 import {
     buildFolders,
@@ -87,6 +94,11 @@ export const FolderView: React.FC<{
     onDeleteItems?: (items: LockerItem[]) => void;
     onShareCollection?: (collection: LockerCollection) => void;
     onChanged: () => void | Promise<void>;
+    folder: FolderPath;
+    onFolderChange: (folder: FolderPath) => void;
+    /** Files from the computer were dropped onto this folder. */
+    onDropFiles: (folder: FolderPath) => void;
+    onUploadItems: (items: LockerUploadCandidate[]) => void;
 }> = ({
     items,
     collections,
@@ -96,8 +108,17 @@ export const FolderView: React.FC<{
     onDeleteItems,
     onShareCollection,
     onChanged,
+    folder,
+    onFolderChange,
+    onDropFiles,
+    onUploadItems,
 }) => {
-    const [folder, setFolder] = useState<FolderPath>([]);
+    const [undo, setUndo] = useState<Undo>();
+    const [dropTarget, setDropTarget] = useState<string>();
+    const [uploadAnchor, setUploadAnchor] = useState<HTMLElement>();
+    const dragged = useRef<Row[]>([]);
+    const filesInput = useRef<HTMLInputElement>(null);
+    const folderInput = useRef<HTMLInputElement>(null);
     const [selected, setSelected] = useState<string[]>([]);
     const [anchor, setAnchor] = useState<string>();
     const [menu, setMenu] = useState<{
@@ -145,7 +166,7 @@ export const FolderView: React.FC<{
     const gestures = useRowGestures(selecting);
 
     const open = (path: FolderPath) => {
-        setFolder(path);
+        onFolderChange(path);
         setSelected([]);
         setError(undefined);
     };
@@ -167,18 +188,24 @@ export const FolderView: React.FC<{
         setSelected((current) => [...new Set([...current, ...keys])]);
     };
 
-    const run = async (work: (context: FolderContext) => Promise<void>) => {
+    const run = async (
+        work: (context: FolderContext) => Promise<void>,
+        { undoable = false } = {},
+    ) => {
         if (currentUserID === undefined || busy) return;
         setBusy({ done: 0, total: 0 });
         setError(undefined);
+        setUndo(undefined);
+        const context: FolderContext = {
+            collections: [...collections],
+            currentUserID,
+            documents: items.map((item) => ({ ...item })),
+            onProgress: (done, total) => setBusy({ done, total }),
+        };
         try {
-            await work({
-                collections: [...collections],
-                currentUserID,
-                documents: items.map((item) => ({ ...item })),
-                onProgress: (done, total) => setBusy({ done, total }),
-            });
+            await work(context);
             setSelected([]);
+            if (undoable) setUndo(undoFor(context, collections, items));
         } catch (e) {
             log.error("Folder change failed", e);
             setError(
@@ -201,17 +228,114 @@ export const FolderView: React.FC<{
     });
 
     const move = (targets: Row[], to: FolderPath, keep: boolean) =>
-        run(async (context) => {
-            const documents = targets.flatMap((row) => row.item ?? []);
-            if (documents.length > 0) {
-                await moveDocuments(context, documents, folder, to, keep);
+        run(
+            async (context) => {
+                const documents = targets.flatMap((row) => row.item ?? []);
+                if (documents.length > 0) {
+                    await moveDocuments(context, documents, folder, to, keep);
+                }
+                for (const row of targets) {
+                    if (!row.folder) continue;
+                    const name = row.folder.path[row.folder.path.length - 1]!;
+                    await relocateFolder(context, row.folder.path, [
+                        ...to,
+                        name,
+                    ]);
+                }
+            },
+            { undoable: true },
+        );
+
+    /** Sharing a folder covers everything below it. */
+    const share = async (target: Folder, collection: LockerCollection) => {
+        await run((context) =>
+            completeFolders(
+                context,
+                context.documents.filter(
+                    (item) =>
+                        isLockerItemOwner(item, currentUserID) &&
+                        foldersOfDocument(folders, item.collectionIDs).some(
+                            (path) => isWithin(path, target.path),
+                        ),
+                ),
+            ),
+        );
+        onShareCollection?.(collection);
+    };
+
+    // What shows up in the open folder while it is open, e.g. a new upload,
+    // also belongs to the folders above.
+    const known = useRef<Set<number>>(undefined);
+    useEffect(() => {
+        const arrived = known.current
+            ? rows.flatMap((row) =>
+                  row.item &&
+                  !known.current!.has(row.item.id) &&
+                  isLockerItemOwner(row.item, currentUserID)
+                      ? [row.item.id]
+                      : [],
+              )
+            : [];
+        if (busy) return;
+        known.current = new Set(items.map(({ id }) => id));
+        if (arrived.length > 0 && folder.length > 1) {
+            void run((context) =>
+                completeFolders(
+                    context,
+                    context.documents.filter(({ id }) => arrived.includes(id)),
+                ),
+            );
+        }
+        // Only new data matters; the rest is read as of then.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [items, busy]);
+
+    const pickedForUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(event.target.files ?? []);
+        event.target.value = "";
+        onUploadItems(
+            files.map((file) => ({
+                file,
+                relativePath: file.webkitRelativePath || file.name,
+                suggestedCollectionNames: [],
+            })),
+        );
+    };
+
+    const rowKeys = (targets: Row[]) => targets.map((row) => row.key);
+    /** Handlers for a place that rows or files can be dropped on. */
+    const dropOn = (key: string, path: FolderPath) => ({
+        onDragOver: (event: React.DragEvent) => {
+            const moving = dragged.current.length > 0;
+            if (moving && rowKeys(dragged.current).includes(key)) return;
+            if (moving) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+            } else if (!event.dataTransfer.types.includes("Files")) {
+                return;
             }
-            for (const row of targets) {
-                if (!row.folder) continue;
-                const name = row.folder.path[row.folder.path.length - 1]!;
-                await relocateFolder(context, row.folder.path, [...to, name]);
+            setDropTarget(key);
+        },
+        onDragLeave: (event: React.DragEvent) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                setDropTarget(undefined);
             }
-        });
+        },
+        onDrop: (event: React.DragEvent) => {
+            setDropTarget(undefined);
+            const targets = dragged.current;
+            dragged.current = [];
+            if (targets.length === 0) {
+                // The page handles the files; it only needs the folder.
+                onDropFiles(path);
+                return;
+            }
+            event.preventDefault();
+            if (!rowKeys(targets).includes(key) && !samePath(path, folder)) {
+                void move(targets, path, false);
+            }
+        },
+    });
 
     const download = (documents: LockerItem[]) =>
         run(async ({ onProgress }) => {
@@ -258,6 +382,7 @@ export const FolderView: React.FC<{
                         initial: path[path.length - 1]!,
                     }),
             });
+            const target = only.folder;
             const collection = collections.find(
                 ({ id }) => id === only.folder.collectionIDs[0],
             );
@@ -265,7 +390,7 @@ export const FolderView: React.FC<{
                 actions.push({
                     label: t("share"),
                     icon: <PersonAddAlt1OutlinedIcon />,
-                    run: () => onShareCollection(collection),
+                    run: () => void share(target, collection),
                 });
             }
         }
@@ -319,6 +444,10 @@ export const FolderView: React.FC<{
         return () => window.removeEventListener("keydown", onKeyDown);
     });
 
+    // Touch screens use long press to select, so only a mouse drags.
+    const canDrag =
+        typeof window !== "undefined" &&
+        window.matchMedia("(pointer: fine)").matches;
     const dateFormat = new Intl.DateTimeFormat(undefined, {
         dateStyle: "medium",
     });
@@ -338,10 +467,20 @@ export const FolderView: React.FC<{
 
     return (
         <Box sx={{ width: "100%", maxWidth: 760, mx: "auto" }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+            <Box
+                sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "flex-end",
+                    gap: 1,
+                    mb: 1,
+                }}
+            >
                 <Breadcrumbs
                     maxItems={4}
-                    sx={{ flex: 1, minWidth: 0 }}
+                    // On a phone the path gets a line of its own.
+                    sx={{ flex: { xs: "1 0 100%", sm: 1 }, minWidth: 0 }}
                     aria-label={t("folders")}
                 >
                     {[t("folders"), ...folder].map((name, depth) => (
@@ -356,11 +495,67 @@ export const FolderView: React.FC<{
                             }
                             sx={{ fontWeight: 600, py: 1 }}
                             onClick={() => open(folder.slice(0, depth))}
+                            {...dropOn(`b:${depth}`, folder.slice(0, depth))}
+                            {...(dropTarget === `b:${depth}` && {
+                                style: {
+                                    outline: "2px dashed #1071FF",
+                                    borderRadius: 8,
+                                },
+                            })}
                         >
                             {name}
                         </Link>
                     ))}
                 </Breadcrumbs>
+                <IconButton
+                    aria-label={t("upload")}
+                    title={t("upload")}
+                    disabled={!!busy}
+                    onClick={(event) => setUploadAnchor(event.currentTarget)}
+                >
+                    <FileUploadOutlinedIcon />
+                </IconButton>
+                <Menu
+                    open={!!uploadAnchor}
+                    anchorEl={uploadAnchor}
+                    onClose={() => setUploadAnchor(undefined)}
+                >
+                    <MenuItem
+                        sx={{ minHeight: 44 }}
+                        onClick={() => {
+                            setUploadAnchor(undefined);
+                            filesInput.current?.click();
+                        }}
+                    >
+                        {t("folderUploadFiles")}
+                    </MenuItem>
+                    <MenuItem
+                        sx={{ minHeight: 44 }}
+                        onClick={() => {
+                            setUploadAnchor(undefined);
+                            folderInput.current?.click();
+                        }}
+                    >
+                        {t("folderUploadFolder")}
+                    </MenuItem>
+                </Menu>
+                <input
+                    ref={filesInput}
+                    type="file"
+                    multiple
+                    hidden
+                    data-testid="upload-files"
+                    onChange={pickedForUpload}
+                />
+                <input
+                    ref={folderInput}
+                    type="file"
+                    hidden
+                    data-testid="upload-folder"
+                    // Not in React's types; the browser then picks a folder.
+                    {...{ webkitdirectory: "" }}
+                    onChange={pickedForUpload}
+                />
                 <Button
                     color="secondary"
                     startIcon={<CreateNewFolderOutlinedIcon />}
@@ -413,6 +608,20 @@ export const FolderView: React.FC<{
                             role="row"
                             aria-selected={isSelected}
                             tabIndex={0}
+                            draggable={canDrag}
+                            onDragStart={(event: React.DragEvent) => {
+                                dragged.current = isSelected
+                                    ? selectedRows
+                                    : [row];
+                                event.dataTransfer.effectAllowed = "move";
+                                event.dataTransfer.setData("text/plain", name);
+                            }}
+                            onDragEnd={() => {
+                                dragged.current = [];
+                                setDropTarget(undefined);
+                            }}
+                            {...(row.folder &&
+                                dropOn(row.key, row.folder.path))}
                             {...gestures({
                                 onOpen: () =>
                                     row.folder
@@ -445,6 +654,10 @@ export const FolderView: React.FC<{
                                 userSelect: "none",
                                 WebkitUserSelect: "none",
                                 WebkitTouchCallout: "none",
+                                outline:
+                                    dropTarget === row.key
+                                        ? "2px dashed #1071FF"
+                                        : "none",
                                 backgroundColor: isSelected
                                     ? "rgba(16, 113, 255, 0.14)"
                                     : "background.paper",
@@ -531,6 +744,27 @@ export const FolderView: React.FC<{
                     );
                 })}
             </Box>
+
+            <Snackbar
+                open={!!undo && !selecting}
+                autoHideDuration={10000}
+                anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+                onClose={(_event, reason) => {
+                    if (reason !== "clickaway") setUndo(undefined);
+                }}
+                message={t("folderChanged")}
+                action={
+                    <Button
+                        onClick={() => {
+                            const change = undo!;
+                            void run((context) => applyUndo(context, change));
+                        }}
+                    >
+                        {t("folderUndo")}
+                    </Button>
+                }
+                sx={{ right: { xs: 80 } }}
+            />
 
             <Menu
                 open={!!menu}
@@ -649,13 +883,15 @@ export const FolderView: React.FC<{
                     onSave={(name) => {
                         const { rename } = naming;
                         setNaming(undefined);
-                        void run((context) =>
-                            rename
-                                ? relocateFolder(context, rename, [
-                                      ...rename.slice(0, -1),
-                                      name,
-                                  ])
-                                : createFolder(context, [...folder, name]),
+                        void run(
+                            (context) =>
+                                rename
+                                    ? relocateFolder(context, rename, [
+                                          ...rename.slice(0, -1),
+                                          name,
+                                      ])
+                                    : createFolder(context, [...folder, name]),
+                            { undoable: true },
                         );
                     }}
                 />

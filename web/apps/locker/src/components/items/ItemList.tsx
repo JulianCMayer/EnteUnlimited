@@ -17,7 +17,11 @@ import {
     lockerTextLargeSx,
     lockerTextMiniSx,
 } from "@/styles/tokens";
-import type { LockerCollection, LockerItem } from "@/types";
+import type {
+    LockerCollection,
+    LockerItem,
+    LockerUploadCandidate,
+} from "@/types";
 import {
     canEditCollection,
     canLeaveCollection,
@@ -29,6 +33,7 @@ import {
     restoreTargetLockerCollections,
     sortLockerCollections,
 } from "@/types";
+import type { FolderPath } from "@/unlimited/folder-paths";
 import { FolderView } from "@/unlimited/FolderView";
 import { Delete02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -88,6 +93,10 @@ interface ItemListProps {
     onNavigateBack?: () => void;
     folderViewOpen: boolean;
     onFoldersChanged: () => void | Promise<void>;
+    openFolder: FolderPath;
+    onOpenFolder: (folder: FolderPath) => void;
+    onDropFiles: (folder: FolderPath) => void;
+    onUploadItems: (items: LockerUploadCandidate[]) => void;
 }
 
 export const ItemList: React.FC<ItemListProps> = ({
@@ -112,6 +121,10 @@ export const ItemList: React.FC<ItemListProps> = ({
     onNavigateBack,
     folderViewOpen,
     onFoldersChanged,
+    openFolder,
+    onOpenFolder,
+    onDropFiles,
+    onUploadItems,
 }) => {
     const currentUserID = savedLocalUser()?.id;
     const [selectedItemID, setSelectedItemID] = useState<number | null>(null);
@@ -513,6 +526,10 @@ export const ItemList: React.FC<ItemListProps> = ({
                             onDeleteItems={onDeleteItems}
                             onShareCollection={onShareCollection}
                             onChanged={onFoldersChanged}
+                            folder={openFolder}
+                            onFolderChange={onOpenFolder}
+                            onDropFiles={onDropFiles}
+                            onUploadItems={onUploadItems}
                         />
                     )}
                     <CollectionFilters

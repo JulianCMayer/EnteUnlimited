@@ -18,16 +18,25 @@ import { LockerConfirmDialog } from "@/components/ui/LockerConfirmDialog";
 import { useSetupLockerI18n } from "@/i18n/locker";
 import { fetchCollectionSharees } from "@/services/collection-sharing";
 import { lockerColorSx } from "@/styles/tokens";
+import { folderCollections } from "@/unlimited/folder-actions";
+import {
+    buildFolders,
+    samePath,
+    type FolderPath,
+} from "@/unlimited/folder-paths";
 import { useFolderViewChoice } from "@/unlimited/use-folder-view-choice";
 import { ViewSwitch } from "@/unlimited/ViewSwitch";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Box, Button, Fab, Snackbar, Stack, Typography } from "@mui/material";
+import { savedLocalUser } from "ente-accounts/services/accounts-db";
 import { LoadingIndicator } from "ente-base/components/loaders";
 import { useBaseContext } from "ente-base/context";
 import { t } from "i18next";
 import { useRouter } from "next/router";
 import React, { useCallback, useState } from "react";
+
+const noFolder: FolderPath = [];
 
 export const LockerPage: React.FC = () => {
     const { logout, showMiniDialog } = useBaseContext();
@@ -37,6 +46,7 @@ export const LockerPage: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [toast, setToast] = useState<string | null>(null);
     const [folderViewOpen, setFolderViewOpen] = useFolderViewChoice();
+    const [openFolder, setOpenFolder] = useState<FolderPath>([]);
 
     const closeSidebar = useCallback(() => {
         setSidebarOpen(false);
@@ -133,7 +143,17 @@ export const LockerPage: React.FC = () => {
         handleDrop,
         uploadedFileIDs,
         dismissUploadSharing,
-    } = useLockerUploads({ ensureUploadLimitState, refreshData, setToast });
+        setDropFolder,
+        openUploadDialogForItems,
+    } = useLockerUploads({
+        ensureUploadLimitState,
+        refreshData,
+        setToast,
+        openFolder:
+            folderViewOpen && selectedCollectionID === null
+                ? openFolder
+                : noFolder,
+    });
 
     const {
         emptyTrashDialog,
@@ -149,6 +169,14 @@ export const LockerPage: React.FC = () => {
         setToast,
         trashLastUpdatedAt,
     });
+
+    const openFolderCollectionID =
+        folderViewOpen && openFolder.length > 0
+            ? (buildFolders(
+                  folderCollections(collections, savedLocalUser()?.id),
+              ).find((folder) => samePath(folder.path, openFolder))
+                  ?.collectionIDs[0] ?? null)
+            : null;
 
     const sharedCollection =
         shareCollectionID === null
@@ -261,6 +289,10 @@ export const LockerPage: React.FC = () => {
                     onNavigateBack={handleNavigateBack}
                     folderViewOpen={folderViewOpen}
                     onFoldersChanged={refreshData}
+                    openFolder={openFolder}
+                    onOpenFolder={setOpenFolder}
+                    onDropFiles={setDropFolder}
+                    onUploadItems={openUploadDialogForItems}
                 />
             </Box>
             <LockerSidebar
@@ -361,7 +393,9 @@ export const LockerPage: React.FC = () => {
                 onCreateUploadCollection={createUploadCollection}
                 onRefreshUploadCollections={refreshCollections}
                 onEnsureUploadLimitState={ensureUploadLimitState}
-                defaultCollectionID={selectedCollectionID}
+                defaultCollectionID={
+                    selectedCollectionID ?? openFolderCollectionID
+                }
                 initialItems={prefilledUploadItems}
                 userDetails={userDetails}
             />

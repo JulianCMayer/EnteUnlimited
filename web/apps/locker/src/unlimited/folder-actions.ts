@@ -130,17 +130,21 @@ export const moveDocuments = async (
     keep: boolean,
 ) => {
     const folders = currentFolders(context);
+    const moved = new Set(items.map(({ id }) => id));
     await fileDocuments(
         context,
-        items.map((item) => {
-            const current = foldersOfDocument(folders, item.collectionIDs);
-            return {
-                item,
-                paths: keep
-                    ? addDocument(current, to)
-                    : moveDocument(current, from, to),
-            };
-        }),
+        // The context's own copies, so that it records what changed.
+        context.documents
+            .filter(({ id }) => moved.has(id))
+            .map((item) => {
+                const current = foldersOfDocument(folders, item.collectionIDs);
+                return {
+                    item,
+                    paths: keep
+                        ? addDocument(current, to)
+                        : moveDocument(current, from, to),
+                };
+            }),
     );
 };
 
@@ -216,6 +220,67 @@ export const removeFolder = async (
         if (ids.has(collection.id)) await deleteFolderCollection(collection);
     }
     context.collections = context.collections.filter((c) => !ids.has(c.id));
+};
+
+/** Put documents that sit in a folder into all the folders above it too. */
+export const completeFolders = async (
+    context: FolderContext,
+    items: LockerItem[],
+) => {
+    const folders = currentFolders(context);
+    await fileDocuments(
+        context,
+        items.map((item) => ({
+            item,
+            paths: foldersOfDocument(folders, item.collectionIDs),
+        })),
+    );
+};
+
+/** What it takes to reverse the moves and renames of one action. */
+export interface Undo {
+    renames: { id: number; name: string }[];
+    memberships: { id: number; collectionIDs: number[] }[];
+    created: number[];
+}
+
+export const undoFor = (
+    context: FolderContext,
+    collections: LockerCollection[],
+    documents: LockerItem[],
+): Undo | undefined => {
+    const before = new Map(collections.map(({ id, name }) => [id, name]));
+    const renames = context.collections.flatMap(({ id, name }) => {
+        const old = before.get(id);
+        return old !== undefined && old !== name ? [{ id, name: old }] : [];
+    });
+    const created = context.collections
+        .filter(({ id }) => !before.has(id))
+        .map(({ id }) => id);
+    const memberships = documents.flatMap((item) => {
+        const now = context.documents.find(({ id }) => id === item.id);
+        return now && now.collectionIDs !== item.collectionIDs
+            ? [{ id: item.id, collectionIDs: item.collectionIDs }]
+            : [];
+    });
+    return renames.length || memberships.length || created.length
+        ? { renames, memberships, created }
+        : undefined;
+};
+
+export const applyUndo = async (context: FolderContext, undo: Undo) => {
+    for (const { id, name } of undo.renames) await renameCollection(id, name);
+    await fetchLockerData();
+    for (const [index, change] of undo.memberships.entries()) {
+        context.onProgress(index, undo.memberships.length);
+        await updateItemCollections(change.id, change.collectionIDs);
+    }
+    await fetchLockerData();
+    for (const collection of context.collections) {
+        if (undo.created.includes(collection.id)) {
+            await deleteFolderCollection(collection);
+        }
+    }
 };
 
 export const deleteFolderCollection = async (collection: LockerCollection) =>

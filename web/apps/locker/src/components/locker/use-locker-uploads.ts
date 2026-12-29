@@ -10,6 +10,8 @@ import {
     type LockerUploadProgress,
 } from "@/services/uploads";
 import type { LockerUploadCandidate } from "@/types";
+import type { FolderPath } from "@/unlimited/folder-paths";
+import { intoFolder } from "@/unlimited/folder-upload";
 import log from "ente-base/log";
 import { t } from "i18next";
 import type { DragEvent } from "react";
@@ -30,12 +32,15 @@ interface UseLockerUploadsProps {
     >;
     refreshData: (masterKey?: string) => Promise<void>;
     setToast: (message: string | null) => void;
+    /** Where new uploads go: the open folder, or the top level. */
+    openFolder: FolderPath;
 }
 
 export const useLockerUploads = ({
     ensureUploadLimitState,
     refreshData,
     setToast,
+    openFolder,
 }: UseLockerUploadsProps) => {
     const completedUploadIDsRef = useRef<number[]>([]);
     const [uploadedFileIDs, setUploadedFileIDs] = useState<number[]>([]);
@@ -51,6 +56,12 @@ export const useLockerUploads = ({
     const [isDragActive, setIsDragActive] = useState(false);
 
     const dragDepthRef = useRef(0);
+
+    // Set while files are dropped onto a folder rather than the page.
+    const dropFolderRef = useRef<FolderPath | null>(null);
+    const setDropFolder = useCallback((folder: FolderPath) => {
+        dropFolderRef.current = folder;
+    }, []);
 
     const uploadRefreshTimeoutRef = useRef<number | null>(null);
 
@@ -174,8 +185,11 @@ export const useLockerUploads = ({
     }, []);
 
     const openUploadDialogForItems = useCallback(
-        (items: LockerUploadCandidate[]) => {
-            const nonEmptyItems = filterNonEmptyUploadItems(items);
+        (items: LockerUploadCandidate[], folder?: FolderPath) => {
+            const nonEmptyItems = intoFolder(
+                filterNonEmptyUploadItems(items),
+                folder ?? openFolder,
+            );
             if (nonEmptyItems.length === 0) {
                 return;
             }
@@ -183,7 +197,7 @@ export const useLockerUploads = ({
             setPrefilledUploadItems(nonEmptyItems);
             setCreateDialogOpen(true);
         },
-        [],
+        [openFolder],
     );
 
     const openCreateDialog = useCallback(() => {
@@ -229,6 +243,8 @@ export const useLockerUploads = ({
             event.stopPropagation();
             dragDepthRef.current = 0;
             setIsDragActive(false);
+            const droppedOn = dropFolderRef.current ?? undefined;
+            dropFolderRef.current = null;
 
             try {
                 const uploadLimitState = await ensureUploadLimitState();
@@ -266,7 +282,7 @@ export const useLockerUploads = ({
                     return;
                 }
 
-                openUploadDialogForItems(scanResult.items);
+                openUploadDialogForItems(scanResult.items, droppedOn);
             } catch (error) {
                 log.error("Failed to process dropped Locker files", error);
                 setToast(t("generic_error_retry"));
@@ -295,5 +311,7 @@ export const useLockerUploads = ({
         handleDragOver,
         handleDragLeave,
         handleDrop,
+        setDropFolder,
+        openUploadDialogForItems,
     };
 };

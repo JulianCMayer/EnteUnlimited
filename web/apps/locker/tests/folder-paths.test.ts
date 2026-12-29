@@ -9,6 +9,7 @@ import {
     renamePaths,
     subfoldersOf,
 } from "@/unlimited/folder-paths";
+import { intoFolder } from "@/unlimited/folder-upload";
 import { describe, expect, it } from "vitest";
 
 const folders = buildFolders([
@@ -69,5 +70,32 @@ describe("folder paths", () => {
             ["Tax"],
             ["Tax", "2026"],
         ]);
+    });
+});
+
+describe("uploading into folders", () => {
+    const file = new File(["x"], "a.pdf");
+
+    it("keeps the directories below the open folder", () => {
+        const [item] = intoFolder(
+            [
+                {
+                    file,
+                    relativePath: "Trip/Bills/a.pdf",
+                    suggestedCollectionNames: ["Trip", "Bills"],
+                },
+            ],
+            ["Tax"],
+        );
+        expect(item!.suggestedCollectionNames).toEqual([
+            "Tax",
+            "Tax / Trip",
+            "Tax / Trip / Bills",
+        ]);
+    });
+
+    it("leaves a single file at the top level without a folder", () => {
+        const [item] = intoFolder([{ file, suggestedCollectionNames: [] }], []);
+        expect(item!.suggestedCollectionNames).toEqual([]);
     });
 });
