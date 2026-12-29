@@ -6,11 +6,21 @@ Es ist zugleich die Anleitung für jede künftige Arbeit an diesem Repository, a
 
 ## Die Regeln in Kürze
 
-1. **Ente-Dateien werden nicht verändert.** Alles außerhalb von `unlimited/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream.
+1. **Ente-Dateien werden nicht verändert** (auf `main`; einzige Ausnahme ist der [Zweig `locker-web`](#ausnahme-zweig-locker-web)). Alles außerhalb von `unlimited/` und den Workflows `.github/workflows/unlimited-*.yml` gehört Ente und bleibt auf dem Stand von Upstream.
 2. **Hier liegt nur, was zum Bauen nötig ist, und unser Sync-Werkzeug.** `unlimited/` enthält die Patches, die Bau-Skripte und `locker-sync/`, ein eigenes Hilfswerkzeug, das nur die Ente-Crates (`rust/crates`) als Bibliothek nutzt und keine Ente-Datei ändert. Betrieb, Server-Konfiguration, Admin-Skripte, Webseiten-Inhalt und Projektnotizen liegen in einem separaten, privaten Betriebs-Repository.
 3. **Konfiguration und Admin-Skripte vor Code.** Was sich über `museum.yaml`, Umgebungsvariablen oder die Ente-CLI einstellen lässt, wird so eingestellt.
 4. **Code-Änderungen nur als Patch, angewendet beim Bauen.** Patches liegen in `unlimited/patches/` und werden erst beim Bau des Docker-Images auf eine Kopie des Codes angewendet. Im Repository selbst bleibt der Ente-Code unverändert.
 5. **Upstream wird automatisch nachgezogen.** Ein nächtlicher Workflow merged `ente-io/ente` `main` in unseren `main`.
+
+## Ausnahme: Zweig `locker-web`
+
+Unsere Locker-Web-App wird laufend weiterentwickelt. Patches würden dabei ständig brechen, deshalb liegt sie auf einem eigenen Zweig (beschlossen am 29.12.2026).
+
+- **Nur auf `locker-web`** wird `web/apps/locker` direkt geändert. Neue Logik kommt in eigene Dateien unter `web/apps/locker/src/unlimited/`, Eingriffe in Ente-Dateien bleiben klein.
+- **`main` bleibt unverändert** nach den Regeln oben. `locker-web` wird nie nach `main` gemergt.
+- **Ente-Updates:** `unlimited/scripts/merge-main-into-locker-web.sh` holt `main` in den Zweig. Ein Konflikt hält nur die Web-App an, Server-Bau und nächtlicher Sync sind davon unabhängig.
+- **Image:** `unlimited/web/locker.Dockerfile`, gebaut vom Workflow `unlimited-locker-web.yml` nach `ghcr.io/juliancmayer/ente-locker-web`. Photos, Konten und Alben bleiben beim Image von Ente.
+- Bau-Dateien und Skripte dafür liegen nur auf diesem Zweig.
 
 ## Aufbau
 
