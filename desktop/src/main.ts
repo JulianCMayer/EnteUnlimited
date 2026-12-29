@@ -53,6 +53,16 @@ const main = () => {
 
     registerPrivilegedSchemes();
 
+    // Hardware video decoding via VA-API can fail on Linux, leaving the video
+    // blank, so it is opt-in there (see the application menu). This must be set
+    // before the app is ready.
+    if (
+        process.platform === "linux" &&
+        !userPreferences.get("linuxHardwareVideoDecoding")
+    ) {
+        app.commandLine.appendSwitch("disable-accelerated-video-decode");
+    }
+
     const handleOpenEnteURLEnsuringWindow = (url: string) => {
         log.info("Attempting to handle deep link");
         if (mainWindow) handleEnteLinks(mainWindow, url);

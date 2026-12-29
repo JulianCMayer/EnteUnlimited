@@ -2,12 +2,14 @@ import {
     app,
     BrowserWindow,
     Menu,
+    MenuItem,
     MenuItemConstructorOptions,
     shell,
 } from "electron";
 import { allowWindowClose } from "../main";
 import { forceCheckForAppUpdates } from "./services/app-update";
 import { setShouldHideDockIcon, shouldHideDockIcon } from "./services/store";
+import { userPreferences } from "./stores/user-preferences";
 import { isFlatpak } from "./utils/electron";
 
 export const createApplicationMenu = (mainWindow: BrowserWindow) => {
@@ -16,12 +18,18 @@ export const createApplicationMenu = (mainWindow: BrowserWindow) => {
     const macOSOnly = (options: MenuItemConstructorOptions[]) =>
         process.platform == "darwin" ? options : [];
 
+    const linuxOnly = (options: MenuItemConstructorOptions[]) =>
+        process.platform == "linux" ? options : [];
+
     const handleCheckForUpdates = () => forceCheckForAppUpdates(mainWindow);
 
     const toggleHideDockIcon = () => {
         setShouldHideDockIcon(!hideDockIcon);
         hideDockIcon = !hideDockIcon;
     };
+
+    const toggleHardwareVideoDecoding = ({ checked }: MenuItem) =>
+        userPreferences.set("linuxHardwareVideoDecoding", checked);
 
     const handleHelp = () =>
         void shell.openExternal("https://ente.com/help/photos/");
@@ -51,6 +59,21 @@ export const createApplicationMenu = (mainWindow: BrowserWindow) => {
                                 type: "checkbox",
                                 checked: hideDockIcon,
                                 click: toggleHideDockIcon,
+                            },
+                        ],
+                    },
+                ]),
+                ...linuxOnly([
+                    {
+                        label: "Preferences",
+                        submenu: [
+                            {
+                                label: "Hardware Video Decoding (needs restart)",
+                                type: "checkbox",
+                                checked: !!userPreferences.get(
+                                    "linuxHardwareVideoDecoding",
+                                ),
+                                click: toggleHardwareVideoDecoding,
                             },
                         ],
                     },

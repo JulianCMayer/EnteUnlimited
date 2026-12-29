@@ -1,0 +1,1 @@
+- On Linux, hardware video decoding is now off by default, which fixes videos showing a blank picture on some systems. It can be turned on under Ente Photos > Preferences.
