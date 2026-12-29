@@ -173,9 +173,9 @@ export const FolderView: React.FC<{
         setError(undefined);
         try {
             await work({
-                collections,
+                collections: [...collections],
                 currentUserID,
-                documents: items,
+                documents: items.map((item) => ({ ...item })),
                 onProgress: (done, total) => setBusy({ done, total }),
             });
             setSelected([]);

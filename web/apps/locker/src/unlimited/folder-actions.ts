@@ -38,6 +38,10 @@ export const folderCollections = (
             !isUncategorizedCollection(collection),
     );
 
+/**
+ * What one user action works on. The steps below keep it up to date, so that
+ * several of them can follow each other; pass copies.
+ */
 export interface FolderContext {
     collections: LockerCollection[];
     currentUserID: number;
@@ -46,15 +50,11 @@ export interface FolderContext {
 }
 
 /** Create the collections still missing for `paths`; returns their IDs. */
-const ensureFolders = async (
-    { collections, currentUserID }: FolderContext,
-    paths: FolderPath[],
-    renamed: { id: number; name: string }[] = [],
-) => {
-    const newNames = new Map(renamed.map(({ id, name }) => [id, name]));
-    const own = folderCollections(collections, currentUserID).map(
-        ({ id, name }) => ({ id, name: newNames.get(id) ?? name }),
-    );
+const ensureFolders = async (context: FolderContext, paths: FolderPath[]) => {
+    const own = folderCollections(
+        context.collections,
+        context.currentUserID,
+    ).map(({ id, name }) => ({ id, name }));
     let created = false;
     for (const path of membershipPaths(paths)) {
         const exists = buildFolders(own).some(
@@ -63,7 +63,17 @@ const ensureFolders = async (
         );
         if (exists) continue;
         const name = folderNameOfPath(path);
-        own.push({ id: await createCollection(name), name });
+        const id = await createCollection(name);
+        own.push({ id, name });
+        context.collections.push({
+            id,
+            name,
+            type: "folder",
+            owner: { id: context.currentUserID },
+            sharees: [],
+            items: [],
+            isShared: false,
+        });
         created = true;
     }
     if (created) await fetchLockerData();
@@ -74,12 +84,10 @@ const ensureFolders = async (
 export const fileDocuments = async (
     context: FolderContext,
     changes: { item: LockerItem; paths: FolderPath[] }[],
-    renamed: { id: number; name: string }[] = [],
 ) => {
     const folders = await ensureFolders(
         context,
         changes.flatMap(({ paths }) => paths),
-        renamed,
     );
     const folderIDs = new Set(folders.flatMap((f) => f.collectionIDs));
     const uncategorized = new Set(
@@ -107,6 +115,7 @@ export const fileDocuments = async (
             next.length === current.length &&
             next.every((id) => current.includes(id));
         if (!unchanged) await updateItemCollections(item.id, next);
+        item.collectionIDs = next;
     }
 };
 
@@ -164,7 +173,12 @@ export const relocateFolder = async (
                 ),
             })),
         );
-    for (const { id, name } of renamed) await renameCollection(id, name);
+    for (const { id, name } of renamed) {
+        await renameCollection(id, name);
+        context.collections = context.collections.map((c) =>
+            c.id === id ? { ...c, name } : c,
+        );
+    }
 
     const changes = context.documents.flatMap((item) => {
         const current = foldersOfDocument(folders, item.collectionIDs);
@@ -173,7 +187,7 @@ export const relocateFolder = async (
             ? [{ item, paths: renamePaths(current, from, to) }]
             : [];
     });
-    await fileDocuments(context, changes, renamed);
+    await fileDocuments(context, changes);
 };
 
 /** Remove a folder and those below; its documents move one level up. */
@@ -201,6 +215,7 @@ export const removeFolder = async (
     for (const collection of context.collections) {
         if (ids.has(collection.id)) await deleteFolderCollection(collection);
     }
+    context.collections = context.collections.filter((c) => !ids.has(c.id));
 };
 
 export const deleteFolderCollection = async (collection: LockerCollection) =>
