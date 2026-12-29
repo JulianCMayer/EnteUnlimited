@@ -79,6 +79,21 @@
 </div></details>
 </section>
 
+<section class="gruppe" id="computer">
+  <h2>Computer</h2>
+<details class="t" id="linux-video" data-k="linux video videos weiß weiss weißes bild schwarz abspielen wiedergabe startmenü hardware dekodierung terminal"><summary>Linux: Videos bleiben weiß. Was hilft?</summary><div>
+<p>Auf manchen Linux-Rechnern kommt die Grafikkarte mit den Videos nicht zurecht. Starte Ente dann ohne diesen Teil.</p>
+<p><strong>Beende Ente vorher ganz</strong> (Symbol in der Leiste, dann <strong>Quit Ente</strong>). Läuft gerade ein Upload, warte bis er fertig ist.</p>
+<p><strong>Einmal ausprobieren</strong>, im Terminal:</p>
+<p><code>/opt/ente/ente --disable-accelerated-video-decode</code></p>
+<p><strong>Für immer ins Startmenü legen.</strong> Kopiere diese Zeile ganz ins Terminal und drück Enter:</p>
+<p><code>mkdir -p ~/.local/share/applications &amp;&amp; printf '[Desktop Entry]\nType=Application\nName=Ente Video\nExec=/opt/ente/ente --disable-accelerated-video-decode %%U\nIcon=ente\nCategories=Graphics;\n' &gt; ~/.local/share/applications/ente-video.desktop</code></p>
+<p>Danach findest du im Startmenü <strong>Ente Video</strong>. Starte Ente künftig darüber. Startet Ente bei dir von selbst mit, schalte das in den Einstellungen aus, sonst läuft es ohne die Option.</p>
+<p>Wieder entfernen: <code>rm ~/.local/share/applications/ente-video.desktop</code></p>
+<p>Die Zeilen gelten, wenn Ente als Paket unter <code>/opt/ente</code> installiert ist. Nutzt du das AppImage, frag mich.</p>
+</div></details>
+</section>
+
 <section class="gruppe" id="dokumente">
   <h2>Dokumente</h2>
 <details class="t" id="locker-1000" data-k="dateien grenze limit dokumente voll"><summary>Locker zeigt „x von 1000“. Ist das meine Grenze?</summary><div>
