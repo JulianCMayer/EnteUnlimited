@@ -21,7 +21,7 @@ vi.mock("ente-base/app", () => ({
 }));
 vi.mock("ente-base/origins", () => ({ apiOrigin }));
 vi.mock("ente-base/log", () => ({
-    default: { info: vi.fn(), error: vi.fn() },
+    default: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
 }));
 vi.mock("ente-base/token", () => ({ savedAuthToken: vi.fn() }));
 vi.mock("../src/services/account-keys", () => ({
