@@ -12,6 +12,7 @@ import 'package:locker/core/locale.dart';
 import 'package:locker/services/collections/collections_service.dart';
 import 'package:locker/services/configuration.dart';
 import 'package:locker/services/contacts_display_service.dart';
+import 'package:locker/services/file_limit_service.dart';
 import "package:locker/services/update_service.dart";
 import 'package:locker/ui/pages/home_page.dart';
 import 'package:locker/ui/pages/onboarding_page.dart';
@@ -50,6 +51,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
     if (Configuration.instance.hasConfiguredAccount()) {
       LockerContactsDisplayService.scheduleEnsureReady();
+      unawaited(FileLimitService.instance.refresh());
     }
 
     _signedOutEvent = Bus.instance.on<SignedOutEvent>().listen((event) {
@@ -60,6 +62,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     });
     _signedInEvent = Bus.instance.on<SignedInEvent>().listen((event) {
       UserService.instance.getUserDetails().ignore();
+      unawaited(FileLimitService.instance.refresh());
       LockerContactsDisplayService.scheduleEnsureReady();
       if (mounted) {
         setState(() {});

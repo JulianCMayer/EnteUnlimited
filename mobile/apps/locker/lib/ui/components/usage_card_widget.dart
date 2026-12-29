@@ -3,7 +3,7 @@ import 'package:ente_components/ente_components.dart';
 import "package:ente_strings/ente_strings.dart";
 import "package:ente_ui/components/loading_widget.dart";
 import "package:intl/intl.dart";
-import "package:locker/services/configuration.dart";
+import "package:locker/services/file_limit_service.dart";
 import "package:locker/states/user_details_state.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -99,9 +99,10 @@ class _UsageContent extends StatelessWidget {
 
     final cardText = colors.specialWhite;
     final cardTextMuted = cardText.withValues(alpha: 0.7);
-    final maxFileCount = _effectiveLockerFileLimit(
-      userDetails,
-    ).clamp(1, double.maxFinite).toInt();
+    final maxFileCount = FileLimitService.instance
+        .getFileLimit(userDetails)
+        .clamp(1, double.maxFinite)
+        .toInt();
     final userFileCount = userDetails?.fileCount ?? 0;
 
     final showFamilyBreakup = _shouldShowFamilyBreakup();
@@ -232,13 +233,5 @@ class _UsageContent extends StatelessWidget {
     if (userDetails == null) return false;
     if (!userDetails!.isPartOfFamily()) return false;
     return userDetails!.lockerFamilyUsage != null;
-  }
-
-  int _effectiveLockerFileLimit(UserDetails? userDetails) {
-    final currentLimit = userDetails?.getLockerFileLimit() ?? 100;
-    if (!Configuration.instance.isEnteProduction() && currentLimit < 1000) {
-      return 1000;
-    }
-    return currentLimit;
   }
 }

@@ -6,6 +6,7 @@ import "package:ente_events/event_bus.dart";
 import "package:ente_events/models/user_details_changed_event.dart";
 import "package:locker/events/opened_settings_event.dart";
 import "package:locker/events/user_details_refresh_event.dart";
+import "package:locker/services/file_limit_service.dart";
 import "package:material_ui/material_ui.dart";
 
 class UserDetailsStateWidget extends StatefulWidget {
@@ -64,7 +65,9 @@ class UserDetailsStateWidgetState extends State<UserDetailsStateWidget> {
   );
 
   void _fetchUserDetails() async {
+    final fileLimitRefresh = FileLimitService.instance.refresh();
     _userDetails = await UserService.instance.getUserDetails();
+    await fileLimitRefresh;
     _isCached = false;
     if (mounted) {
       setState(() {});

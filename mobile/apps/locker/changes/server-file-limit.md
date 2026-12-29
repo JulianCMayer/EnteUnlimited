@@ -1,0 +1,1 @@
+- Fixed the file limit for self-hosted servers: Locker now uses the limit set by the server.

@@ -29,6 +29,7 @@ import "package:locker/services/contacts_display_service.dart";
 import 'package:locker/services/db/locker_db.dart';
 import 'package:locker/services/favorites_service.dart';
 import 'package:locker/services/feature_flag_service.dart';
+import 'package:locker/services/file_limit_service.dart';
 import 'package:locker/services/files/links/links_client.dart';
 import 'package:locker/services/files/links/links_service.dart';
 import 'package:locker/services/files/offline/offline_files_service.dart';
@@ -185,6 +186,7 @@ Future<void> _init(bool bool, {String? via}) async {
       Network.instance.getDio(),
       packageInfo,
     );
+    FileLimitService.instance.init(preferences, Network.instance.enteDio);
     FeatureFlagService.instance.init(preferences);
     final installSourceService = InstallSourceService(
       Network.instance.enteDio,

@@ -5,7 +5,6 @@ import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
-import 'package:ente_accounts/models/user_details.dart';
 import 'package:ente_accounts/services/user_service.dart';
 import 'package:ente_crypto_api/ente_crypto_api.dart';
 import 'package:ente_events/event_bus.dart';
@@ -17,6 +16,7 @@ import 'package:locker/core/errors.dart';
 import 'package:locker/events/backup_updated_event.dart';
 import 'package:locker/services/collections/models/collection.dart';
 import 'package:locker/services/configuration.dart';
+import 'package:locker/services/file_limit_service.dart';
 import "package:locker/services/files/sync/metadata_updater_service.dart";
 import 'package:locker/services/files/sync/models/file.dart';
 import 'package:locker/services/files/sync/models/file_magic.dart';
@@ -496,7 +496,7 @@ class FileUploader {
       if (userDetails == null) {
         return;
       }
-      final maxFileCount = _effectiveLockerFileLimit(userDetails);
+      final maxFileCount = FileLimitService.instance.getFileLimit(userDetails);
       final currentFileCount =
           userDetails.isPartOfFamily() && userDetails.lockerFamilyUsage != null
           ? userDetails.lockerFamilyUsage!.familyFileCount
@@ -515,14 +515,6 @@ class FileUploader {
         _logger.severe('Error checking file count limit', e);
       }
     }
-  }
-
-  int _effectiveLockerFileLimit(UserDetails userDetails) {
-    final currentLimit = userDetails.getLockerFileLimit();
-    if (!Configuration.instance.isEnteProduction() && currentLimit < 1000) {
-      return 1000;
-    }
-    return currentLimit;
   }
 
   // Keep the client buffer 30 MB below the server buffer for thumbnail and
