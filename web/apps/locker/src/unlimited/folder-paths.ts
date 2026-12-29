@@ -1,130 +1,138 @@
 /**
- * Folders as collections, see unlimited/docs/folders-as-collections.md.
- *
- * A document stores its folder paths in its encrypted public metadata and is a
- * member of one collection per folder name on those paths.
+ * The folder model: every folder is a collection named after its whole path
+ * ("Tax / 2026"), and a document in a folder is also a member of the folders
+ * above it. All rules about that live here.
  */
-
-/** Name of the field in the document's `pubMagicMetadata`. */
-export const folderPathsKey = "unlimitedFolderPaths";
 
 export type FolderPath = string[];
 
-const samePath = (a: FolderPath, b: FolderPath) =>
-    a.length === b.length && a.every((name, i) => name === b[i]);
+const separator = " / ";
 
-const startsWithPath = (path: FolderPath, prefix: FolderPath) =>
-    path.length >= prefix.length &&
-    samePath(path.slice(0, prefix.length), prefix);
+export const folderPathOfName = (name: string): FolderPath =>
+    name
+        .split(/\s+\/\s+/)
+        .map((part) => part.trim())
+        .filter((part) => part !== "");
 
-const uniquePaths = (paths: FolderPath[]) =>
+export const folderNameOfPath = (path: FolderPath) => path.join(separator);
+
+export const samePath = (a: FolderPath, b: FolderPath) =>
+    a.length === b.length && a.every((part, i) => part === b[i]);
+
+export const isWithin = (path: FolderPath, folder: FolderPath) =>
+    path.length >= folder.length &&
+    samePath(path.slice(0, folder.length), folder);
+
+/** Why a single folder name typed by a user cannot be used, if so. */
+export const folderNameProblem = (name: string) => {
+    if (name.trim() === "") return "empty";
+    return name.includes("/") ? "slash" : undefined;
+};
+
+export interface Folder {
+    path: FolderPath;
+    /** The own collections of exactly this path; empty if only implied. */
+    collectionIDs: number[];
+}
+
+export interface FolderCollection {
+    id: number;
+    name: string;
+}
+
+/** All folders, including those only implied by a deeper one, sorted. */
+export const buildFolders = (collections: FolderCollection[]): Folder[] => {
+    const folders = new Map<string, Folder>();
+    for (const { id, name } of [...collections].sort((a, b) => a.id - b.id)) {
+        const path = folderPathOfName(name);
+        for (let depth = 1; depth <= path.length; depth++) {
+            const prefix = path.slice(0, depth);
+            const key = JSON.stringify(prefix);
+            const folder = folders.get(key) ?? {
+                path: prefix,
+                collectionIDs: [],
+            };
+            if (depth === path.length) folder.collectionIDs.push(id);
+            folders.set(key, folder);
+        }
+    }
+    return [...folders.values()].sort((a, b) => comparePaths(a.path, b.path));
+};
+
+const comparePaths = (a: FolderPath, b: FolderPath) => {
+    for (let i = 0; i < Math.min(a.length, b.length); i++) {
+        const order = a[i]!.localeCompare(b[i]!, undefined, { numeric: true });
+        if (order !== 0) return order;
+    }
+    return a.length - b.length;
+};
+
+export const subfoldersOf = (folders: Folder[], parent: FolderPath) =>
+    folders.filter(
+        ({ path }) =>
+            path.length === parent.length + 1 && isWithin(path, parent),
+    );
+
+/** Drop the paths that are merely above another one in the list. */
+const leaves = (paths: FolderPath[]) =>
     paths.filter(
-        (path, i) => paths.findIndex((other) => samePath(path, other)) === i,
+        (path, i) =>
+            !paths.some(
+                (other, j) =>
+                    i !== j &&
+                    isWithin(other, path) &&
+                    (other.length > path.length || j < i),
+            ),
     );
 
-/** Read the stored field. Anything malformed counts as "no folder". */
-export const readFolderPaths = (value: unknown): FolderPath[] =>
-    Array.isArray(value)
-        ? value.filter(
-              (path): path is FolderPath =>
-                  Array.isArray(path) &&
-                  path.length > 0 &&
-                  path.every((name) => typeof name === "string" && name !== ""),
-          )
-        : [];
-
-/** One path per line, folder names separated by "/". */
-export const parseFolderPaths = (text: string): FolderPath[] =>
-    uniquePaths(
-        text
-            .split("\n")
-            .map((line) =>
-                line
-                    .split("/")
-                    .map((name) => name.trim())
-                    .filter((name) => name !== ""),
-            )
-            .filter((path) => path.length > 0),
+/** The folders a document is shown in. */
+export const foldersOfDocument = (
+    folders: Folder[],
+    collectionIDs: number[],
+): FolderPath[] => {
+    const ids = new Set(collectionIDs);
+    return leaves(
+        folders
+            .filter((folder) => folder.collectionIDs.some((id) => ids.has(id)))
+            .map((folder) => folder.path),
     );
+};
 
-export const formatFolderPath = (path: FolderPath) => path.join(" / ");
+/** Move a document out of `from` (and what is below it) into `to`. */
+export const moveDocument = (
+    current: FolderPath[],
+    from: FolderPath,
+    to: FolderPath,
+) =>
+    leaves([
+        ...(from.length === 0
+            ? []
+            : current.filter((path) => !isWithin(path, from))),
+        ...(to.length === 0 ? [] : [to]),
+    ]);
 
-export const folderNames = (paths: FolderPath[]) => [...new Set(paths.flat())];
+/** Show a document in `to` as well. */
+export const addDocument = (current: FolderPath[], to: FolderPath) =>
+    leaves(to.length === 0 ? current : [...current, to]);
 
-/** Move everything below `from` to `to`. */
-export const moveFolder = (
+/** Rewrite paths after the folder `from` became `to`. */
+export const renamePaths = (
     paths: FolderPath[],
     from: FolderPath,
     to: FolderPath,
-): FolderPath[] =>
-    uniquePaths(
-        paths.map((path) =>
-            startsWithPath(path, from)
-                ? [...to, ...path.slice(from.length)]
-                : path,
-        ),
+) =>
+    paths.map((path) =>
+        isWithin(path, from) ? [...to, ...path.slice(from.length)] : path,
     );
 
-export const isBelowFolder = (paths: FolderPath[], folder: FolderPath) =>
-    paths.some((path) => startsWithPath(path, folder));
-
-/** The sub-folders and documents shown when `folder` is open. */
-export const folderContents = <T extends { folderPaths?: FolderPath[] }>(
-    items: T[],
-    folder: FolderPath,
-) => {
-    const subfolders = new Map<string, number>();
-    const documents: T[] = [];
-    for (const item of items) {
-        const paths = item.folderPaths ?? [];
-        const names = new Set<string>();
-        for (const path of paths) {
-            if (path.length > folder.length && startsWithPath(path, folder)) {
-                names.add(path[folder.length]!);
-            }
+/** Every folder a document must be a member of to sit in `paths`. */
+export const membershipPaths = (paths: FolderPath[]): FolderPath[] => {
+    const all = new Map<string, FolderPath>();
+    for (const path of paths) {
+        for (let depth = 1; depth <= path.length; depth++) {
+            const prefix = path.slice(0, depth);
+            all.set(JSON.stringify(prefix), prefix);
         }
-        for (const name of names) {
-            subfolders.set(name, (subfolders.get(name) ?? 0) + 1);
-        }
-        const isHere =
-            folder.length === 0
-                ? paths.length === 0
-                : paths.some((path) => samePath(path, folder));
-        if (isHere) documents.push(item);
     }
-    return {
-        subfolders: [...subfolders]
-            .map(([name, count]) => ({ name, count }))
-            .sort((a, b) => a.name.localeCompare(b.name)),
-        documents,
-    };
-};
-
-/**
- * The collections a document belongs to after its paths change. Collections
- * that were not derived from the old paths are kept.
- */
-export const nextCollectionIDs = ({
-    currentIDs,
-    collectionName,
-    oldPaths,
-    newPaths,
-    newFolderIDs,
-}: {
-    currentIDs: number[];
-    /** Name of an own folder collection, undefined for any other. */
-    collectionName: (id: number) => string | undefined;
-    oldPaths: FolderPath[];
-    newPaths: FolderPath[];
-    newFolderIDs: number[];
-}) => {
-    const newNames = new Set(folderNames(newPaths));
-    const dropped = new Set(
-        folderNames(oldPaths).filter((name) => !newNames.has(name)),
-    );
-    const kept = currentIDs.filter((id) => {
-        const name = collectionName(id);
-        return name === undefined || !dropped.has(name);
-    });
-    return [...new Set([...kept, ...newFolderIDs])];
+    return [...all.values()];
 };

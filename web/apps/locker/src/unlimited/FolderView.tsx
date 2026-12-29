@@ -1,238 +1,742 @@
-import { getItemTitle, type LockerCollection, type LockerItem } from "@/types";
+import { lockerItemIcon } from "@/components/items/locker-item-icons";
+import { downloadLockerFile } from "@/services/download";
+import {
+    getItemTitle,
+    hasDownloadableObject,
+    isLockerItemOwner,
+    type LockerCollection,
+    type LockerItem,
+} from "@/types";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import CreateNewFolderOutlinedIcon from "@mui/icons-material/CreateNewFolderOutlined";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import DriveFileMoveOutlinedIcon from "@mui/icons-material/DriveFileMoveOutlined";
+import DriveFileRenameOutlineIcon from "@mui/icons-material/DriveFileRenameOutline";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
+import FolderSharedRoundedIcon from "@mui/icons-material/FolderSharedRounded";
+import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
+import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
 import {
     Box,
     Breadcrumbs,
     Button,
+    Checkbox,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
+    IconButton,
+    LinearProgress,
     Link,
-    List,
-    ListItem,
-    ListItemButton,
+    ListItemIcon,
     ListItemText,
+    Menu,
+    MenuItem,
+    Paper,
     TextField,
     Typography,
 } from "@mui/material";
+import log from "ente-base/log";
 import { t } from "i18next";
-import React, { useState } from "react";
-import { applyFolderChanges } from "./folder-actions";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-    folderContents,
-    formatFolderPath,
-    isBelowFolder,
-    moveFolder,
-    parseFolderPaths,
+    createFolder,
+    folderCollections,
+    moveDocuments,
+    relocateFolder,
+    removeFolder,
+    type FolderContext,
+} from "./folder-actions";
+import {
+    buildFolders,
+    folderNameProblem,
+    foldersOfDocument,
+    isWithin,
+    samePath,
+    subfoldersOf,
+    type Folder,
     type FolderPath,
 } from "./folder-paths";
+import { FolderPicker } from "./FolderPicker";
+import { migrateLegacyFolders, needsMigration } from "./legacy-folders";
+import { useRowGestures } from "./use-row-gestures";
 
-export const FolderViewToggle: React.FC<{
-    open: boolean;
-    onToggle: () => void;
-}> = ({ open, onToggle }) => (
-    <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 1 }}>
-        <Button color="secondary" aria-pressed={open} onClick={onToggle}>
-            {open ? t("allDocuments") : t("folders")}
-        </Button>
-    </Box>
-);
+type Row =
+    | { key: string; folder: Folder; item?: undefined }
+    | { key: string; item: LockerItem; folder?: undefined };
 
-type Editing = { item: LockerItem } | { folder: FolderPath };
+interface NameDialog {
+    rename?: FolderPath;
+    initial: string;
+}
+
+interface Action {
+    label: string;
+    icon: React.ReactNode;
+    run: () => void;
+    critical?: boolean;
+}
 
 export const FolderView: React.FC<{
     items: LockerItem[];
     collections: LockerCollection[];
     currentUserID: number | undefined;
     onOpenItem: (itemID: number) => void;
+    onEditItem?: (item: LockerItem) => void;
+    onDeleteItems?: (items: LockerItem[]) => void;
+    onShareCollection?: (collection: LockerCollection) => void;
     onChanged: () => void | Promise<void>;
-}> = ({ items, collections, currentUserID, onOpenItem, onChanged }) => {
+}> = ({
+    items,
+    collections,
+    currentUserID,
+    onOpenItem,
+    onEditItem,
+    onDeleteItems,
+    onShareCollection,
+    onChanged,
+}) => {
     const [folder, setFolder] = useState<FolderPath>([]);
-    const [editing, setEditing] = useState<Editing | null>(null);
-    const [text, setText] = useState("");
-    const [saving, setSaving] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [selected, setSelected] = useState<string[]>([]);
+    const [anchor, setAnchor] = useState<string>();
+    const [menu, setMenu] = useState<{
+        keys: string[];
+        position: { top: number; left: number };
+    }>();
+    const [moving, setMoving] = useState<Row[]>();
+    const [naming, setNaming] = useState<NameDialog>();
+    const [removing, setRemoving] = useState<Folder[]>();
+    const [busy, setBusy] = useState<{ done: number; total: number }>();
+    const [error, setError] = useState<string>();
 
-    const { subfolders, documents } = folderContents(items, folder);
-    const isOwn = (item: LockerItem) =>
-        (item.ownerID ?? currentUserID) === currentUserID;
+    const folders = useMemo(
+        () => buildFolders(folderCollections(collections, currentUserID)),
+        [collections, currentUserID],
+    );
+    const placed = useMemo(
+        () =>
+            items.map((item) => ({
+                item,
+                paths: foldersOfDocument(folders, item.collectionIDs),
+            })),
+        [folders, items],
+    );
+    const rows = useMemo<Row[]>(
+        () => [
+            ...subfoldersOf(folders, folder).map((f) => ({
+                key: `f:${JSON.stringify(f.path)}`,
+                folder: f,
+            })),
+            ...placed
+                .filter(({ paths }) =>
+                    folder.length === 0
+                        ? paths.length === 0
+                        : paths.some((path) => samePath(path, folder)),
+                )
+                .map(({ item }) => item)
+                .sort((a, b) => getItemTitle(a).localeCompare(getItemTitle(b)))
+                .map((item) => ({ key: `d:${item.id}`, item })),
+        ],
+        [folder, folders, placed],
+    );
+    const selectedRows = rows.filter((row) => selected.includes(row.key));
+    const selecting = selectedRows.length > 0;
+    const gestures = useRowGestures(selecting);
 
-    const edit = (next: Editing) => {
-        setEditing(next);
-        setError(null);
-        setText(
-            "item" in next
-                ? (next.item.folderPaths ?? []).map(formatFolderPath).join("\n")
-                : formatFolderPath(next.folder),
-        );
+    const open = (path: FolderPath) => {
+        setFolder(path);
+        setSelected([]);
+        setError(undefined);
     };
 
-    const save = async () => {
-        if (!editing || currentUserID === undefined) return;
-        const paths = parseFolderPaths(text);
-        const changes =
-            "item" in editing
-                ? [{ item: editing.item, paths }]
-                : items
-                      .filter(
-                          (item) =>
-                              isOwn(item) &&
-                              isBelowFolder(
-                                  item.folderPaths ?? [],
-                                  editing.folder,
-                              ),
-                      )
-                      .map((item) => ({
-                          item,
-                          paths: moveFolder(
-                              item.folderPaths ?? [],
-                              editing.folder,
-                              paths[0]!,
-                          ),
-                      }));
-        setSaving(true);
-        setError(null);
+    const toggle = (key: string) => {
+        setAnchor(key);
+        setSelected((current) =>
+            current.includes(key)
+                ? current.filter((k) => k !== key)
+                : [...current, key],
+        );
+    };
+    const range = (key: string) => {
+        const from = rows.findIndex((row) => row.key === (anchor ?? key));
+        const to = rows.findIndex((row) => row.key === key);
+        const keys = rows
+            .slice(Math.min(from, to), Math.max(from, to) + 1)
+            .map((row) => row.key);
+        setSelected((current) => [...new Set([...current, ...keys])]);
+    };
+
+    const run = async (work: (context: FolderContext) => Promise<void>) => {
+        if (currentUserID === undefined || busy) return;
+        setBusy({ done: 0, total: 0 });
+        setError(undefined);
         try {
-            await applyFolderChanges(changes, collections, currentUserID);
-            if ("folder" in editing) setFolder(paths[0]!);
-            setEditing(null);
+            await work({
+                collections,
+                currentUserID,
+                documents: items,
+                onProgress: (done, total) => setBusy({ done, total }),
+            });
+            setSelected([]);
         } catch (e) {
-            setError(e instanceof Error ? e.message : String(e));
+            log.error("Folder change failed", e);
+            setError(
+                e instanceof Error && e.message === "folderExists"
+                    ? t("folderExists")
+                    : t("folderChangeFailed"),
+            );
         } finally {
-            setSaving(false);
             await onChanged();
+            setBusy(undefined);
         }
     };
 
+    // Once per visit: take over folders of the first prototype.
+    const migrated = useRef(false);
+    useEffect(() => {
+        if (migrated.current || !needsMigration(items, currentUserID)) return;
+        migrated.current = true;
+        void run(migrateLegacyFolders);
+    });
+
+    const move = (targets: Row[], to: FolderPath, keep: boolean) =>
+        run(async (context) => {
+            const documents = targets.flatMap((row) => row.item ?? []);
+            if (documents.length > 0) {
+                await moveDocuments(context, documents, folder, to, keep);
+            }
+            for (const row of targets) {
+                if (!row.folder) continue;
+                const name = row.folder.path[row.folder.path.length - 1]!;
+                await relocateFolder(context, row.folder.path, [...to, name]);
+            }
+        });
+
+    const download = (documents: LockerItem[]) =>
+        run(async ({ onProgress }) => {
+            for (const [index, item] of documents.entries()) {
+                onProgress(index, documents.length);
+                await downloadLockerFile(item.id, getItemTitle(item));
+            }
+        });
+
+    const actionsFor = (targets: Row[]): Action[] => {
+        const actions: Action[] = [];
+        const documents = targets.flatMap((row) => row.item ?? []);
+        const targetFolders = targets.flatMap((row) => row.folder ?? []);
+        const only = targets.length === 1 ? targets[0] : undefined;
+        const allOwn = documents.every((item) =>
+            isLockerItemOwner(item, currentUserID),
+        );
+        const downloadable = documents.filter(
+            (item) => item.type === "file" && hasDownloadableObject(item),
+        );
+
+        if (allOwn) {
+            actions.push({
+                label: t("folderMove"),
+                icon: <DriveFileMoveOutlinedIcon />,
+                run: () => setMoving(targets),
+            });
+        }
+        if (downloadable.length > 0 && targetFolders.length === 0) {
+            actions.push({
+                label: t("download"),
+                icon: <FileDownloadOutlinedIcon />,
+                run: () => void download(downloadable),
+            });
+        }
+        if (only?.folder) {
+            const path = only.folder.path;
+            actions.push({
+                label: t("folderRename"),
+                icon: <DriveFileRenameOutlineIcon />,
+                run: () =>
+                    setNaming({
+                        rename: path,
+                        initial: path[path.length - 1]!,
+                    }),
+            });
+            const collection = collections.find(
+                ({ id }) => id === only.folder.collectionIDs[0],
+            );
+            if (collection && onShareCollection) {
+                actions.push({
+                    label: t("share"),
+                    icon: <PersonAddAlt1OutlinedIcon />,
+                    run: () => onShareCollection(collection),
+                });
+            }
+        }
+        if (only?.item && onEditItem && allOwn) {
+            const item = only.item;
+            actions.push({
+                label: t("edit"),
+                icon: <DriveFileRenameOutlineIcon />,
+                run: () => onEditItem(item),
+            });
+        }
+        if (targetFolders.length === 0 && onDeleteItems && allOwn) {
+            actions.push({
+                label: t("delete"),
+                icon: <DeleteOutlineRoundedIcon />,
+                critical: true,
+                run: () => onDeleteItems(documents),
+            });
+        } else if (documents.length === 0) {
+            actions.push({
+                label: t("delete"),
+                icon: <DeleteOutlineRoundedIcon />,
+                critical: true,
+                run: () => setRemoving(targetFolders),
+            });
+        }
+        return actions;
+    };
+
+    const dialogOpen = !!(moving || naming || removing || menu);
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            const target = event.target as HTMLElement;
+            if (
+                dialogOpen ||
+                target.closest("input, textarea, [role=dialog]")
+            ) {
+                return;
+            }
+            const critical = actionsFor(selectedRows).find((a) => a.critical);
+            if (event.key === "Escape") {
+                setSelected([]);
+            } else if ((event.ctrlKey || event.metaKey) && event.key === "a") {
+                event.preventDefault();
+                setSelected(rows.map((row) => row.key));
+            } else if (event.key === "Delete" && selecting) {
+                critical?.run();
+            }
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    });
+
+    const dateFormat = new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+    });
+    const documentCount = (f: Folder) =>
+        placed.filter(({ paths }) =>
+            paths.some((path) => isWithin(path, f.path)),
+        ).length;
+
+    const menuRows = menu
+        ? rows.filter((row) => menu.keys.includes(row.key))
+        : [];
+    const openMenu = (row: Row, position: { top: number; left: number }) => {
+        const keys = selected.includes(row.key) ? selected : [row.key];
+        if (!selected.includes(row.key) && selecting) setSelected([row.key]);
+        setMenu({ keys, position });
+    };
+
     return (
-        <Box sx={{ width: "100%", maxWidth: 720, mx: "auto" }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
-                <Breadcrumbs sx={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ width: "100%", maxWidth: 760, mx: "auto" }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+                <Breadcrumbs
+                    maxItems={4}
+                    sx={{ flex: 1, minWidth: 0 }}
+                    aria-label={t("folders")}
+                >
                     {[t("folders"), ...folder].map((name, depth) => (
                         <Link
                             key={depth}
                             component="button"
                             underline="hover"
-                            color="inherit"
-                            onClick={() => setFolder(folder.slice(0, depth))}
+                            color={
+                                depth === folder.length
+                                    ? "text.primary"
+                                    : "text.secondary"
+                            }
+                            sx={{ fontWeight: 600, py: 1 }}
+                            onClick={() => open(folder.slice(0, depth))}
                         >
                             {name}
                         </Link>
                     ))}
                 </Breadcrumbs>
-                {folder.length > 0 && (
-                    <Button color="secondary" onClick={() => edit({ folder })}>
-                        {t("moveFolder")}
-                    </Button>
+                <Button
+                    color="secondary"
+                    startIcon={<CreateNewFolderOutlinedIcon />}
+                    disabled={!!busy}
+                    onClick={() => setNaming({ initial: "" })}
+                    sx={{ flexShrink: 0 }}
+                >
+                    {t("folderNew")}
+                </Button>
+            </Box>
+
+            <Box sx={{ height: 4, mb: 0.5 }}>
+                {busy && (
+                    <LinearProgress
+                        variant={busy.total ? "determinate" : "indeterminate"}
+                        value={busy.total ? (busy.done / busy.total) * 100 : 0}
+                    />
                 )}
             </Box>
-            <List>
-                {subfolders.map(({ name, count }) => (
-                    <ListItem key={name} disablePadding>
-                        <ListItemButton
-                            onClick={() => setFolder([...folder, name])}
-                        >
-                            <ListItemText
-                                primary={`📁 ${name}`}
-                                secondary={new Intl.NumberFormat().format(
-                                    count,
-                                )}
-                            />
-                        </ListItemButton>
-                    </ListItem>
-                ))}
-            </List>
-            {folder.length === 0 && documents.length > 0 && (
-                <Typography variant="small" sx={{ color: "text.muted" }}>
-                    {t("unsorted")}
+            {error && (
+                <Typography variant="small" sx={{ color: "critical.main" }}>
+                    {error}
                 </Typography>
             )}
-            <List>
-                {documents.map((item) => (
-                    <ListItem
-                        key={item.id}
-                        disablePadding
-                        secondaryAction={
-                            isOwn(item) && (
-                                <Button
-                                    color="secondary"
-                                    onClick={() => edit({ item })}
-                                >
-                                    {t("moveToFolder")}
-                                </Button>
-                            )
-                        }
-                    >
-                        <ListItemButton
-                            sx={{ pr: "140px !important" }}
-                            onClick={() => onOpenItem(item.id)}
+
+            {rows.length === 0 && (
+                <Typography
+                    sx={{ color: "text.muted", textAlign: "center", py: 6 }}
+                >
+                    {t("folderEmpty")}
+                </Typography>
+            )}
+            <Box
+                role="grid"
+                aria-multiselectable
+                sx={{ pointerEvents: busy ? "none" : "auto" }}
+            >
+                {rows.map((row) => {
+                    const isSelected = selected.includes(row.key);
+                    const name = row.folder
+                        ? row.folder.path[row.folder.path.length - 1]!
+                        : getItemTitle(row.item);
+                    const isShared = row.folder?.collectionIDs.some(
+                        (id) => collections.find((c) => c.id === id)?.isShared,
+                    );
+                    const updated = row.item?.updatedAt;
+                    return (
+                        <Box
+                            key={row.key}
+                            role="row"
+                            aria-selected={isSelected}
+                            tabIndex={0}
+                            {...gestures({
+                                onOpen: () =>
+                                    row.folder
+                                        ? open(row.folder.path)
+                                        : onOpenItem(row.item.id),
+                                onToggle: () => toggle(row.key),
+                                onRange: () => range(row.key),
+                                onMenu: (position) => openMenu(row, position),
+                            })}
+                            onKeyDown={(event: React.KeyboardEvent) => {
+                                if (event.target !== event.currentTarget)
+                                    return;
+                                if (event.key === "Enter") {
+                                    if (row.folder) open(row.folder.path);
+                                    else onOpenItem(row.item.id);
+                                } else if (event.key === " ") {
+                                    event.preventDefault();
+                                    toggle(row.key);
+                                }
+                            }}
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                minHeight: 60,
+                                px: 1,
+                                mb: 0.5,
+                                borderRadius: "16px",
+                                cursor: "pointer",
+                                userSelect: "none",
+                                WebkitUserSelect: "none",
+                                WebkitTouchCallout: "none",
+                                backgroundColor: isSelected
+                                    ? "rgba(16, 113, 255, 0.14)"
+                                    : "background.paper",
+                                "&:hover": {
+                                    backgroundColor: isSelected
+                                        ? "rgba(16, 113, 255, 0.18)"
+                                        : "fill.faintHover",
+                                },
+                                // With a mouse, checkboxes appear on hover.
+                                "@media (hover: hover)": {
+                                    "& .row-check": {
+                                        opacity: selecting ? 1 : 0,
+                                    },
+                                    "&:hover .row-check, & .row-check:focus-within":
+                                        { opacity: 1 },
+                                },
+                            }}
                         >
-                            <ListItemText
-                                primary={getItemTitle(item)}
-                                slotProps={{ primary: { noWrap: true } }}
+                            <Checkbox
+                                className="row-check"
+                                checked={isSelected}
+                                slotProps={{ input: { "aria-label": name } }}
+                                onPointerDown={(e) => e.stopPropagation()}
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    if (event.shiftKey) range(row.key);
+                                    else toggle(row.key);
+                                }}
                             />
-                        </ListItemButton>
-                    </ListItem>
+                            {row.folder ? (
+                                isShared ? (
+                                    <FolderSharedRoundedIcon
+                                        sx={{ fontSize: 34, color: "#f5b301" }}
+                                    />
+                                ) : (
+                                    <FolderRoundedIcon
+                                        sx={{ fontSize: 34, color: "#f5b301" }}
+                                    />
+                                )
+                            ) : (
+                                <Box
+                                    sx={{
+                                        width: 34,
+                                        display: "flex",
+                                        justifyContent: "center",
+                                    }}
+                                >
+                                    {lockerItemIcon(row.item.type, {
+                                        fileName: name,
+                                        size: 24,
+                                    })}
+                                </Box>
+                            )}
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <Typography noWrap sx={{ fontWeight: 600 }}>
+                                    {name}
+                                </Typography>
+                                <Typography
+                                    variant="mini"
+                                    noWrap
+                                    sx={{ color: "text.muted" }}
+                                >
+                                    {row.folder
+                                        ? t("folderDocuments", {
+                                              count: documentCount(row.folder),
+                                          })
+                                        : updated &&
+                                          dateFormat.format(updated / 1000)}
+                                </Typography>
+                            </Box>
+                            <IconButton
+                                aria-label={`${t("more")}: ${name}`}
+                                onPointerDown={(e) => e.stopPropagation()}
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    const { bottom, right } =
+                                        event.currentTarget.getBoundingClientRect();
+                                    openMenu(row, { top: bottom, left: right });
+                                }}
+                            >
+                                <MoreHorizRoundedIcon />
+                            </IconButton>
+                        </Box>
+                    );
+                })}
+            </Box>
+
+            <Menu
+                open={!!menu}
+                onClose={() => setMenu(undefined)}
+                anchorReference="anchorPosition"
+                anchorPosition={menu?.position}
+            >
+                {actionsFor(menuRows).map((action) => (
+                    <MenuItem
+                        key={action.label}
+                        onClick={() => {
+                            setMenu(undefined);
+                            action.run();
+                        }}
+                        sx={{
+                            minHeight: 44,
+                            color: action.critical
+                                ? "critical.main"
+                                : undefined,
+                        }}
+                    >
+                        <ListItemIcon sx={{ color: "inherit" }}>
+                            {action.icon}
+                        </ListItemIcon>
+                        <ListItemText>{action.label}</ListItemText>
+                    </MenuItem>
                 ))}
-            </List>
+            </Menu>
+
+            {selecting && (
+                <Paper
+                    elevation={8}
+                    role="toolbar"
+                    sx={{
+                        position: "fixed",
+                        zIndex: 1250,
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        bottom: "max(12px, env(safe-area-inset-bottom))",
+                        width: "min(560px, calc(100vw - 16px))",
+                        borderRadius: "20px",
+                        p: 1,
+                    }}
+                >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <IconButton
+                            aria-label={t("close")}
+                            onClick={() => setSelected([])}
+                        >
+                            <CloseRoundedIcon />
+                        </IconButton>
+                        <Typography
+                            sx={{ flex: 1, fontWeight: 600 }}
+                            aria-live="polite"
+                        >
+                            {busy?.total
+                                ? `${busy.done + 1} / ${busy.total}`
+                                : t("selected_count", {
+                                      selected: selectedRows.length,
+                                  })}
+                        </Typography>
+                        <Button
+                            color="secondary"
+                            onClick={() =>
+                                setSelected(rows.map((row) => row.key))
+                            }
+                        >
+                            {t("select_all")}
+                        </Button>
+                    </Box>
+                    <Box sx={{ display: "flex" }}>
+                        {actionsFor(selectedRows).map((action) => (
+                            <Button
+                                key={action.label}
+                                color="secondary"
+                                disabled={!!busy}
+                                onClick={action.run}
+                                sx={{
+                                    flex: 1,
+                                    minWidth: 0,
+                                    flexDirection: "column",
+                                    fontSize: 12,
+                                    backgroundColor: "transparent",
+                                    color: action.critical
+                                        ? "critical.main"
+                                        : "text.primary",
+                                }}
+                            >
+                                {action.icon}
+                                {action.label}
+                            </Button>
+                        ))}
+                    </Box>
+                </Paper>
+            )}
+
+            {moving && (
+                <FolderPicker
+                    folders={folders}
+                    excluded={moving.flatMap((row) =>
+                        row.folder ? [row.folder.path] : [],
+                    )}
+                    allowKeep={moving.every((row) => row.item)}
+                    onCancel={() => setMoving(undefined)}
+                    onChoose={(to, keep) => {
+                        setMoving(undefined);
+                        void move(moving, to, keep);
+                    }}
+                />
+            )}
+
+            {naming && (
+                <NameFolderDialog
+                    {...naming}
+                    onCancel={() => setNaming(undefined)}
+                    onSave={(name) => {
+                        const { rename } = naming;
+                        setNaming(undefined);
+                        void run((context) =>
+                            rename
+                                ? relocateFolder(context, rename, [
+                                      ...rename.slice(0, -1),
+                                      name,
+                                  ])
+                                : createFolder(context, [...folder, name]),
+                        );
+                    }}
+                />
+            )}
 
             <Dialog
-                open={editing !== null}
-                onClose={saving ? undefined : () => setEditing(null)}
-                fullWidth
+                open={!!removing}
+                onClose={() => setRemoving(undefined)}
                 maxWidth="xs"
             >
-                <DialogTitle>
-                    {editing && "folder" in editing
-                        ? t("moveFolder")
-                        : t("moveToFolder")}
-                </DialogTitle>
+                <DialogTitle>{t("folderDeleteTitle")}</DialogTitle>
                 <DialogContent>
-                    <TextField
-                        autoFocus
-                        fullWidth
-                        multiline={!!editing && "item" in editing}
-                        minRows={editing && "item" in editing ? 3 : 1}
-                        value={text}
-                        onChange={(event) => setText(event.target.value)}
-                        placeholder="Tax / 2026 / Receipts"
-                        helperText={
-                            editing && "item" in editing
-                                ? t("folderPathsHint")
-                                : t("folderPathHint")
-                        }
-                    />
-                    {error && (
-                        <Typography
-                            variant="small"
-                            sx={{ color: "critical.main" }}
-                        >
-                            {error}
-                        </Typography>
-                    )}
+                    <Typography>{t("folderDeleteBody")}</Typography>
                 </DialogContent>
                 <DialogActions>
                     <Button
                         color="secondary"
-                        disabled={saving}
-                        onClick={() => setEditing(null)}
+                        onClick={() => setRemoving(undefined)}
                     >
                         {t("cancel")}
                     </Button>
                     <Button
-                        color="accent"
-                        disabled={
-                            saving ||
-                            (!!editing &&
-                                "folder" in editing &&
-                                parseFolderPaths(text).length !== 1)
-                        }
-                        onClick={() => void save()}
+                        color="critical"
+                        onClick={() => {
+                            const targets = removing ?? [];
+                            setRemoving(undefined);
+                            void run(async (context) => {
+                                for (const f of targets) {
+                                    await removeFolder(context, f.path);
+                                }
+                            });
+                        }}
                     >
-                        {t("save")}
+                        {t("delete")}
                     </Button>
                 </DialogActions>
             </Dialog>
         </Box>
+    );
+};
+
+const NameFolderDialog: React.FC<
+    NameDialog & { onCancel: () => void; onSave: (name: string) => void }
+> = ({ rename, initial, onCancel, onSave }) => {
+    const [name, setName] = useState(initial);
+    const problem = folderNameProblem(name);
+    return (
+        <Dialog open onClose={onCancel} fullWidth maxWidth="xs">
+            <DialogTitle>
+                {rename ? t("folderRename") : t("folderNew")}
+            </DialogTitle>
+            <Box
+                component="form"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    if (!problem) onSave(name.trim());
+                }}
+            >
+                <DialogContent>
+                    <TextField
+                        autoFocus
+                        fullWidth
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                        error={problem === "slash"}
+                        helperText={
+                            problem === "slash"
+                                ? t("folderNameSlash")
+                                : undefined
+                        }
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button color="secondary" onClick={onCancel}>
+                        {t("cancel")}
+                    </Button>
+                    <Button type="submit" color="accent" disabled={!!problem}>
+                        {t("save")}
+                    </Button>
+                </DialogActions>
+            </Box>
+        </Dialog>
     );
 };

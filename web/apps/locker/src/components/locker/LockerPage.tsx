@@ -18,6 +18,8 @@ import { LockerConfirmDialog } from "@/components/ui/LockerConfirmDialog";
 import { useSetupLockerI18n } from "@/i18n/locker";
 import { fetchCollectionSharees } from "@/services/collection-sharing";
 import { lockerColorSx } from "@/styles/tokens";
+import { useFolderViewChoice } from "@/unlimited/use-folder-view-choice";
+import { ViewSwitch } from "@/unlimited/ViewSwitch";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Box, Button, Fab, Snackbar, Stack, Typography } from "@mui/material";
@@ -34,6 +36,7 @@ export const LockerPage: React.FC = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [toast, setToast] = useState<string | null>(null);
+    const [folderViewOpen, setFolderViewOpen] = useFolderViewChoice();
 
     const closeSidebar = useCallback(() => {
         setSidebarOpen(false);
@@ -216,6 +219,16 @@ export const LockerPage: React.FC = () => {
                 showMenuButton
                 searchTerm={searchTerm}
                 onSearchTermChange={setSearchTerm}
+                rightSlot={
+                    !isTrashView &&
+                    !isCollectionsView &&
+                    selectedCollectionID === null && (
+                        <ViewSwitch
+                            folders={folderViewOpen}
+                            onChange={setFolderViewOpen}
+                        />
+                    )
+                }
             />
             <Box
                 sx={{
@@ -246,6 +259,7 @@ export const LockerPage: React.FC = () => {
                     onLeaveCollection={handleLeaveCollection}
                     searchTerm={searchTerm}
                     onNavigateBack={handleNavigateBack}
+                    folderViewOpen={folderViewOpen}
                     onFoldersChanged={refreshData}
                 />
             </Box>

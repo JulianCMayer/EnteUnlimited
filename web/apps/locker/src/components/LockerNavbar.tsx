@@ -19,6 +19,7 @@ interface LockerNavbarProps {
     stickyTop?: number;
     searchTerm: string;
     onSearchTermChange: (value: string) => void;
+    rightSlot?: React.ReactNode;
 }
 
 export const LockerNavbar: React.FC<LockerNavbarProps> = ({
@@ -27,6 +28,7 @@ export const LockerNavbar: React.FC<LockerNavbarProps> = ({
     stickyTop = 0,
     searchTerm,
     onSearchTermChange,
+    rightSlot,
 }) => {
     const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
     const deferredSearchTerm = useDeferredValue(localSearchTerm);
@@ -76,7 +78,9 @@ export const LockerNavbar: React.FC<LockerNavbarProps> = ({
                     sx={{ height: 29, width: 73, objectFit: "contain" }}
                 />
 
-                <Box sx={{ width: 40 }} />
+                <Box sx={{ width: 40, display: "flex", justifyContent: "end" }}>
+                    {rightSlot}
+                </Box>
             </Stack>
 
             <Box

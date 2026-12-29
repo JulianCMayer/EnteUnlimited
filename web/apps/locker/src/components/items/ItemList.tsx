@@ -29,7 +29,7 @@ import {
     restoreTargetLockerCollections,
     sortLockerCollections,
 } from "@/types";
-import { FolderView, FolderViewToggle } from "@/unlimited/FolderView";
+import { FolderView } from "@/unlimited/FolderView";
 import { Delete02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
@@ -86,6 +86,7 @@ interface ItemListProps {
     onLeaveCollection?: (collection: LockerCollection) => void;
     searchTerm: string;
     onNavigateBack?: () => void;
+    folderViewOpen: boolean;
     onFoldersChanged: () => void | Promise<void>;
 }
 
@@ -109,6 +110,7 @@ export const ItemList: React.FC<ItemListProps> = ({
     onLeaveCollection,
     searchTerm,
     onNavigateBack,
+    folderViewOpen,
     onFoldersChanged,
 }) => {
     const currentUserID = savedLocalUser()?.id;
@@ -120,7 +122,6 @@ export const ItemList: React.FC<ItemListProps> = ({
     const [homeSelectedCollectionIDs, setHomeSelectedCollectionIDs] = useState<
         number[]
     >([]);
-    const [folderViewOpen, setFolderViewOpen] = useState(false);
     const [bulkDownloading, setBulkDownloading] = useState(false);
     const [bulkDownloadProgress, setBulkDownloadProgress] = useState<{
         completed: number;
@@ -502,18 +503,15 @@ export const ItemList: React.FC<ItemListProps> = ({
                         }),
                     })}
                 >
-                    {isHomeView && (
-                        <FolderViewToggle
-                            open={folderViewOpen}
-                            onToggle={() => setFolderViewOpen((open) => !open)}
-                        />
-                    )}
                     {isHomeView && folderViewOpen && (
                         <FolderView
                             items={allItems}
                             collections={displayCollections}
                             currentUserID={currentUserID}
                             onOpenItem={setSelectedItemID}
+                            onEditItem={onEditItem}
+                            onDeleteItems={onDeleteItems}
+                            onShareCollection={onShareCollection}
                             onChanged={onFoldersChanged}
                         />
                     )}

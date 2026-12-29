@@ -60,8 +60,8 @@ export interface LockerItem {
     data: LockerItemData;
     collectionID: number;
     collectionIDs: number[];
-    /** Folder paths, see `unlimited/folder-paths.ts`. */
-    folderPaths?: string[][];
+    /** See `unlimited/legacy-folders.ts`. */
+    legacyFolderPaths?: string[][];
     createdAt?: number;
     updatedAt?: number;
     deleteBy?: number;

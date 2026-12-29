@@ -1,72 +1,213 @@
-import { updateItemCollections } from "@/services/collection-membership";
-import { createCollection } from "@/services/collections";
-import { setItemFolderPaths } from "@/services/items";
+import {
+    deleteCollectionKeepingFiles,
+    updateItemCollections,
+} from "@/services/collection-membership";
+import { createCollection, renameCollection } from "@/services/collections";
 import { getCollectionIDsForFile } from "@/services/locker-cache";
 import { fetchLockerData } from "@/services/sync/sync";
-import type { LockerCollection, LockerItem } from "@/types";
 import {
-    folderNames,
-    nextCollectionIDs,
+    isImportantCollection,
+    isUncategorizedCollection,
+    type LockerCollection,
+    type LockerItem,
+} from "@/types";
+import {
+    addDocument,
+    buildFolders,
+    folderNameOfPath,
+    foldersOfDocument,
+    isWithin,
+    membershipPaths,
+    moveDocument,
+    renamePaths,
+    samePath,
     type FolderPath,
 } from "./folder-paths";
 
-export interface FolderChange {
-    item: LockerItem;
-    paths: FolderPath[];
-}
+export type Progress = (done: number, total: number) => void;
 
-/**
- * Store new paths on documents and bring their collections in line, creating
- * missing folder collections. The paths are written first: they are the source
- * of truth, and saving them again repairs a half-done change.
- */
-export const applyFolderChanges = async (
-    changes: FolderChange[],
+/** The collections that act as this user's folders. */
+export const folderCollections = (
     collections: LockerCollection[],
-    currentUserID: number,
-) => {
-    const own = collections.filter(
+    currentUserID: number | undefined,
+) =>
+    collections.filter(
         (collection) =>
             collection.owner.id === currentUserID &&
-            collection.type === "folder",
+            !isImportantCollection(collection) &&
+            !isUncategorizedCollection(collection),
     );
-    const nameByID = new Map(own.map(({ id, name }) => [id, name]));
-    const idByName = new Map<string, number>();
-    for (const { id, name } of [...own].sort((a, b) => a.id - b.id)) {
-        if (!idByName.has(name)) idByName.set(name, id);
-    }
 
-    const missing = folderNames(changes.flatMap(({ paths }) => paths)).filter(
-        (name) => !idByName.has(name),
+export interface FolderContext {
+    collections: LockerCollection[];
+    currentUserID: number;
+    documents: LockerItem[];
+    onProgress: Progress;
+}
+
+/** Create the collections still missing for `paths`; returns their IDs. */
+const ensureFolders = async (
+    { collections, currentUserID }: FolderContext,
+    paths: FolderPath[],
+    renamed: { id: number; name: string }[] = [],
+) => {
+    const newNames = new Map(renamed.map(({ id, name }) => [id, name]));
+    const own = folderCollections(collections, currentUserID).map(
+        ({ id, name }) => ({ id, name: newNames.get(id) ?? name }),
     );
-    for (const name of missing) {
-        const id = await createCollection(name);
-        idByName.set(name, id);
-        nameByID.set(id, name);
+    let created = false;
+    for (const path of membershipPaths(paths)) {
+        const exists = buildFolders(own).some(
+            (folder) =>
+                folder.collectionIDs.length > 0 && samePath(folder.path, path),
+        );
+        if (exists) continue;
+        const name = folderNameOfPath(path);
+        own.push({ id: await createCollection(name), name });
+        created = true;
     }
-    if (missing.length > 0) await fetchLockerData();
+    if (created) await fetchLockerData();
+    return buildFolders(own);
+};
 
+/** Put each document into exactly the given folders. */
+export const fileDocuments = async (
+    context: FolderContext,
+    changes: { item: LockerItem; paths: FolderPath[] }[],
+    renamed: { id: number; name: string }[] = [],
+) => {
+    const folders = await ensureFolders(
+        context,
+        changes.flatMap(({ paths }) => paths),
+        renamed,
+    );
+    const folderIDs = new Set(folders.flatMap((f) => f.collectionIDs));
     const uncategorized = new Set(
-        collections
-            .filter((collection) => collection.type === "uncategorized")
+        context.collections
+            .filter(isUncategorizedCollection)
             .map(({ id }) => id),
     );
 
-    for (const { item, paths } of changes) {
-        await setItemFolderPaths(item.id, paths);
-        // A filed document is no longer uncategorized.
-        const currentIDs = getCollectionIDsForFile(item.id).filter(
-            (id) => paths.length === 0 || !uncategorized.has(id),
+    for (const [index, { item, paths }] of changes.entries()) {
+        context.onProgress(index, changes.length);
+        const current = getCollectionIDsForFile(item.id);
+        const next = current.filter(
+            (id) =>
+                !folderIDs.has(id) &&
+                !(paths.length > 0 && uncategorized.has(id)),
         );
-        await updateItemCollections(
-            item.id,
-            nextCollectionIDs({
-                currentIDs,
-                collectionName: (id) => nameByID.get(id),
-                oldPaths: item.folderPaths ?? [],
-                newPaths: paths,
-                newFolderIDs: folderNames(paths).map((n) => idByName.get(n)!),
-            }),
-        );
+        for (const path of membershipPaths(paths)) {
+            const ids = folders.find((f) => samePath(f.path, path))!;
+            next.push(
+                ids.collectionIDs.find((id) => current.includes(id)) ??
+                    ids.collectionIDs[0]!,
+            );
+        }
+        const unchanged =
+            next.length === current.length &&
+            next.every((id) => current.includes(id));
+        if (!unchanged) await updateItemCollections(item.id, next);
     }
 };
+
+export const currentFolders = ({ collections, currentUserID }: FolderContext) =>
+    buildFolders(folderCollections(collections, currentUserID));
+
+export const moveDocuments = async (
+    context: FolderContext,
+    items: LockerItem[],
+    from: FolderPath,
+    to: FolderPath,
+    keep: boolean,
+) => {
+    const folders = currentFolders(context);
+    await fileDocuments(
+        context,
+        items.map((item) => {
+            const current = foldersOfDocument(folders, item.collectionIDs);
+            return {
+                item,
+                paths: keep
+                    ? addDocument(current, to)
+                    : moveDocument(current, from, to),
+            };
+        }),
+    );
+};
+
+export const createFolder = async (
+    context: FolderContext,
+    path: FolderPath,
+) => {
+    await ensureFolders(context, [path]);
+};
+
+/** Rename or move a folder with everything below it. */
+export const relocateFolder = async (
+    context: FolderContext,
+    from: FolderPath,
+    to: FolderPath,
+) => {
+    const folders = currentFolders(context);
+    if (samePath(from, to)) return;
+    if (isWithin(to, from) || folders.some((f) => samePath(f.path, to))) {
+        throw new Error("folderExists");
+    }
+
+    const renamed = folders
+        .filter((folder) => isWithin(folder.path, from))
+        .flatMap((folder) =>
+            folder.collectionIDs.map((id) => ({
+                id,
+                name: folderNameOfPath(
+                    renamePaths([folder.path], from, to)[0]!,
+                ),
+            })),
+        );
+    for (const { id, name } of renamed) await renameCollection(id, name);
+
+    const changes = context.documents.flatMap((item) => {
+        const current = foldersOfDocument(folders, item.collectionIDs);
+        return item.ownerID === context.currentUserID &&
+            current.some((path) => isWithin(path, from))
+            ? [{ item, paths: renamePaths(current, from, to) }]
+            : [];
+    });
+    await fileDocuments(context, changes, renamed);
+};
+
+/** Remove a folder and those below; its documents move one level up. */
+export const removeFolder = async (
+    context: FolderContext,
+    folder: FolderPath,
+) => {
+    const folders = currentFolders(context);
+    const parent = folder.slice(0, -1);
+    const changes = context.documents.flatMap((item) => {
+        const current = foldersOfDocument(folders, item.collectionIDs);
+        return item.ownerID === context.currentUserID &&
+            current.some((path) => isWithin(path, folder))
+            ? [{ item, paths: moveDocument(current, folder, parent) }]
+            : [];
+    });
+    await fileDocuments(context, changes);
+    await fetchLockerData();
+
+    const ids = new Set(
+        folders
+            .filter((f) => isWithin(f.path, folder))
+            .flatMap((f) => f.collectionIDs),
+    );
+    for (const collection of context.collections) {
+        if (ids.has(collection.id)) await deleteFolderCollection(collection);
+    }
+};
+
+export const deleteFolderCollection = async (collection: LockerCollection) =>
+    deleteCollectionKeepingFiles({
+        ...collection,
+        // Only what is still there, e.g. documents of other people.
+        items: collection.items.filter((item) =>
+            getCollectionIDsForFile(item.id).includes(collection.id),
+        ),
+    });

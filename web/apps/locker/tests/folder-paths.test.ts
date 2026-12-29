@@ -1,73 +1,73 @@
 import {
-    folderContents,
-    moveFolder,
-    nextCollectionIDs,
-    parseFolderPaths,
-    readFolderPaths,
+    addDocument,
+    buildFolders,
+    folderNameProblem,
+    folderPathOfName,
+    foldersOfDocument,
+    membershipPaths,
+    moveDocument,
+    renamePaths,
+    subfoldersOf,
 } from "@/unlimited/folder-paths";
 import { describe, expect, it } from "vitest";
 
+const folders = buildFolders([
+    { id: 1, name: "Tax" },
+    { id: 2, name: "Tax / 2026" },
+    { id: 3, name: "House / 2026" },
+    { id: 4, name: "A/B" },
+]);
+
 describe("folder paths", () => {
-    it("parses one path per line", () => {
-        expect(parseFolderPaths(" Tax /2026/\n\nHouse\nTax/2026")).toEqual([
-            ["Tax", "2026"],
+    it("splits only at a spaced slash", () => {
+        expect(folderPathOfName("Tax /  2026 ")).toEqual(["Tax", "2026"]);
+        expect(folderPathOfName("A/B")).toEqual(["A/B"]);
+        expect(folderNameProblem("a/b")).toBe("slash");
+        expect(folderNameProblem(" ")).toBe("empty");
+    });
+
+    it("builds a tree with implied parents", () => {
+        expect(subfoldersOf(folders, []).map((f) => f.path)).toEqual([
+            ["A/B"],
             ["House"],
+            ["Tax"],
+        ]);
+        expect(subfoldersOf(folders, ["House"])[0]!.collectionIDs).toEqual([3]);
+    });
+
+    it("shows a document in its deepest folders only", () => {
+        expect(foldersOfDocument(folders, [1, 2, 3, 99])).toEqual([
+            ["House", "2026"],
+            ["Tax", "2026"],
         ]);
     });
 
-    it("ignores malformed stored values", () => {
-        expect(readFolderPaths("Tax")).toEqual([]);
-        expect(readFolderPaths([["Tax"], [], [1], "x"])).toEqual([["Tax"]]);
-    });
-
-    it("lists sub-folders and documents of a folder", () => {
-        const receipt = {
-            folderPaths: [
-                ["Tax", "2026"],
-                ["House", "2026"],
-            ],
-        };
-        const letter = { folderPaths: [["Tax"]] };
-        const loose = {};
-        const items = [receipt, letter, loose];
-
-        expect(folderContents(items, [])).toEqual({
-            subfolders: [
-                { name: "House", count: 1 },
-                { name: "Tax", count: 2 },
-            ],
-            documents: [loose],
-        });
-        expect(folderContents(items, ["Tax"])).toEqual({
-            subfolders: [{ name: "2026", count: 1 }],
-            documents: [letter],
-        });
-    });
-
-    it("moves a folder with everything below it", () => {
-        expect(
-            moveFolder(
-                [["Tax", "2026", "Receipts"], ["Taxi"]],
-                ["Tax"],
-                ["Money", "Tax"],
-            ),
-        ).toEqual([["Money", "Tax", "2026", "Receipts"], ["Taxi"]]);
-    });
-
-    it("keeps collections that did not come from the old paths", () => {
-        const names = new Map([
-            [1, "Tax"],
-            [2, "2026"],
-            [3, "Holiday"],
+    it("moves out of the open folder and keeps the other places", () => {
+        const current = [
+            ["House", "2026"],
+            ["Tax", "2026"],
+        ];
+        expect(moveDocument(current, ["Tax"], ["Car"])).toEqual([
+            ["House", "2026"],
+            ["Car"],
         ]);
+        expect(moveDocument(current, [], ["Car"])).toEqual([["Car"]]);
+        expect(moveDocument([["Tax"]], ["Tax"], [])).toEqual([]);
+        expect(addDocument([["Tax"]], ["Tax", "2026"])).toEqual([
+            ["Tax", "2026"],
+        ]);
+    });
+
+    it("renames a folder with everything below", () => {
         expect(
-            nextCollectionIDs({
-                currentIDs: [1, 2, 3, 9],
-                collectionName: (id) => names.get(id),
-                oldPaths: [["Tax", "2026"]],
-                newPaths: [["House", "2026"]],
-                newFolderIDs: [4, 2],
-            }),
-        ).toEqual([2, 3, 9, 4]);
+            renamePaths([["Tax", "2026"], ["Taxi"]], ["Tax"], ["Money"]),
+        ).toEqual([["Money", "2026"], ["Taxi"]]);
+    });
+
+    it("requires membership in every folder above", () => {
+        expect(membershipPaths([["Tax", "2026"], ["Tax"]])).toEqual([
+            ["Tax"],
+            ["Tax", "2026"],
+        ]);
     });
 });

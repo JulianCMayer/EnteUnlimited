@@ -1,5 +1,5 @@
 import type { LockerItemType } from "@/types";
-import { folderPathsKey } from "@/unlimited/folder-paths";
+import { legacyFolderPathsKey } from "@/unlimited/legacy-folder-paths";
 import { ensureLocalUser } from "ente-accounts/services/user";
 import { authenticatedRequestHeaders, ensureOk } from "ente-base/http";
 import { apiURL } from "ente-base/origins";
@@ -148,10 +148,8 @@ export const updateFileItem = async (
     title: string,
 ): Promise<void> => updateItemMetadata(fileID, { editedName: title.trim() });
 
-export const setItemFolderPaths = async (
-    fileID: number,
-    paths: string[][],
-): Promise<void> => updateItemMetadata(fileID, { [folderPathsKey]: paths });
+export const clearLegacyFolderPaths = async (fileID: number): Promise<void> =>
+    updateItemMetadata(fileID, { [legacyFolderPathsKey]: [] });
 
 const updateItemMetadata = async (
     fileID: number,
