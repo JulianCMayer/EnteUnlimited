@@ -54,7 +54,7 @@ const main = () => {
     registerPrivilegedSchemes();
 
     // Hardware video decoding via VA-API can fail on Linux, leaving the video
-    // blank, so it is opt-in there (see the application menu). This must be set
+    // blank, so it is opt-in there (Preferences > Advanced). This must be set
     // before the app is ready.
     if (
         process.platform === "linux" &&
