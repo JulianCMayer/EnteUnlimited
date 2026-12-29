@@ -12,6 +12,9 @@ import {
     type LockerNestedSidebarDrawerVisibilityProps,
 } from "./LockerSidebarShell";
 
+const sourceCodeURL =
+    "https://github.com/JulianCMayer/EnteUnlimited/tree/locker-web";
+
 const openExternal = (url: string) => window.open(url, "_blank", "noopener");
 
 export const LockerAboutDrawer: React.FC<
@@ -33,6 +36,13 @@ export const LockerAboutDrawer: React.FC<
                 label={t("we_are_open_source")}
                 endIcon={<ChevronRightIcon />}
                 onClick={() => openExternal("https://github.com/ente/ente")}
+            />
+            {/* AGPL-3.0 section 13: users get the source of this version. */}
+            <LockerSidebarCardButton
+                icon={GithubIcon}
+                label={t("sourceCode")}
+                endIcon={<ChevronRightIcon />}
+                onClick={() => openExternal(sourceCodeURL)}
             />
             <LockerSidebarCardButton
                 icon={Shield01Icon}
