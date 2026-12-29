@@ -2,6 +2,8 @@ import { LockerMenuFooter, LockerMenuOption } from "@/components/ui/LockerMenu";
 import { lockerMenuPaperSx } from "@/styles/dialog";
 import { lockerColorSx, lockerContentMaxWidth } from "@/styles/tokens";
 import type { LockerCollection } from "@/types";
+import { searchCollections } from "@/unlimited/collection-search";
+import { CollectionSearchField } from "@/unlimited/CollectionSearchField";
 import FilterListRoundedIcon from "@mui/icons-material/FilterListRounded";
 import { Box, ButtonBase, Menu, Stack, Tooltip } from "@mui/material";
 import { t } from "i18next";
@@ -26,6 +28,7 @@ export function CollectionFilters({
 }: CollectionFiltersProps) {
     const [collectionFilterAnchorEl, setCollectionFilterAnchorEl] =
         useState<HTMLElement | null>(null);
+    const [query, setQuery] = useState("");
     const openCollectionFilterMenu = useCallback(
         (event: React.MouseEvent<HTMLElement>) => {
             setCollectionFilterAnchorEl(event.currentTarget);
@@ -34,6 +37,7 @@ export function CollectionFilters({
     );
     const closeCollectionFilterMenu = useCallback(() => {
         setCollectionFilterAnchorEl(null);
+        setQuery("");
     }, []);
     return (
         <>
@@ -91,7 +95,16 @@ export function CollectionFilters({
                     list: { disablePadding: true },
                 }}
             >
-                {dropdownHomeCollections.map((collection) => {
+                <Box sx={{ p: "6px" }}>
+                    <CollectionSearchField value={query} onChange={setQuery} />
+                </Box>
+                {searchCollections(
+                    dropdownHomeCollections,
+                    query,
+                    (collection) => collection.name,
+                    (collection) =>
+                        homeSelectedCollectionIDs.includes(collection.id),
+                ).map((collection) => {
                     const isSelected = homeSelectedCollectionIDs.includes(
                         collection.id,
                     );

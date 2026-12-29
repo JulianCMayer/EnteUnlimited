@@ -1,8 +1,10 @@
+import { searchCollections } from "@/unlimited/collection-search";
+import { CollectionSearchField } from "@/unlimited/CollectionSearchField";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Box, ButtonBase, Typography } from "@mui/material";
 import { t } from "i18next";
-import React from "react";
+import React, { useState } from "react";
 
 interface CollectionChipRowItem {
     key: string;
@@ -17,6 +19,18 @@ export const CollectionChipRow: React.FC<{
     disabled?: boolean;
     onCreateClick?: () => void;
 }> = ({ items, createOpen, disabled, onCreateClick }) => {
+    const [query, setQuery] = useState("");
+    // A short list is quicker to scan than to search.
+    const searchable = items.length > 8;
+    const visibleItems = searchable
+        ? searchCollections(
+              items,
+              query,
+              (item) => item.label,
+              (item) => item.selected,
+          )
+        : items;
+
     return (
         <Box>
             <Typography
@@ -30,6 +44,11 @@ export const CollectionChipRow: React.FC<{
             >
                 {t("collections")}
             </Typography>
+            {searchable && (
+                <Box sx={{ mb: "12px" }}>
+                    <CollectionSearchField value={query} onChange={setQuery} />
+                </Box>
+            )}
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: "12px 8px" }}>
                 {onCreateClick && (
                     <ButtonBase
@@ -75,7 +94,7 @@ export const CollectionChipRow: React.FC<{
                         </Typography>
                     </ButtonBase>
                 )}
-                {items.map((item) => (
+                {visibleItems.map((item) => (
                     <ButtonBase
                         key={item.key}
                         title={item.label}

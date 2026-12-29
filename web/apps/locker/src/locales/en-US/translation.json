@@ -53,6 +53,7 @@
     "noFilesFoundForQuery": "No items found for \"{{query}}\"",
     "noCollectionsFoundForQuery": "No collections found for \"{{query}}\"",
     "seeAllCollections": "All collections",
+    "searchCollections": "Search collections",
     "restoreToCollection": "Restore to collection",
     "filesRestoredSuccessfully": "{{count, number}} items restored successfully",
     "filesRestoredSuccessfully_one": "1 item restored successfully",
