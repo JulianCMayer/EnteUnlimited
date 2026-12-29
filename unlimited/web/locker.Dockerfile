@@ -28,6 +28,8 @@ server {
     #listen [::]:3009;
     root /out/locker;
     location / { try_files $uri $uri.html /index.html; }
+    # Sonst liefert nginx das Manifest nicht als Manifest aus.
+    location = /manifest.webmanifest { types { } default_type application/manifest+json; }
 }
 EOF
 
