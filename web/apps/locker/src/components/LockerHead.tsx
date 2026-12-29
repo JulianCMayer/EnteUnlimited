@@ -30,6 +30,13 @@ export const LockerHead: React.FC = () => (
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={image} />
         <link rel="manifest" href="/manifest.webmanifest" />
+        {/* iOS takes the home screen icon from here, not from the manifest. */}
+        <link
+            rel="apple-touch-icon"
+            sizes="180x180"
+            href="/images/locker-apple-touch-icon.png"
+        />
+        <meta name="apple-mobile-web-app-title" content="Locker" />
         <meta name="theme-color" content="#1071FF" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
