@@ -5,6 +5,7 @@ import {
 } from "ente-accounts/services/logout";
 import log from "ente-base/log";
 import { logoutContacts } from "ente-contacts";
+import { forgetRememberedSession } from "../unlimited/remember-session";
 import { clearAuthenticatedSession } from "./authenticated-session";
 import { clearLockerCache } from "./locker-cache";
 import { clearLockerDB } from "./locker-db";
@@ -24,6 +25,8 @@ export const lockerLogout = async () => {
     } catch (error) {
         ignoreError("Authenticated session", error);
     }
+
+    await forgetRememberedSession();
 
     // Remote logout and clear state
 

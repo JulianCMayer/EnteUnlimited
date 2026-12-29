@@ -1,6 +1,7 @@
 import { authPageConfig } from "@/auth-page-config";
 import { LockerHead } from "@/components/LockerHead";
 import { lockerLogout } from "@/services/logout";
+import { useRememberedSession } from "@/unlimited/use-remembered-session";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/outfit";
 import { CssBaseline } from "@mui/material";
@@ -32,6 +33,7 @@ const App: React.FC<AppProps> = ({ Component, pageProps }) => {
     useSetupLogs();
 
     const isI18nReady = useSetupI18n();
+    const isSessionRestored = useRememberedSession();
     const isChangingRoute = useIsRouteChangeInProgress();
     const { showMiniDialog, miniDialogProps } = useAttributedMiniDialog();
 
@@ -72,7 +74,7 @@ const App: React.FC<AppProps> = ({ Component, pageProps }) => {
 
             <BaseContext value={baseContext}>
                 <AuthPageProvider value={authPageConfig}>
-                    {!isI18nReady ? (
+                    {!isI18nReady || !isSessionRestored ? (
                         <LoadingIndicator />
                     ) : (
                         <>

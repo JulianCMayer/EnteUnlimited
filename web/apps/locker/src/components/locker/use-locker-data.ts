@@ -10,6 +10,7 @@ import {
 } from "@/services/sync/sync";
 import { loadLockerUsage, loadUserEmail } from "@/services/user-details";
 import type { LockerCollection, LockerItem } from "@/types";
+import { rememberSession } from "@/unlimited/remember-session";
 import { sessionExpiredDialogAttributes } from "ente-accounts/components/utils/dialog";
 import {
     isSavedUserTokenMismatch,
@@ -236,6 +237,7 @@ export const useLockerData = ({
                 }
 
                 await openAuthenticatedSession(ensureLocalUser().id, token, mk);
+                void rememberSession(ensureLocalUser().id, mk);
                 if (!canApplyState()) {
                     return;
                 }
