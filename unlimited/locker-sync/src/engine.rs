@@ -24,7 +24,7 @@ use ente_core::Session;
 
 use crate::progress::{self, Phase};
 use crate::{
-    download,
+    download, folders,
     local::{self, Key, LocalFile},
     logging::{self, tilde},
     remote::{self, Remote, RemoteFile},
@@ -603,15 +603,28 @@ pub async fn preview(
 
 fn entry_for(key: &Key, sha256: &str, path: &Path, remote_id: i64, server_updation_time: i64) -> Result<Entry> {
     let meta = fs::metadata(path)?;
-    Ok(Entry {
+    let seen = LocalFile { path: path.to_owned(), size: meta.len(), mtime_ms: state::mtime_ms(&meta) };
+    Ok(entry_seen(key, sha256, &seen, remote_id, server_updation_time))
+}
+
+/// Eintrag für eine lokale Datei mit dem Stand von `seen`, also von *vor* dem Lesen: Wird sie
+/// während des Hochladens geändert, fällt das beim nächsten Abgleich auf.
+fn entry_seen(key: &Key, sha256: &str, seen: &LocalFile, remote_id: i64, server_updation_time: i64) -> Entry {
+    Entry {
         collection: key.collection.clone(),
         title: key.title.clone(),
         sha256: sha256.to_owned(),
-        size: meta.len(),
-        mtime_ms: state::mtime_ms(&meta),
+        size: seen.size,
+        mtime_ms: seen.mtime_ms,
         server_id: remote_id,
         server_updation_time,
-    })
+    }
+}
+
+/// Größe und Änderungszeit jetzt, bevor die Datei gelesen wird.
+fn look(path: &Path) -> Result<LocalFile> {
+    let meta = fs::metadata(path).with_context(|| format!("{} nicht lesbar", path.display()))?;
+    Ok(LocalFile { path: path.to_owned(), size: meta.len(), mtime_ms: state::mtime_ms(&meta) })
 }
 
 /// Freier Name `Name (Zusatz).ext` bzw. `Name (Zusatz 2).ext` im selben Ordner.
@@ -825,7 +838,7 @@ async fn run_pass(
                 State::Same => {
                     // Gemeinsamen Stand festhalten bzw. auffrischen (z. B. nach neuem mtime).
                     if let (Some(local), Some(r), Some(sha)) = (&item.local, remote_file, &item.local_sha) {
-                        let entry = entry_for(key, sha, &local.path, r.id, r.updation_time)?;
+                        let entry = entry_seen(key, sha, local, r.id, r.updation_time);
                         if state.get(key) != Some(&entry) {
                             state.set(entry);
                         }
@@ -835,23 +848,36 @@ async fn run_pass(
                 }
                 State::OnlyLocal => {
                     let local = item.local.as_ref().context("lokale Datei fehlt")?;
-                    if !remote.collections.contains_key(&key.collection) {
-                        let kind = if key.collection == local::DEFAULT_COLLECTION { "uncategorized" } else { "folder" };
-                        let created = upload::create_collection(session, &key.collection, kind).await?;
-                        log(format!("Tag {:?} angelegt", key.collection));
-                        remote.collections.insert(key.collection.clone(), created);
+                    // Der Ordner selbst und alle darüber.
+                    let paths = folders::with_parents(&key.collection);
+                    for path in &paths {
+                        if !remote.collections.contains_key(path) {
+                            let kind = if path == local::DEFAULT_COLLECTION { "uncategorized" } else { "folder" };
+                            let created = upload::create_collection(session, &folders::name_of_path(path), kind).await?;
+                            log(format!("Tag {path:?} angelegt"));
+                            remote.collections.insert(path.clone(), created);
+                        }
                     }
-                    let (collection_id, collection_key) = &remote.collections[&key.collection];
+                    let (leaf, parents) = paths.split_last().context("Ordner fehlt")?;
+                    let (collection_id, collection_key) = &remote.collections[leaf];
+                    let before = look(&local.path)?;
                     let done = upload::upload_file(session, &local.path, &key.title, *collection_id, collection_key).await?;
-                    state.set(entry_for(key, &done.sha256, &local.path, done.id, 0)?);
+                    state.set(entry_seen(key, &done.sha256, &before, done.id, 0));
+                    for path in parents {
+                        let (collection_id, collection_key) = &remote.collections[path];
+                        upload::add_to_collection(session, &done, *collection_id, collection_key)
+                            .await
+                            .with_context(|| format!("hochgeladen, aber nicht in {path:?} eingetragen"))?;
+                    }
                     summary.uploaded += 1;
                     log(format!("  hochgeladen (Datei {})", done.id));
                 }
                 State::LocalChanged => {
                     let local = item.local.as_ref().context("lokale Datei fehlt")?;
                     let r = remote_file.context("Serverdatei fehlt")?;
+                    let before = look(&local.path)?;
                     let sha = upload::replace_file(session, &local.path, r).await?;
-                    state.set(entry_for(key, &sha, &local.path, r.id, r.updation_time)?);
+                    state.set(entry_seen(key, &sha, &before, r.id, r.updation_time));
                     summary.replaced += 1;
                     log("  auf dem Server ersetzt".into());
                 }
@@ -866,6 +892,8 @@ async fn run_pass(
                 State::ServerChanged | State::Unverified | State::Conflict => {
                     let local = item.local.as_ref().context("lokale Datei fehlt")?;
                     let r = remote_file.context("Serverdatei fehlt")?;
+                    // Stand vor dem Hashen bzw. Hochladen.
+                    let before = look(&local.path)?;
                     let local_sha = match &item.local_sha {
                         Some(sha) => sha.clone(),
                         None => local::sha256_file(&local.path)?,
@@ -883,14 +911,14 @@ async fn run_pass(
                     if server_sha == local_sha {
                         // Inhalt ist gleich (z. B. nur Metadaten auf dem Server geändert).
                         fetched.discard();
-                        state.set(entry_for(key, &local_sha, &local.path, r.id, r.updation_time)?);
+                        state.set(entry_seen(key, &local_sha, local, r.id, r.updation_time));
                         log("  Inhalt gleich, Stand festgehalten".into());
                     } else if base_sha.as_deref() == Some(&server_sha) {
                         // Server-Inhalt unverändert, nur lokal geändert: ersetzen.
                         fetched.discard();
                         if options.upload {
                             let sha = upload::replace_file(session, &local.path, r).await?;
-                            state.set(entry_for(key, &sha, &local.path, r.id, r.updation_time)?);
+                            state.set(entry_seen(key, &sha, &before, r.id, r.updation_time));
                             summary.replaced += 1;
                             log("  Server-Inhalt war unverändert; auf dem Server ersetzt".into());
                         }
@@ -934,7 +962,7 @@ async fn run_pass(
                         });
                         summary.conflict_copies.push(format!("{}/{copy_title}", key.collection));
                         let sha = upload::replace_file(session, &local.path, r).await?;
-                        state.set(entry_for(key, &sha, &local.path, r.id, r.updation_time)?);
+                        state.set(entry_seen(key, &sha, &before, r.id, r.updation_time));
                         summary.conflicts += 1;
                         log(format!(
                             "  KONFLIKT: Serverfassung liegt jetzt als {}, Ihre Fassung ist hochgeladen",

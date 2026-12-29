@@ -311,10 +311,30 @@ fn modified_ms(path: &Path) -> Result<i64> {
         .unwrap_or(0))
 }
 
-/// Ergebnis eines Uploads: Datei-ID und SHA-256 (hex) des hochgeladenen Inhalts.
+/// Ergebnis eines Uploads: Datei-ID, Dateischlüssel und SHA-256 (hex) des hochgeladenen Inhalts.
 pub struct Done {
     pub id: i64,
+    pub key: Key,
     pub sha256: String,
+}
+
+/// Nimmt eine vorhandene Datei zusätzlich in eine weitere Sammlung auf (die Ordner darüber).
+pub async fn add_to_collection(session: &Session, file: &Done, collection_id: i64, collection_key: &Key) -> Result<()> {
+    let encrypted_key = secretbox::encrypt(file.key.as_bytes(), collection_key);
+    session
+        .api
+        .post("/collections/add-files")
+        .json(&json!({
+            "collectionID": collection_id,
+            "files": [{
+                "id": file.id,
+                "encryptedKey": b64::encode(&encrypted_key.encrypted_data),
+                "keyDecryptionNonce": b64::encode(encrypted_key.nonce.as_bytes()),
+            }],
+        }))
+        .logged("POST /collections/add-files")
+        .await?;
+    Ok(())
 }
 
 /// Lädt eine Datei in die Sammlung hoch und gibt die neue Datei-ID und ihren Hash zurück.
@@ -377,7 +397,7 @@ pub async fn upload_file(
     if created.id <= 0 {
         bail!("Server lieferte keine Datei-ID");
     }
-    Ok(Done { id: created.id, sha256: body.sha256 })
+    Ok(Done { id: created.id, key: file_key, sha256: body.sha256 })
 }
 
 /// Ersetzt den Inhalt einer bestehenden Server-Datei (gleiche ID, gleicher Dateischlüssel) über

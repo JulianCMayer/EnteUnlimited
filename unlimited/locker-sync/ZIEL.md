@@ -11,13 +11,14 @@ Rechner können mehrere Personen mit je eigenem Konto und eigenem Ordner eingeri
    Root-Ordner, und jeder Root-Ordner gehört genau einem Konto. Roots überlappen sich nie. Die
    App erzwingt das: kein Ordner doppelt, kein Root innerhalb eines anderen Roots, jedes Konto
    nur einmal.
-2. **Abbildung Ordner ↔ Locker:** Jeder Ordner unter dem Root ist ein Locker-Tag (eine Sammlung),
-   und der Tagname ist der **ganze Ordnerpfad** mit `/`: `Familie/Archiv/2024` ist ein Tag, die
-   Datei darin hat nur ihren Dateinamen als Titel. Locker kennt selbst keine Ordner; die Tags
-   erscheinen dort als flache Liste. Weil der Name den ganzen Pfad enthält, sind gleich benannte
-   Unterordner verschiedene Tags (`Anna/Archiv` und `Ben/Archiv`) und nie doppelt. Dateien
-   direkt im Root landen im Tag `Uncategorized`. Das „Haupt-Tag“ eines Tags ist sein erster
-   Pfadteil (für die Tag-Auswahl).
+2. **Abbildung Ordner ↔ Locker:** Es gilt das Ordnermodell der Web-App: Jeder Ordner unter dem
+   Root ist eine Sammlung, die nach dem **ganzen Ordnerpfad** heißt (`Familie / Archiv / 2024`),
+   und eine Datei darin gehört auch zu allen Ordnern darüber. Lokal liegt sie nur einmal, im
+   tiefsten Ordner. Weil der Name den ganzen Pfad enthält, sind gleich benannte Unterordner
+   verschiedene Sammlungen (`Anna / Archiv` und `Ben / Archiv`). Dateien direkt im Root landen in
+   `Uncategorized`. Favoriten sind kein Ordner. Sammlungen, die frühere Fassungen ohne
+   Leerzeichen angelegt haben (`A/B`), werden als derselbe Ordner gelesen und nicht verändert.
+   Das „Haupt-Tag“ ist der erste Pfadteil (für die Tag-Auswahl).
 3. **Tags entstehen von selbst.** Legt man lokal einen neuen Ordner (auf beliebiger Ebene) an
    und legt eine Datei hinein, entsteht der Tag beim Hochladen automatisch. Wird ein Ordner
    umbenannt oder verschoben, ist das für Locker ein neuer Tag; die Dateien werden dort neu

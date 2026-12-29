@@ -5,10 +5,12 @@ Haken setzen, wenn ein Schritt gebaut **und** gegen den Server getestet ist.
 
 ## Abbildung (Stand ZIEL.md, Grundsatz 2)
 
-Tag = ganzer Ordnerpfad unter dem Root (`Familie/Archiv/2024`), Titel = nur Dateiname. Dateien
-direkt im Root: Tag `Uncategorized` (erkannt über den Sammlungstyp, nicht den Namen). Beim
-Herunterladen wird der Tag an `/` in Ordner zerlegt; ein `/` im Titel wird zu `_`. Umgesetzt in
-`local.rs` (`scan`, `local_path`) mit Tests.
+Tag = ganzer Ordnerpfad unter dem Root (`Familie/Archiv/2024`), Titel = nur Dateiname. Auf dem
+Server heißt die Sammlung wie in der Web-App `Familie / Archiv / 2024`; hochgeladen wird in den
+Ordner und alle darüber, heruntergeladen nur in den tiefsten (`folders.rs`). Dateien direkt im
+Root: Tag `Uncategorized` (erkannt über den Sammlungstyp, nicht den Namen). Beim Herunterladen
+wird der Tag an `/` in Ordner zerlegt; ein `/` im Titel wird zu `_`. Umgesetzt in `local.rs`
+(`scan`, `local_path`) mit Tests.
 
 ## Leitlinien für den Code
 

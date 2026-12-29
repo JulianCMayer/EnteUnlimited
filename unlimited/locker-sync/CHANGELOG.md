@@ -5,6 +5,10 @@ Version in den Text des GitHub-Release und bricht ab, wenn er fehlt.
 
 ## Unveröffentlicht
 
+- Ordner passen zur Web-App: Sammlungen heißen `A / B`, eine Datei liegt lokal nur im tiefsten
+  Ordner und wird beim Hochladen auch in die Ordner darüber eingetragen. Favoriten sind kein Ordner.
+- Behoben: Eine Datei, die sich während des Hochladens ändert, gilt nicht mehr als abgeglichen.
+
 ## 0.1.0
 
 Erste Fassung für die Familie (noch nicht veröffentlicht).

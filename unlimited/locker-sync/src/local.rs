@@ -1,5 +1,5 @@
-//! Lokaler Ordner: Jeder Ordner unter dem Root ist ein Locker-Tag, dessen Name der ganze
-//! Ordnerpfad ist (`Familie/Archiv/2024`); der Titel ist nur der Dateiname (ZIEL.md, Grundsatz 2).
+//! Lokaler Ordner: Jeder Ordner unter dem Root ist ein Locker-Ordner, hier als ganzer Pfad
+//! (`Familie/Archiv/2024`, auf dem Server siehe `folders.rs`); der Titel ist nur der Dateiname.
 //! Dateien direkt im Root liegen im Tag `Uncategorized`.
 
 use std::{
@@ -81,13 +81,16 @@ fn walk(root: &Path, dir: &Path, out: &mut Scan) {
                 .collect();
             let key = match parts.as_slice() {
                 [file] => Key { collection: DEFAULT_COLLECTION.into(), title: file.clone() },
-                [folders @ .., file] => Key { collection: folders.join("/"), title: file.clone() },
+                // Die Web-App schneidet Leerraum an Ordnernamen ab, also hier auch.
+                [folders @ .., file] => Key { collection: crate::folders::path_of_name(&folders.join("/")), title: file.clone() },
                 [] => continue,
             };
             match entry.metadata() {
                 Ok(meta) => {
                     let mtime_ms = crate::state::mtime_ms(&meta);
-                    out.files.insert(key, LocalFile { path, size: meta.len(), mtime_ms });
+                    if let Some(other) = out.files.insert(key, LocalFile { path, size: meta.len(), mtime_ms }) {
+                        out.problems.push(format!("{}: gleicher Ordner und Name bis auf Leerzeichen", other.path.display()));
+                    }
                 }
                 Err(error) => out.problems.push(format!("{}: {error}", path.display())),
             }

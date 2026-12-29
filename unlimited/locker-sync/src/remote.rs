@@ -3,7 +3,7 @@
 //! Nur echte Dateien zählen. Info-Einträge (Notizen, Zugangsdaten, physische Dokumente,
 //! Notfallkontakte) werden erkannt und nur gezählt; siehe ZIEL.md, Grundsatz 4.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use anyhow::Result;
 use ente_core::{
@@ -13,6 +13,7 @@ use ente_core::{
 use ente_locker::sync::{self, CollectionChange, FileChange, LockerFile};
 use serde_json::Value;
 
+use crate::folders;
 use crate::local::{DEFAULT_COLLECTION, Key};
 
 /// Feld in den öffentlichen Magic-Metadaten, in dem wir den SHA-256 des Klartexts ablegen.
@@ -41,7 +42,8 @@ pub struct RemoteFile {
 pub struct Remote {
     /// (Tag, Titel) -> alle Dateien mit diesem Schlüssel; mehr als eine = Dublette.
     pub files: BTreeMap<Key, Vec<RemoteFile>>,
-    /// Sammlungsname -> (ID, Schlüssel); nur eigene Sammlungen.
+    /// Ordnerpfad -> (ID, Schlüssel) der Sammlung, in die dorthin hochgeladen wird; nur eigene
+    /// Sammlungen, die auch die Web-App als diesen Ordner liest.
     pub collections: HashMap<String, (i64, CryptoKey)>,
     /// Übersprungene Info-Einträge (Notizen, Zugangsdaten …).
     pub skipped_items: usize,
@@ -75,7 +77,8 @@ fn title(file: &LockerFile) -> String {
 }
 
 pub async fn list(session: &Session) -> Result<Remote> {
-    let mut collections: HashMap<i64, (String, CryptoKey)> = HashMap::new();
+    // ID -> (Name, Art, Schlüssel)
+    let mut collections: BTreeMap<i64, (String, String, CryptoKey)> = BTreeMap::new();
     let mut foreign = std::collections::HashSet::new();
     let mut since = 0;
     loop {
@@ -90,13 +93,9 @@ pub async fn list(session: &Session) -> Result<Remote> {
                     collections.remove(&c.id);
                 }
                 CollectionChange::Upsert(c) => {
-                    let name = if c.kind == "uncategorized" {
-                        DEFAULT_COLLECTION.to_owned()
-                    } else {
-                        c.name.clone().unwrap_or_else(|| "Untitled".into())
-                    };
+                    let name = c.name.clone().unwrap_or_else(|| "Untitled".into());
                     foreign.remove(&c.id);
-                    collections.insert(c.id, (name, copy_key(&c.key)));
+                    collections.insert(c.id, (name, c.kind.clone(), copy_key(&c.key)));
                 }
                 CollectionChange::Deleted { id, .. } => {
                     collections.remove(&id);
@@ -110,9 +109,23 @@ pub async fn list(session: &Session) -> Result<Remote> {
         since = page.cursor;
     }
 
-    let mut files: BTreeMap<Key, Vec<RemoteFile>> = BTreeMap::new();
-    let mut skipped_items = 0;
-    for (id, (name, key)) in &collections {
+    // Datei-ID -> (Datei, Ordner, in denen sie liegt, mit Sammlungs-ID)
+    let mut documents: BTreeMap<i64, (Box<LockerFile>, BTreeMap<String, i64>, i64)> = BTreeMap::new();
+    let mut targets: HashMap<String, (i64, CryptoKey)> = HashMap::new();
+    let mut skipped = BTreeSet::new();
+    // Aufsteigend nach ID: Bei zwei Sammlungen für denselben Ordner gilt wie im Web die ältere.
+    for (id, (name, kind, key)) in &collections {
+        let path = match kind.as_str() {
+            "uncategorized" => Some(DEFAULT_COLLECTION.to_owned()),
+            // Favoriten sind kein Ordner.
+            "favorites" => None,
+            _ => Some(folders::path_of_name(name)),
+        };
+        if let Some(path) = &path
+            && (kind == "uncategorized" || folders::web_reads_as(name, path))
+        {
+            targets.entry(path.clone()).or_insert_with(|| (*id, copy_key(key)));
+        }
         let mut pages = sync::file_pages(session, *id, key, 0);
         let mut current: HashMap<i64, Box<LockerFile>> = HashMap::new();
         while let Some(page) = pages.next().await? {
@@ -128,43 +141,49 @@ pub async fn list(session: &Session) -> Result<Remote> {
             }
         }
         for (file_id, f) in current {
-            if f.owner_id != session.user_id || is_info_item(&f) {
-                skipped_items += 1;
+            if f.owner_id != session.user_id || is_info_item(&f) || f.file_header.is_none() {
+                skipped.insert(file_id);
                 continue;
             }
-            let Some(header) = f.file_header else {
-                skipped_items += 1;
-                continue;
-            };
-            let sha256 = pub_magic(&f)
-                .and_then(|m| m.get(HASH_FIELD))
-                .and_then(Value::as_str)
-                .map(str::to_owned);
+            let entry = documents.entry(file_id).or_insert_with(|| (f, BTreeMap::new(), *id));
+            if let Some(path) = &path {
+                entry.1.entry(path.clone()).or_insert(*id);
+            }
+        }
+    }
+
+    let mut files: BTreeMap<Key, Vec<RemoteFile>> = BTreeMap::new();
+    for (file_id, (f, memberships, any_collection)) in documents {
+        let Some(header) = &f.file_header else { continue };
+        let paths: BTreeSet<String> = memberships.keys().cloned().collect();
+        let mut shown = folders::leaves(&paths);
+        if shown.is_empty() {
+            // Nur in den Favoriten: liegt im Root.
+            shown.push(DEFAULT_COLLECTION.to_owned());
+        }
+        let sha256 = pub_magic(&f)
+            .and_then(|m| m.get(HASH_FIELD))
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        for path in shown {
             let remote = RemoteFile {
                 id: file_id,
-                collection_id: *id,
+                collection_id: memberships.get(&path).copied().unwrap_or(any_collection),
                 key: copy_key(&f.key),
-                header,
+                header: header.clone(),
                 size: f.file_size,
                 updation_time: f.updation_time,
                 modification_ms: f.documents.metadata.get("modificationTime").and_then(Value::as_i64),
-                sha256,
+                sha256: sha256.clone(),
                 metadata: f.documents.metadata.clone(),
                 pub_magic: f.documents.pub_magic_metadata.as_ref().map(|m| (m.version, m.data.clone())),
             };
-            files
-                .entry(Key { collection: name.clone(), title: title(&f) })
-                .or_default()
-                .push(remote);
+            files.entry(Key { collection: path, title: title(&f) }).or_default().push(remote);
         }
     }
     for list in files.values_mut() {
         list.sort_by_key(|f| f.id);
     }
 
-    let collections = collections
-        .into_iter()
-        .map(|(id, (name, key))| (name, (id, key)))
-        .collect();
-    Ok(Remote { files, collections, skipped_items, foreign_collections: foreign.len() })
+    Ok(Remote { files, collections: targets, skipped_items: skipped.len(), foreign_collections: foreign.len() })
 }

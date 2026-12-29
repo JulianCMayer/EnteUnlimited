@@ -7,6 +7,7 @@ pub mod account;
 pub mod download;
 pub mod daemon;
 pub mod engine;
+pub mod folders;
 pub mod local;
 pub mod lock;
 pub mod logging;
