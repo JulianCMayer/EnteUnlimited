@@ -1,0 +1,1 @@
+- Fixed videos playing with sound but no picture when the video codec (e.g. HEVC on Linux) is not supported; they are now converted before playback.

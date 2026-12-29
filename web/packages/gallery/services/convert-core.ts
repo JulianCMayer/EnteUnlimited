@@ -152,7 +152,8 @@ const videoBlobWithSafariMIME = async (
     return videoBlob;
 };
 
-// canplay can succeed when only the video stream is supported.
+// canplay can succeed when only the audio stream is supported (e.g. HEVC video
+// with AAC audio on Linux), so also require a decoded video frame size.
 const isPlaybackPossible = async (url: string): Promise<boolean> =>
     new Promise((resolve) => {
         const t = setTimeout(() => {
@@ -164,7 +165,7 @@ const isPlaybackPossible = async (url: string): Promise<boolean> =>
         video.addEventListener("canplay", () => {
             clearTimeout(t);
             video.remove();
-            resolve(video.duration > 0);
+            resolve(video.duration > 0 && video.videoWidth > 0);
         });
         video.addEventListener("error", () => {
             clearTimeout(t);
