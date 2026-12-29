@@ -20,6 +20,7 @@ import {
 import { t } from "i18next";
 import dynamic from "next/dynamic";
 import React, { useEffect, useMemo, useState } from "react";
+import { SyncAppDownload } from "../../unlimited/SyncAppDownload";
 import { LockerAuthenticateUser } from "../auth/LockerAuthenticateUser";
 import { LockerAboutDrawer } from "./LockerAboutDrawer";
 import { LockerAccountDrawer } from "./LockerAccountDrawer";
@@ -301,6 +302,7 @@ export const LockerSidebar: React.FC<LockerSidebarProps> = ({
                         </Stack>
                     </Box>
                     <Box sx={{ flexShrink: 0, p: "24px 16px" }}>
+                        <SyncAppDownload />
                         <LockerSocialFooter />
                     </Box>
                 </Stack>
