@@ -18,7 +18,7 @@ import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import KeyboardCommandKeyRoundedIcon from "@mui/icons-material/KeyboardCommandKeyRounded";
+import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
 import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import SwapVertRoundedIcon from "@mui/icons-material/SwapVertRounded";
@@ -906,7 +906,7 @@ export const FolderView: React.FC<{
                                 title={`${t("folderPalette")} (Ctrl+K)`}
                                 onClick={() => setPalette(true)}
                             >
-                                <KeyboardCommandKeyRoundedIcon />
+                                <MoreHorizRoundedIcon />
                             </IconButton>
                         </>
                     )}
