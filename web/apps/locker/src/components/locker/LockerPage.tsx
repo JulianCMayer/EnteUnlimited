@@ -246,6 +246,7 @@ export const LockerPage: React.FC = () => {
                     onLeaveCollection={handleLeaveCollection}
                     searchTerm={searchTerm}
                     onNavigateBack={handleNavigateBack}
+                    onFoldersChanged={refreshData}
                 />
             </Box>
             <LockerSidebar

@@ -3,6 +3,7 @@ import type {
     LockerCollectionParticipant,
     LockerItem,
 } from "@/types";
+import { folderPathsKey, readFolderPaths } from "@/unlimited/folder-paths";
 import log from "ente-base/log";
 import {
     decryptBox,
@@ -464,6 +465,8 @@ const decryptFileToLockerItem = async (
             }
         }
 
+        const folderPaths = readFolderPaths(pubMagicMetadata?.[folderPathsKey]);
+
         const info = pubMagicMetadata?.info as
             { type?: string; data?: unknown } | undefined;
 
@@ -479,6 +482,7 @@ const decryptFileToLockerItem = async (
                 data,
                 collectionID: record.collectionID,
                 collectionIDs: [record.collectionID],
+                folderPaths,
                 ownerID: record.ownerID ?? collectionOwnerID,
                 createdAt: toEpochMicroseconds(metadata?.creationTime),
                 updatedAt: record.updationTime,
@@ -503,6 +507,7 @@ const decryptFileToLockerItem = async (
             },
             collectionID: record.collectionID,
             collectionIDs: [record.collectionID],
+            folderPaths,
             ownerID: record.ownerID ?? collectionOwnerID,
             createdAt: toEpochMicroseconds(metadata?.creationTime),
             updatedAt: record.updationTime,

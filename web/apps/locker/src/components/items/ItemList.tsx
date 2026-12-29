@@ -29,6 +29,7 @@ import {
     restoreTargetLockerCollections,
     sortLockerCollections,
 } from "@/types";
+import { FolderView, FolderViewToggle } from "@/unlimited/FolderView";
 import { Delete02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
@@ -85,6 +86,7 @@ interface ItemListProps {
     onLeaveCollection?: (collection: LockerCollection) => void;
     searchTerm: string;
     onNavigateBack?: () => void;
+    onFoldersChanged: () => void | Promise<void>;
 }
 
 export const ItemList: React.FC<ItemListProps> = ({
@@ -107,6 +109,7 @@ export const ItemList: React.FC<ItemListProps> = ({
     onLeaveCollection,
     searchTerm,
     onNavigateBack,
+    onFoldersChanged,
 }) => {
     const currentUserID = savedLocalUser()?.id;
     const [selectedItemID, setSelectedItemID] = useState<number | null>(null);
@@ -117,6 +120,7 @@ export const ItemList: React.FC<ItemListProps> = ({
     const [homeSelectedCollectionIDs, setHomeSelectedCollectionIDs] = useState<
         number[]
     >([]);
+    const [folderViewOpen, setFolderViewOpen] = useState(false);
     const [bulkDownloading, setBulkDownloading] = useState(false);
     const [bulkDownloadProgress, setBulkDownloadProgress] = useState<{
         completed: number;
@@ -498,9 +502,26 @@ export const ItemList: React.FC<ItemListProps> = ({
                         }),
                     })}
                 >
+                    {isHomeView && (
+                        <FolderViewToggle
+                            open={folderViewOpen}
+                            onToggle={() => setFolderViewOpen((open) => !open)}
+                        />
+                    )}
+                    {isHomeView && folderViewOpen && (
+                        <FolderView
+                            items={allItems}
+                            collections={displayCollections}
+                            currentUserID={currentUserID}
+                            onOpenItem={setSelectedItemID}
+                            onChanged={onFoldersChanged}
+                        />
+                    )}
                     <CollectionFilters
                         showFilters={
-                            isHomeView && displayCollections.length > 0
+                            isHomeView &&
+                            !folderViewOpen &&
+                            displayCollections.length > 0
                         }
                         orderedHomeCollections={orderedHomeCollections}
                         dropdownHomeCollections={dropdownHomeCollections}
@@ -510,7 +531,7 @@ export const ItemList: React.FC<ItemListProps> = ({
                             clearHomeCollectionSelection
                         }
                     />
-                    {isHomeView && (
+                    {isHomeView && !folderViewOpen && (
                         <>
                             <ItemsSection
                                 items={homeFilteredItems}
