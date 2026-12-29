@@ -8,11 +8,11 @@ import { decryptCollectionKey } from "./sync/decrypt";
 
 const DOWNLOAD_URL_REVOKE_DELAY_MS = 30_000;
 
-export const downloadLockerFile = async (
+/** The decrypted contents of a file. */
+export const loadLockerFile = async (
     fileID: number,
-    fileName: string,
     onProgress?: (progress: { loaded: number; total?: number }) => void,
-): Promise<void> => {
+): Promise<Blob> => {
     const fileRecord = getEncryptedFileRecord(fileID);
     if (!fileRecord) {
         log.error(`Locker download missing file record ${fileID}`);
@@ -190,16 +190,22 @@ export const downloadLockerFile = async (
     log.info(
         `Locker download decrypted ${fileID}: source=${downloadSource} downloaded=${downloadedBytes} blobSize=${decryptedData.size}`,
     );
-    const url = URL.createObjectURL(decryptedData);
+    return decryptedData;
+};
+
+export const downloadLockerFile = async (
+    fileID: number,
+    fileName: string,
+    onProgress?: (progress: { loaded: number; total?: number }) => void,
+): Promise<void> => {
+    const url = URL.createObjectURL(await loadLockerFile(fileID, onProgress));
     const anchor = document.createElement("a");
     anchor.style.display = "none";
     anchor.href = url;
     anchor.download = fileName;
     document.body.appendChild(anchor);
     anchor.click();
-    log.info(
-        `Locker download triggered save ${fileID}: source=${downloadSource}`,
-    );
+    log.info(`Locker download triggered save ${fileID}`);
     setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_URL_REVOKE_DELAY_MS);
     anchor.remove();
 };

@@ -24,6 +24,7 @@ import {
     samePath,
     type FolderPath,
 } from "@/unlimited/folder-paths";
+import { isSharedPath } from "@/unlimited/shared-folders";
 import { useFolderViewChoice } from "@/unlimited/use-folder-view-choice";
 import { ViewSwitch } from "@/unlimited/ViewSwitch";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -150,7 +151,9 @@ export const LockerPage: React.FC = () => {
         refreshData,
         setToast,
         openFolder:
-            folderViewOpen && selectedCollectionID === null
+            folderViewOpen &&
+            selectedCollectionID === null &&
+            !isSharedPath(openFolder)
                 ? openFolder
                 : noFolder,
     });
