@@ -1,0 +1,630 @@
+diff --git a/rust/apps/cli/src/args.rs b/rust/apps/cli/src/args.rs
+index 4b2a612..3708a5b 100644
+--- a/rust/apps/cli/src/args.rs
++++ b/rust/apps/cli/src/args.rs
+@@ -453,6 +453,9 @@ family is null outside a family. Each entry in family.members has id, email,
+ status (admin, member or invited), admin, usedStorage and storageLimit (null without a cap).
+ The family total and each member's usedStorage include Locker storage.")]
+     Usage,
++    // unlimited: set capture dates from a list
++    #[command(about = "Set the capture date of your files from a list", after_long_help = crate::photos::unlimited::HELP)]
++    SetDate(crate::photos::unlimited::SetDateArgs),
+     #[command(about = "Find and remove exact duplicate files")]
+     Duplicates {
+         #[command(subcommand)]
+diff --git a/rust/apps/cli/src/photos/mod.rs b/rust/apps/cli/src/photos/mod.rs
+index 0e93c08..b25855c 100644
+--- a/rust/apps/cli/src/photos/mod.rs
++++ b/rust/apps/cli/src/photos/mod.rs
+@@ -10,6 +10,7 @@ mod places;
+ pub mod replica;
+ mod rewind;
+ mod similar;
++pub(crate) mod unlimited;
+ 
+ use std::{cmp::Ordering, io::Seek, path::Path};
+ 
+@@ -137,6 +138,7 @@ pub async fn run(command: PhotosCommand, selected: Option<&str>, options: &Optio
+     match command {
+         PhotosCommand::Api(_) | PhotosCommand::Export(_) | PhotosCommand::Usage => unreachable!(),
+         PhotosCommand::Album { command } => album(command, &session, &replica, options).await,
++        PhotosCommand::SetDate(args) => unlimited::run(args, &session, &mut replica, options).await,
+         PhotosCommand::Duplicates { command } => {
+             duplicates::run(command, &session, &mut replica, options).await
+         }
+diff --git a/rust/apps/cli/src/photos/unlimited.rs b/rust/apps/cli/src/photos/unlimited.rs
+new file mode 100644
+index 0000000..1485a4f
+--- /dev/null
++++ b/rust/apps/cli/src/photos/unlimited.rs
+@@ -0,0 +1,475 @@
++//! unlimited: set the capture date of own files, like "edit date" in the apps.
++
++use std::{
++    collections::{BTreeMap, HashMap},
++    fs::OpenOptions,
++    io::Write,
++    path::{Path, PathBuf},
++};
++
++use anyhow::{Context, Result, bail, ensure};
++use chrono::{Local, NaiveDate, NaiveDateTime, TimeZone};
++use clap::Args;
++use ente_core::{Session, b64, crypto::Key, crypto::blob};
++use ente_photos::collections::{Collection, Visibility};
++use serde::{Deserialize, Serialize};
++use serde_json::{Map, Value, json};
++
++use super::replica::Replica;
++use crate::args::Options;
++
++const BATCH: usize = 100;
++
++pub const HELP: &str = "Without --apply nothing changes. LIST has one line per file: ID,DATE with DATE as YYYY-MM-DD (noon) or YYYY-MM-DDTHH:MM[:SS], in this computer's time zone. Lines starting with # are ignored. Only your own files can be changed.
++With --apply the previous values are first saved to a new backup file; --restore BACKUP (with --apply) puts them back. A file whose date was changed again in the meantime is left alone.";
++
++#[derive(Args)]
++pub struct SetDateArgs {
++    #[arg(
++        long,
++        value_name = "LIST",
++        required_unless_present = "restore",
++        conflicts_with = "restore"
++    )]
++    pub list: Option<PathBuf>,
++    #[arg(
++        long,
++        value_name = "BACKUP",
++        help = "Undo the changes recorded in this backup"
++    )]
++    pub restore: Option<PathBuf>,
++    #[arg(
++        long,
++        help = "Change the files; without it only show what would happen"
++    )]
++    pub apply: bool,
++    #[arg(
++        long,
++        value_name = "FILE",
++        conflicts_with = "restore",
++        help = "New backup file [default: LIST.backup-TIME.json]"
++    )]
++    pub backup: Option<PathBuf>,
++}
++
++/// The two fields the apps write; None means the field is absent.
++#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
++#[serde(rename_all = "camelCase")]
++pub struct Dates {
++    date_time: Option<Value>,
++    edited_time: Option<Value>,
++}
++
++impl Dates {
++    fn of(public: &Map<String, Value>) -> Self {
++        Self {
++            date_time: public.get("dateTime").cloned(),
++            edited_time: public.get("editedTime").cloned(),
++        }
++    }
++
++    fn write(&self, public: &mut Map<String, Value>) {
++        for (name, value) in [
++            ("dateTime", &self.date_time),
++            ("editedTime", &self.edited_time),
++        ] {
++            match value {
++                Some(value) => public.insert(name.to_owned(), value.clone()),
++                None => public.remove(name),
++            };
++        }
++    }
++
++    fn shown(&self) -> String {
++        match (&self.date_time, &self.edited_time) {
++            (Some(Value::String(date)), _) => date.clone(),
++            (_, Some(time)) => time
++                .as_i64()
++                .and_then(chrono::DateTime::from_timestamp_micros)
++                .map(|t| {
++                    t.with_timezone(&Local)
++                        .format("%Y-%m-%dT%H:%M:%S")
++                        .to_string()
++                })
++                .unwrap_or_else(|| time.to_string()),
++            _ => "as uploaded".to_owned(),
++        }
++    }
++}
++
++#[derive(Serialize, Deserialize)]
++struct Saved {
++    id: i64,
++    before: Dates,
++    after: Dates,
++}
++
++fn parse_date<Tz: TimeZone>(text: &str, zone: &Tz) -> Result<Dates> {
++    let time = NaiveDateTime::parse_from_str(text, "%Y-%m-%dT%H:%M:%S")
++        .or_else(|_| NaiveDateTime::parse_from_str(text, "%Y-%m-%dT%H:%M"))
++        .or_else(|_| {
++            NaiveDate::parse_from_str(text, "%Y-%m-%d")
++                .map(|day| day.and_hms_opt(12, 0, 0).expect("noon"))
++        })
++        .with_context(|| format!("not a date: {text:?}"))?;
++    let micros = zone
++        .from_local_datetime(&time)
++        .earliest()
++        .with_context(|| format!("{text} does not exist in this time zone"))?
++        .timestamp_micros();
++    Ok(Dates {
++        date_time: Some(json!(time.format("%Y-%m-%dT%H:%M:%S").to_string())),
++        edited_time: Some(json!(micros)),
++    })
++}
++
++fn parse_list<Tz: TimeZone>(text: &str, zone: &Tz) -> Result<BTreeMap<i64, Dates>> {
++    let mut list = BTreeMap::new();
++    for (number, line) in text.lines().enumerate() {
++        let line = line.trim().trim_start_matches('\u{feff}');
++        if line.is_empty() || line.starts_with('#') {
++            continue;
++        }
++        let (id, date) = line
++            .split_once([',', ';', '\t'])
++            .with_context(|| format!("line {}: expected ID,DATE", number + 1))?;
++        let id = id
++            .trim()
++            .parse()
++            .with_context(|| format!("line {}: not a file ID: {id:?}", number + 1))?;
++        let dates =
++            parse_date(date.trim(), zone).with_context(|| format!("line {}", number + 1))?;
++        ensure!(
++            list.insert(id, dates).is_none(),
++            "line {}: file {id} is listed twice",
++            number + 1
++        );
++    }
++    ensure!(!list.is_empty(), "the list is empty");
++    Ok(list)
++}
++
++/// What to write for one file, or why it is left alone.
++fn change(
++    id: i64,
++    current: &Dates,
++    target: &Saved,
++    restoring: bool,
++) -> Result<Saved, &'static str> {
++    let wanted = if restoring {
++        &target.before
++    } else {
++        &target.after
++    };
++    if current == wanted {
++        return Err("already set");
++    }
++    if restoring && *current != target.after {
++        return Err("changed since, left alone");
++    }
++    Ok(Saved {
++        id,
++        before: current.clone(),
++        after: wanted.clone(),
++    })
++}
++
++struct Current {
++    key: Key,
++    version: i64,
++    public: Map<String, Value>,
++    name: String,
++}
++
++async fn current(
++    session: &Session,
++    replica: &mut Replica<'_>,
++    ids: &[i64],
++) -> Result<HashMap<i64, Current>> {
++    let albums: Vec<Collection> = replica.collections(None, None, |rows| {
++        let mut albums = Vec::new();
++        for entry in rows {
++            let entry = entry?;
++            let id = entry.id;
++            let album = entry
++                .value
++                .with_context(|| format!("album {id} is unavailable"))?;
++            if album.owner_id == session.user_id || matches!(album.visibility, Visibility::Hidden) {
++                albums.push(album);
++            }
++        }
++        Ok(albums)
++    })?;
++    replica.sync_files(session, &albums).await?;
++    let wanted = ids.iter().copied().collect();
++    let mut places = HashMap::new();
++    replica.files_with_ids(None, &wanted, |rows| {
++        for entry in rows {
++            let entry = entry?;
++            places.insert(entry.id, entry.album_ids);
++        }
++        Ok(())
++    })?;
++    let mut found = HashMap::new();
++    for &id in ids {
++        let mut record = None;
++        for album in places.get(&id).map(Vec::as_slice).unwrap_or_default() {
++            record = replica.file_record(*album, id)?;
++            if record.is_some() {
++                break;
++            }
++        }
++        let Some(record) = record else {
++            bail!("file {id} is not in this account; nothing was changed");
++        };
++        ensure!(
++            record.remote.owner_id == session.user_id,
++            "file {id} belongs to someone else; nothing was changed"
++        );
++        let documents = record
++            .documents
++            .as_ref()
++            .with_context(|| format!("file {id}: metadata is unreadable"))?;
++        let key = Key::try_from_slice(&b64::decode(
++            record.key.as_deref().context("record has no key")?,
++        )?)?;
++        let public: Map<String, Value> = match documents.public.as_deref() {
++            Some(bytes) => serde_json::from_slice(bytes)
++                .with_context(|| format!("file {id}: unexpected public metadata"))?,
++            None => Map::new(),
++        };
++        let version = match &record.remote.pub_magic_metadata {
++            Some(remote) => remote
++                .version()
++                .with_context(|| format!("file {id}: metadata has no version"))?,
++            None => 1,
++        };
++        let title = serde_json::from_slice::<Value>(&documents.original)
++            .ok()
++            .and_then(|v| v["title"].as_str().map(str::to_owned));
++        let name = public
++            .get("editedName")
++            .and_then(Value::as_str)
++            .map(str::to_owned)
++            .or(title)
++            .unwrap_or_default();
++        found.insert(
++            id,
++            Current {
++                key,
++                version,
++                public,
++                name,
++            },
++        );
++    }
++    Ok(found)
++}
++
++fn read(path: &Path) -> Result<String> {
++    std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))
++}
++
++pub async fn run(
++    args: SetDateArgs,
++    session: &Session,
++    replica: &mut Replica<'_>,
++    options: &Options,
++) -> Result<()> {
++    ensure!(!options.offline, "changing dates requires network access");
++    let restoring = args.restore.is_some();
++    let targets: Vec<Saved> = match (&args.restore, &args.list) {
++        (Some(path), _) => serde_json::from_str(&read(path)?).context("not a backup file")?,
++        (None, Some(path)) => parse_list(&read(path)?, &Local)?
++            .into_iter()
++            .map(|(id, after)| Saved {
++                id,
++                before: Dates {
++                    date_time: None,
++                    edited_time: None,
++                },
++                after,
++            })
++            .collect(),
++        (None, None) => bail!("supply --list or --restore"),
++    };
++    let ids: Vec<i64> = targets.iter().map(|t| t.id).collect();
++    let mut files = current(session, replica, &ids).await?;
++
++    let mut changes = Vec::new();
++    let mut report = Vec::new();
++    for target in &targets {
++        let file = &files[&target.id];
++        let now = Dates::of(&file.public);
++        let (new, note) = match change(target.id, &now, target, restoring) {
++            Ok(saved) => {
++                let new = saved.after.shown();
++                changes.push(saved);
++                (new, "")
++            }
++            Err(why) => (now.shown(), why),
++        };
++        report.push(json!({"id": target.id.to_string(), "name": file.name, "old": now.shown(), "new": new, "note": note}));
++    }
++    if options.json {
++        println!("{}", serde_json::to_string_pretty(&report)?);
++    } else {
++        for row in &report {
++            let text = |key: &str| {
++                crate::output::escape_controls(row[key].as_str().unwrap_or_default()).to_string()
++            };
++            println!(
++                "{}  {}  {} -> {}  {}",
++                text("id"),
++                text("name"),
++                text("old"),
++                text("new"),
++                text("note")
++            );
++        }
++    }
++    if !args.apply {
++        eprintln!(
++            "Dry run: {} of {} files would change. Nothing was changed.",
++            changes.len(),
++            targets.len()
++        );
++        return Ok(());
++    }
++    if changes.is_empty() {
++        eprintln!("Nothing to change.");
++        return Ok(());
++    }
++    if let Some(list) = &args.list {
++        let path = args.backup.clone().unwrap_or_else(|| {
++            let mut name = list.clone().into_os_string();
++            name.push(format!(
++                ".backup-{}.json",
++                Local::now().format("%Y%m%d-%H%M%S")
++            ));
++            name.into()
++        });
++        let mut file = OpenOptions::new()
++            .write(true)
++            .create_new(true)
++            .open(&path)
++            .with_context(|| {
++                format!(
++                    "cannot create the backup {}; nothing was changed",
++                    path.display()
++                )
++            })?;
++        file.write_all(&serde_json::to_vec_pretty(&changes)?)?;
++        file.sync_all()?;
++        eprintln!("Backup: {}", path.display());
++    }
++    let mut done = 0;
++    for batch in changes.chunks(BATCH) {
++        let mut list = Vec::with_capacity(batch.len());
++        for saved in batch {
++            let file = files.get_mut(&saved.id).context("file vanished")?;
++            saved.after.write(&mut file.public);
++            let encrypted = blob::encrypt_json(&file.public, &file.key)?;
++            list.push(json!({"id": saved.id, "magicMetadata": {
++                "version": file.version,
++                "count": file.public.len(),
++                "data": b64::encode(&encrypted.encrypted_data),
++                "header": b64::encode(encrypted.decryption_header.as_bytes()),
++            }}));
++        }
++        session
++            .api
++            .put("/files/public-magic-metadata")
++            .json(&json!({"metadataList": list}))
++            .send()
++            .await?
++            .error_for_code()
++            .await
++            .with_context(|| format!("stopped after {done} of {} files", changes.len()))?;
++        done += batch.len();
++        eprintln!("Changed {done} of {} files.", changes.len());
++    }
++    replica.sync_collections(session).await?;
++    let after = current(session, replica, &ids).await?;
++    let missing = changes
++        .iter()
++        .filter(|c| Dates::of(&after[&c.id].public) != c.after)
++        .count();
++    ensure!(
++        missing == 0,
++        "{missing} files do not show the new date yet; check them before retrying"
++    );
++    eprintln!("Checked: {done} files show the new date.");
++    Ok(())
++}
++
++#[cfg(test)]
++mod tests {
++    use chrono::Utc;
++
++    use super::*;
++
++    fn object(value: Value) -> Map<String, Value> {
++        value.as_object().unwrap().clone()
++    }
++
++    #[test]
++    fn lists() {
++        let list = parse_list("# kids\n12,2004-06-01\n\n13;2005-01-01T08:30\n", &Utc).unwrap();
++        assert_eq!(list[&12].date_time, Some(json!("2004-06-01T12:00:00")));
++        assert_eq!(
++            list[&12].edited_time,
++            Some(json!(1_086_091_200_000_000_i64))
++        );
++        assert_eq!(list[&13].date_time, Some(json!("2005-01-01T08:30:00")));
++        for bad in [
++            "",
++            "12",
++            "a,2004-06-01",
++            "12,2004-13-01",
++            "12,2004-06-01\n12,2004-06-02",
++        ] {
++            assert!(parse_list(bad, &Utc).is_err(), "{bad:?}");
++        }
++    }
++
++    #[test]
++    fn change_and_undo_keeps_other_metadata() {
++        for original in [
++            json!({}),
++            json!({"caption": "x", "dateTime": "2024-05-01T10:00:00"}),
++            json!({"editedTime": 7, "w": 3}),
++        ] {
++            let mut public = object(original.clone());
++            let target = Saved {
++                id: 1,
++                before: Dates::of(&Map::new()),
++                after: parse_date("2004-03-01", &Utc).unwrap(),
++            };
++            let saved = change(1, &Dates::of(&public), &target, false).unwrap();
++            saved.after.write(&mut public);
++            assert_eq!(
++                public["editedTime"],
++                saved.after.edited_time.clone().unwrap()
++            );
++            assert!(change(1, &Dates::of(&public), &target, false).is_err());
++            let undo = change(1, &Dates::of(&public), &saved, true).unwrap();
++            undo.after.write(&mut public);
++            assert_eq!(Value::Object(public), original);
++        }
++    }
++
++    #[test]
++    fn undo_leaves_later_edits_alone() {
++        let saved = Saved {
++            id: 1,
++            before: Dates::of(&Map::new()),
++            after: parse_date("2004-03-01", &Utc).unwrap(),
++        };
++        let later = parse_date("1999-01-01", &Utc).unwrap();
++        assert_eq!(
++            change(1, &later, &saved, true).err(),
++            Some("changed since, left alone")
++        );
++    }
++}
+diff --git a/rust/apps/cli/tests/cli/museum.rs b/rust/apps/cli/tests/cli/museum.rs
+index 6fe25c1..b5af005 100644
+--- a/rust/apps/cli/tests/cli/museum.rs
++++ b/rust/apps/cli/tests/cli/museum.rs
+@@ -1657,6 +1657,9 @@ mod export;
+ #[path = "duplicates_museum.rs"]
+ mod duplicates;
+ 
++#[path = "set_date_museum.rs"]
++mod set_date;
++
+ #[path = "pending_museum.rs"]
+ mod pending;
+ 
+diff --git a/rust/apps/cli/tests/cli/set_date_museum.rs b/rust/apps/cli/tests/cli/set_date_museum.rs
+new file mode 100644
+index 0000000..390528f
+--- /dev/null
++++ b/rust/apps/cli/tests/cli/set_date_museum.rs
+@@ -0,0 +1,95 @@
++use super::*;
++
++#[test]
++fn set_date_and_restore_against_museum() -> TestResult {
++    Museum::run_async(|origin| async move {
++        let email = format!("set-date-{}@example.org", Uuid::new_v4());
++        let owner = create_account(&origin, &email).await;
++        let (album, album_key) = create_album(&origin, &owner, "Kids", "album").await;
++        let mut ids = Vec::new();
++        for hash in ["plain", "captioned"] {
++            let (id, key) = upload_fixture(&origin, &owner, album, &album_key, hash.as_bytes(), json!({
++                "title":format!("{hash}.jpg"), "fileType":0, "creationTime":1_700_000_000_000_000i64, "hash":hash
++            })).await;
++            ids.push((id, key));
++        }
++        let caption = blob::encrypt_json(&json!({"caption": "keep me"}), &ids[1].1)?;
++        reqwest::Client::new().put(format!("{origin}/files/public-magic-metadata"))
++            .header("x-auth-token", b64::encode_url_safe(&owner.secrets.token))
++            .header("x-client-package", "io.ente.photos")
++            .json(&json!({"metadataList":[{"id":ids[1].0,"magicMetadata":{
++                "version":1,"count":1,"data":b64::encode(&caption.encrypted_data),"header":b64::encode(caption.decryption_header.as_bytes())
++            }}]})).send().await?.error_for_status()?;
++        let home = TestHome::new();
++        login(&home, "photos", &email, &["--host", &origin, "--no-input"]);
++        let dir = tempfile::tempdir()?;
++        let list = dir.path().join("dates.csv");
++        let backup = dir.path().join("backup.json");
++        std::fs::write(
++            &list,
++            format!("{},2004-06-01\n{},1999-01-01T08:00\n", ids[0].0, ids[1].0),
++        )?;
++        let (list, backup) = (list.to_str().unwrap(), backup.to_str().unwrap());
++        let files = |home: &TestHome| {
++            let mut files = home
++                .json(&["photos", "file", "list", "--all"])
++                .as_array()
++                .unwrap()
++                .clone();
++            files.sort_by_key(|f| f["id"].as_str().unwrap().to_owned());
++            files
++        };
++        let original = files(&home);
++
++        let preview = home.json(&["photos", "set-date", "--list", list]);
++        assert_eq!(preview.as_array().unwrap().len(), 2);
++        assert_eq!(files(&home), original);
++
++        success(home.run(&[
++            "photos", "set-date", "--list", list, "--apply", "--backup", backup,
++        ]));
++        let changed = files(&home);
++        let dates: Vec<_> = changed
++            .iter()
++            .map(|f| f["dateTime"].as_str().unwrap())
++            .collect();
++        assert!(
++            dates.contains(&"2004-06-01T12:00:00") && dates.contains(&"1999-01-01T08:00:00"),
++            "{dates:?}"
++        );
++        assert!(changed.iter().any(|f| f["caption"] == "keep me"));
++        assert!(
++            changed
++                .iter()
++                .all(|f| !f["createdAt"].as_str().unwrap().starts_with("2023"))
++        );
++
++        // A repeat changes nothing, so the first backup stays as it is
++        success(home.run(&[
++            "photos", "set-date", "--list", list, "--apply", "--backup", backup,
++        ]));
++
++        success(home.run(&["photos", "set-date", "--restore", backup]));
++        assert_eq!(
++            files(&home),
++            changed,
++            "restore without --apply changes nothing"
++        );
++        success(home.run(&["photos", "set-date", "--restore", backup, "--apply"]));
++        let restored = files(&home);
++        for (before, after) in original.iter().zip(&restored) {
++            for field in ["id", "dateTime", "createdAt", "caption", "name", "hash"] {
++                assert_eq!(before[field], after[field], "{field}");
++            }
++        }
++
++        std::fs::write(list, "1,2004-06-01\n")?;
++        assert!(
++            !home
++                .run(&["photos", "set-date", "--list", list, "--apply"])
++                .status
++                .success()
++        );
++        Ok(())
++    })
++}

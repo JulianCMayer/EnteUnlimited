@@ -155,6 +155,10 @@ unlimited/scripts/build-cli.sh [ziel]        # baut ./ente (braucht Rust, unter 
 
 `unlimited/patches/cli/0002-aufnahmegeraet-in-dateiliste.patch`: `ente photos file list --json` gibt zusätzlich `cameraMake` und `cameraModel` aus (verschlüsselte öffentliche Metadaten, ohne Download; `null`, wenn die hochladende App nichts gespeichert hat). Gebraucht vom Duplikat-Abgleich in EnteOps.
 
+## CLI-Patch: Aufnahmedatum setzen
+
+`unlimited/patches/cli/0003-aufnahmedatum-setzen.patch`: `ente photos set-date --list LISTE [--apply]` setzt das Aufnahmedatum eigener Dateien wie „Datum ändern“ in der App (`dateTime` und `editedTime` in den verschlüsselten öffentlichen Metadaten). LISTE hat je Zeile `ID,JJJJ-MM-TT[THH:MM]` (ohne Uhrzeit 12:00, Zeitzone des Rechners). Ohne `--apply` nur Probelauf. Vor dem Ändern entsteht eine Sicherung der alten Werte; `--restore SICHERUNG --apply` stellt sie wieder her. Test gegen einen lokalen Server in `rust/apps/cli/tests/cli/set_date_museum.rs` (`cargo test -p ente-cli --features museum --test cli set_date`).
+
 ## Server bauen und betreiben
 
 ```sh
