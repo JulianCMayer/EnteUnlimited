@@ -1,0 +1,93 @@
+diff --git a/rust/apps/cli/src/output.rs b/rust/apps/cli/src/output.rs
+index 47f2e5e..483ac0e 100644
+--- a/rust/apps/cli/src/output.rs
++++ b/rust/apps/cli/src/output.rs
+@@ -103,6 +103,9 @@ pub struct FileView {
+     height: Option<u32>,
+     size_bytes: Option<u64>,
+     visibility: Option<&'static str>,
++    // unlimited: Aufnahmegerät aus den öffentlichen Metadaten
++    camera_make: Option<String>,
++    camera_model: Option<String>,
+ }
+ 
+ #[derive(Serialize)]
+@@ -159,6 +162,8 @@ impl FileView {
+             height: file.height,
+             size_bytes: file.size,
+             visibility: file.visibility.map(Visibility::name),
++            camera_make: file.camera_make,
++            camera_model: file.camera_model,
+         })
+     }
+ }
+diff --git a/rust/crates/photos/src/files.rs b/rust/crates/photos/src/files.rs
+index febaaf9..0c6d94c 100644
+--- a/rust/crates/photos/src/files.rs
++++ b/rust/crates/photos/src/files.rs
+@@ -34,6 +34,8 @@ pub struct File {
+     pub height: Option<u32>,
+     pub size: Option<u64>,
+     pub visibility: Option<Visibility>,
++    pub camera_make: Option<String>, // unlimited: Aufnahmegerät für die CLI-Ausgabe
++    pub camera_model: Option<String>,
+     pub key: Key,
+     pub header: Header,
+ }
+@@ -281,6 +283,8 @@ pub fn interpret(
+         } else {
+             None
+         },
++        camera_make: public.camera_make,
++        camera_model: public.camera_model,
+         key: Key::from_bytes(*key.as_bytes()),
+         header: Header::try_from_slice(&b64::decode(&remote.file.decryption_header)?)?,
+     })
+@@ -313,6 +317,8 @@ struct PublicMetadata {
+     long: Option<f64>,
+     w: Option<u32>,
+     h: Option<u32>,
++    camera_make: Option<String>,
++    camera_model: Option<String>,
+ }
+ 
+ #[derive(Deserialize)]
+diff --git a/rust/crates/photos/src/memories/request.rs b/rust/crates/photos/src/memories/request.rs
+index 09231c3..9f4a2f2 100644
+--- a/rust/crates/photos/src/memories/request.rs
++++ b/rust/crates/photos/src/memories/request.rs
+@@ -201,6 +201,8 @@ mod tests {
+             height: None,
+             size: None,
+             visibility: None,
++            camera_make: None,
++            camera_model: None,
+             key: Key::generate(),
+             header: Header::try_from_slice(&[0; Header::BYTES]).unwrap(),
+         }
+diff --git a/rust/crates/photos/src/rewind/request.rs b/rust/crates/photos/src/rewind/request.rs
+index 0073dce..956e013 100644
+--- a/rust/crates/photos/src/rewind/request.rs
++++ b/rust/crates/photos/src/rewind/request.rs
+@@ -178,6 +178,8 @@ mod tests {
+             height: None,
+             size: None,
+             visibility: None,
++            camera_make: None,
++            camera_model: None,
+             key: Key::generate(),
+             header: Header::try_from_slice(&[0; Header::BYTES]).unwrap(),
+         }
+diff --git a/rust/crates/photos/src/similar_images.rs b/rust/crates/photos/src/similar_images.rs
+index 1752f25..2c960ca 100644
+--- a/rust/crates/photos/src/similar_images.rs
++++ b/rust/crates/photos/src/similar_images.rs
+@@ -705,6 +705,8 @@ mod tests {
+             height: None,
+             size: None,
+             visibility: None,
++            camera_make: None,
++            camera_model: None,
+             key: Key::generate(),
+             header: Header::try_from_slice(&[0; Header::BYTES]).unwrap(),
+         }

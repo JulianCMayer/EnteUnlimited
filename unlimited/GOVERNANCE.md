@@ -151,6 +151,10 @@ Der Server begrenzt Admin-Aufrufe: `/admin/users` (Liste, also auch `usage`) und
 unlimited/scripts/build-cli.sh [ziel]        # baut ./ente (braucht Rust, unter Linux libdbus-1-dev und pkg-config)
 ```
 
+## CLI-Patch: Aufnahmegerät in der Dateiliste
+
+`unlimited/patches/cli/0002-aufnahmegeraet-in-dateiliste.patch`: `ente photos file list --json` gibt zusätzlich `cameraMake` und `cameraModel` aus (verschlüsselte öffentliche Metadaten, ohne Download; `null`, wenn die hochladende App nichts gespeichert hat). Gebraucht vom Duplikat-Abgleich in EnteOps.
+
 ## Server bauen und betreiben
 
 ```sh
