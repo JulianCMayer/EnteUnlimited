@@ -9,7 +9,7 @@
 <meta property="og:title" content="Mitmachen – Meine sichere Cloud für Enten-Familien">
 <meta property="og:description" content="Meine sichere Cloud für Enten-Familien: So machst du mit. App installieren, Server eintragen, Konto anlegen.">
 <link rel="icon" href="logo.svg?v=4" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <nav class="menu" aria-label="Hauptmenü"><ul><li><a href="./">Projekt</a></li><li><a href="mitmachen.html" aria-current="page">Mitmachen</a></li><li><a href="tipps.html">Tipps</a></li></ul></nav>
@@ -20,36 +20,39 @@
   <p class="lead">Schreib mir, dann bist du in fünf Minuten dabei.</p>
 </header>
 
-<section>
+<section id="rechner">
   <h2>1. Schreib mir</h2>
-  <p>Sag mir, wie viel Speicher du ungefähr brauchst. Du startest mit 100 GB und kannst sofort loslegen, danach stelle ich deinen Speicher passend ein. Fotos und Dokumente teilen ihn sich.</p>
-  <table>
-    <tr><th>Dein Speicher</th><th class="r">Zusammen im Monat</th></tr>
-    <tr><td>100 GB</td><td class="r">2 €</td></tr>
-    <tr><td>200 GB</td><td class="r">3 €</td></tr>
-    <tr><td>500 GB</td><td class="r">6 €</td></tr>
-    <tr><td>1000 GB</td><td class="r">11 €</td></tr>
-  </table>
-  <p><a class="knopf" href="mailto:juliancmayer@gmail.com?subject=Ich%20m%C3%B6chte%20bei%20der%20Familien-Cloud%20mitmachen&amp;body=Hallo%2C%0A%0Aich%20habe%20Interesse%20an%20der%20Familien-Cloud.%20Ich%20w%C3%BCrde%20gern%20mit%20einem%20Speicherbeitrag%20von%20___%20%E2%82%AC%20im%20Monat%20mitmachen.%0A">Schreib mir</a></p>
-  <p class="hinweis"><a href="./#kosten">So setzt sich der Preis zusammen</a></p>
+  <p>Sag mir, wie viel Speicher du ungefähr brauchst. Du startest mit 100 GB und kannst sofort loslegen, danach stelle ich deine Obergrenze passend ein. Fotos und Dokumente teilen sie sich.</p>
+  <p><a class="knopf" href="mailto:juliancmayer@gmail.com?subject=Ich%20m%C3%B6chte%20bei%20der%20Familien-Cloud%20mitmachen&amp;body=Hallo%2C%0A%0Aich%20habe%20Interesse%20an%20der%20Familien-Cloud.%20Ich%20brauche%20ungef%C3%A4hr%20___%20GB%20Speicher.%0A">Schreib mir</a></p>
 
-  <div class="rechner" id="verbrauch">
-    <h3>Vorschau: Abrechnung nach Verbrauch</h3>
-    <p>So wollen wir später abrechnen: Alle Kosten werden nach belegtem Speicher aufgeteilt. <strong>Noch gilt die Tabelle oben.</strong></p>
-    <label for="v-eigen">Dein belegter Speicher in GB</label>
-    <input type="number" id="v-eigen" min="0" step="any" inputmode="decimal" value="100">
-    <label for="v-gesamt">Alle Konten zusammen in GB (mit deinem)</label>
-    <input type="number" id="v-gesamt" min="1" step="any" inputmode="decimal" value="1000">
-    <p class="achtung" id="v-fehler" role="alert" hidden></p>
-    <div class="ergebnis" id="v-ergebnis" aria-live="polite">
-      <div class="box">Gesamtkosten im Monat<b id="v-kosten">–</b></div>
-      <div class="box">Preis je GB im Monat<b id="v-jegb">–</b></div>
-      <div class="box">Dein Anteil im Monat<b id="v-monat">–</b></div>
-      <div class="box">Dein Anteil im Jahr<b id="v-jahr">–</b></div>
+  <div class="rechner">
+    <h3>Was kostet es dich?</h3>
+    <p>Wir teilen die echten Kosten nach belegtem Speicher. Probier es aus. Zum Start: Wir sind fünf Mitglieder, belegen zusammen 1 TB, und du davon 200 GB.</p>
+
+    <label for="r-groesse">1. Unser Speicher insgesamt: <span id="t-groesse"></span></label>
+    <input type="range" id="r-groesse" min="1" max="5" step="1" value="1">
+    <div class="box">Das kostet uns alle zusammen im Monat<b id="kosten">–</b></div>
+    <table>
+      <tr><td>Server und Domain</td><td class="r" id="k-fix"></td></tr>
+      <tr><td>Speicher für unsere Daten (Object Storage, <span id="k-os-tb"></span>)</td><td class="r" id="k-os"></td></tr>
+      <tr><td>Backup-Box (<span id="k-box-tb"></span>)</td><td class="r" id="k-box"></td></tr>
+    </table>
+    <p class="hinweis">Die Backup-Box gibt es nur in festen Größen. Über 1 TB springt sie gleich auf 5 TB, deshalb ist der Schritt von 1 auf 2 TB so groß.</p>
+
+    <label for="r-belegt">2. Davon belegen wir alle zusammen: <span id="t-belegt"></span></label>
+    <input type="range" id="r-belegt" min="100" max="1000" step="100" value="1000">
+    <div class="box">Preis je 100 GB belegtem Speicher im Monat<b id="preis">–</b></div>
+
+    <label for="r-ich">3. Davon belegst du: <span id="t-ich"></span></label>
+    <input type="range" id="r-ich" min="0" max="1000" step="10" value="200">
+    <div class="ergebnis">
+      <div class="box">Du zahlst im Monat<b id="monat">–</b></div>
+      <div class="box">Du zahlst im Jahr<b id="jahr">–</b></div>
     </div>
-    <p class="hinweis">Geschätzt mit den Hetzner- und Domain-Preisen, Stand <span id="v-stand"></span>. 1 TB sind 1024 GB.</p>
+    <p class="hinweis">Preise inklusive Mehrwertsteuer, Stand <span id="stand"></span>, 1 TB = 1000 GB. Der Rechner nimmt an, dass die gewählte Größe voll bezahlt wird. Hetzner rechnet den Object Storage nach tatsächlicher Belegung ab, die echte Rechnung liegt also eher darunter.</p>
     <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt.</p></noscript>
   </div>
+  <p class="hinweis"><a href="./#kosten">So werden die Kosten geteilt</a></p>
 </section>
 
 <section id="anmelden">
@@ -109,7 +112,7 @@
       <li><strong>Nichts kaufen:</strong> Ein Tipp auf die Speicheranzeige öffnet die Abo-Seite von ente. Ein Kauf dort ginge über Google Play oder den App Store an ente; bei uns bekämst du dadurch keinen Speicher. Mehr Speicher? Sag mir einfach Bescheid.</li>
       <li><strong>„Familie“:</strong> Wer dort jemanden einlädt, teilt mit ihm den eigenen Speicher; das bringt unsere Abrechnung durcheinander. Zum Teilen nimmst du geteilte Alben. Wollt ihr als Haushalt einen gemeinsamen Speicher, sprich mich an.</li>
       <li><strong>„Empfehlungen“ / Freunde werben:</strong> bringt bei uns keinen Extra-Speicher. Wer mitmachen möchte, meldet sich direkt bei mir.</li>
-      <li><strong>Speicheranzeige:</strong> Am Anfang steht dort 100 GB. Das kann sich ändern, sobald ich deinen Speicher einstelle.</li>
+      <li><strong>Speicheranzeige:</strong> Am Anfang steht dort 100 GB. Das ist deine Obergrenze, nicht das, was du zahlst. Ich kann sie anpassen.</li>
       <li><strong>Locker am Handy</strong> zeigt „x von 1000“ Dateien an; das ist fest in der App eingebaut. Für mehr Dateien nimm <a href="https://locker.enten.download" rel="noopener">locker.enten.download</a> im Browser, dort gilt dein ganzer Speicher.</li>
     </ul></div></details>
 </section>
@@ -141,35 +144,40 @@ document.querySelectorAll('[data-kopie]').forEach(function(b){
     stand:'20.12.2026',
     server:8.44,
     domain:0.40,
-    box:[[1,3.81],[5,12.97],[10,24.75],[20,48.31]], // [bis TB, Preis] Storage Box
     objektErstesTB:7.72,
-    objektJeWeiteresTB:7.74
+    objektJeWeiteresTB:7.74,
+    box:[[1,3.81],[5,12.97]] // [bis TB, Preis] Backup-Box (Storage Box)
   };
-  var GB_JE_TB=1024;
   function $(id){return document.getElementById(id);}
   function zahl(x,stellen){return x.toLocaleString('de-DE',{minimumFractionDigits:stellen,maximumFractionDigits:stellen});}
+  function eur(x){return zahl(x,2)+' €';}
+  function menge(gb){return gb<1000?gb+' GB':(gb/1000).toLocaleString('de-DE')+' TB';}
   function rechne(){
-    var eigen=$('v-eigen').valueAsNumber, gesamt=$('v-gesamt').valueAsNumber;
-    var stufe=PREISE.box.filter(function(b){return gesamt<=b[0]*GB_JE_TB;})[0];
-    var fehler='';
-    if(!(eigen>=0&&gesamt>0))fehler='Bitte in beide Felder eine Zahl eintragen.';
-    else if(eigen>gesamt)fehler='Alle Konten zusammen können nicht weniger belegen als du allein.';
-    else if(!stufe)fehler='Der Rechner geht nur bis '+PREISE.box[PREISE.box.length-1][0]+' TB.';
-    $('v-fehler').textContent=fehler;
-    $('v-fehler').hidden=!fehler;
-    $('v-ergebnis').hidden=!!fehler;
-    if(fehler)return;
-    var kosten=PREISE.server+PREISE.domain+stufe[1]+PREISE.objektErstesTB
-      +Math.max(0,gesamt-GB_JE_TB)/GB_JE_TB*PREISE.objektJeWeiteresTB;
-    var anteil=kosten*eigen/gesamt;
-    $('v-kosten').textContent=zahl(kosten,2)+' €';
-    $('v-jegb').textContent=zahl(kosten/gesamt*100,2)+' Cent';
-    $('v-monat').textContent=zahl(anteil,2)+' €';
-    $('v-jahr').textContent=zahl(anteil*12,2)+' €';
+    var tb=+$('r-groesse').value;
+    var belegt=$('r-belegt'), ich=$('r-ich');
+    belegt.max=tb*1000;           // der Browser kappt den Wert selbst
+    ich.max=+belegt.value;
+    var alle=+belegt.value, meins=+ich.value;
+    var box=PREISE.box.filter(function(b){return tb<=b[0];})[0];
+    var fix=PREISE.server+PREISE.domain;
+    var os=PREISE.objektErstesTB+(tb-1)*PREISE.objektJeWeiteresTB;
+    var kosten=fix+os+box[1];
+    var anteil=kosten*meins/alle;
+    $('t-groesse').textContent=tb+' TB';
+    $('t-belegt').textContent=menge(alle);
+    $('t-ich').textContent=menge(meins);
+    $('kosten').textContent=eur(kosten);
+    $('k-fix').textContent=eur(fix);
+    $('k-os-tb').textContent=tb+' TB';
+    $('k-os').textContent=eur(os);
+    $('k-box-tb').textContent=box[0]+' TB';
+    $('k-box').textContent=eur(box[1]);
+    $('preis').textContent=eur(kosten/alle*100);
+    $('monat').textContent=eur(anteil);
+    $('jahr').textContent=eur(anteil*12);
   }
-  $('v-stand').textContent=PREISE.stand;
-  $('v-eigen').addEventListener('input',rechne);
-  $('v-gesamt').addEventListener('input',rechne);
+  $('stand').textContent=PREISE.stand;
+  ['r-groesse','r-belegt','r-ich'].forEach(function(id){$(id).addEventListener('input',rechne);});
   rechne();
 })();
 </script>

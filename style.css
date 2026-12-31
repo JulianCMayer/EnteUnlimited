@@ -17,12 +17,12 @@ ul{padding-left:1.2em}li{margin:6px 0}
 .ziel .gross{font-size:1.6rem;font-weight:700}
 table{width:100%;border-collapse:collapse;margin:12px 0;font-size:1rem}
 th,td{padding:8px 6px;border-bottom:1px solid #e6e1d4;text-align:left}
-td.r,th.r{text-align:right}
+td.r,th.r{text-align:right;white-space:nowrap}
 tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .rechner label{display:block;margin:14px 0 4px;font-weight:600}
 .rechner input[type=range]{width:100%;accent-color:var(--orange)}
-.rechner input[type=number]{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:inherit}
-#verbrauch{margin-top:24px;border-top:1px solid #e6e1d4}
+.rechner input[type=range]{min-height:36px}
+.rechner h3{margin-top:28px}
 .ergebnis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .box{background:#fff4cc;border-radius:12px;padding:12px;text-align:center}
 .box b{display:block;font-size:1.6rem}
