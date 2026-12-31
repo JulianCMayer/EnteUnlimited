@@ -37,7 +37,7 @@
       <tr><td>Speicher für unsere Daten (Object Storage, <span id="k-os-tb"></span>)</td><td class="r" id="k-os"></td></tr>
       <tr><td>Backup-Box (<span id="k-box-tb"></span>)</td><td class="r" id="k-box"></td></tr>
     </table>
-    <p class="hinweis">Die Backup-Box gibt es nur in festen Größen. Über 1 TB springt sie gleich auf 5 TB, deshalb ist der Schritt von 1 auf 2 TB so groß.</p>
+    <p class="hinweis">Die Backup-Box gibt es nur in festen Größen. Über 1 TB springt sie gleich auf 5 TB, deshalb ist der Schritt von 1 auf 2 TB so groß. Danach bleibt sie bis 5 TB gleich.</p>
 
     <label for="r-belegt">2. Davon belegen wir alle zusammen: <span id="t-belegt"></span></label>
     <input type="range" id="r-belegt" min="100" max="1000" step="100" value="1000">
@@ -49,7 +49,7 @@
       <div class="box">Du zahlst im Monat<b id="monat">–</b></div>
       <div class="box">Du zahlst im Jahr<b id="jahr">–</b></div>
     </div>
-    <p class="hinweis">Preise inklusive Mehrwertsteuer, Stand <span id="stand"></span>, 1 TB = 1000 GB. Der Rechner nimmt an, dass die gewählte Größe voll bezahlt wird. Hetzner rechnet den Object Storage nach tatsächlicher Belegung ab, die echte Rechnung liegt also eher darunter.</p>
+    <p class="hinweis">Preise inklusive Mehrwertsteuer, Stand <span id="stand"></span>, 1 TB = 1000 GB. Der Object Storage kostet nach Belegung, das erste TB ist im Grundpreis. Die Größe oben bestimmt die Backup-Box.</p>
     <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt.</p></noscript>
   </div>
   <p class="hinweis"><a href="./#kosten">So werden die Kosten geteilt</a></p>
@@ -160,7 +160,7 @@ document.querySelectorAll('[data-kopie]').forEach(function(b){
     var alle=+belegt.value, meins=+ich.value;
     var box=PREISE.box.filter(function(b){return tb<=b[0];})[0];
     var fix=PREISE.server+PREISE.domain;
-    var os=PREISE.objektErstesTB+(tb-1)*PREISE.objektJeWeiteresTB;
+    var os=PREISE.objektErstesTB+Math.max(0,alle/1000-1)*PREISE.objektJeWeiteresTB; // nach Belegung
     var kosten=fix+os+box[1];
     var anteil=kosten*meins/alle;
     $('t-groesse').textContent=tb+' TB';
@@ -168,7 +168,7 @@ document.querySelectorAll('[data-kopie]').forEach(function(b){
     $('t-ich').textContent=menge(meins);
     $('kosten').textContent=eur(kosten);
     $('k-fix').textContent=eur(fix);
-    $('k-os-tb').textContent=tb+' TB';
+    $('k-os-tb').textContent=menge(alle)+' belegt';
     $('k-os').textContent=eur(os);
     $('k-box-tb').textContent=box[0]+' TB';
     $('k-box').textContent=eur(box[1]);
