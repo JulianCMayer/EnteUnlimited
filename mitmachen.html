@@ -9,7 +9,7 @@
 <meta property="og:title" content="Mitmachen – Meine sichere Cloud für Enten-Familien">
 <meta property="og:description" content="Meine sichere Cloud für Enten-Familien: So machst du mit. App installieren, Server eintragen, Konto anlegen.">
 <link rel="icon" href="logo.svg?v=4" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <nav class="menu" aria-label="Hauptmenü"><ul><li><a href="./">Projekt</a></li><li><a href="mitmachen.html" aria-current="page">Mitmachen</a></li><li><a href="tipps.html">Tipps</a></li></ul></nav>
@@ -55,53 +55,57 @@
 
 <section id="anmelden">
   <h2>2. Melde dich an</h2>
-  <p>Das Konto legst du nur einmal an. Danach meldest du dich überall mit denselben Daten an. Womit fängst du an?</p>
-  <input class="wahl" type="radio" name="weg" id="w-handy" checked><input class="wahl" type="radio" name="weg" id="w-laptop">
-  <div class="wahlen"><label for="w-handy">Am Handy</label><label for="w-laptop">Am Laptop</label></div>
-  <div class="pfad p-handy">
-    <ol class="schritte">
-      <li><strong>Ente Photos installieren:</strong><div class="apps"><a href="https://apps.apple.com/app/id1542026904" rel="noopener"><img src="app-store-badge.svg" alt="Ente Photos im App Store laden"></a>
-      <a href="https://play.google.com/store/apps/details?id=io.ente.photos" rel="noopener"><img src="play-store-badge.png" alt="Ente Photos bei Google Play laden"></a></div></li>
-      <li><strong>Unseren Server eintragen:</strong> Tippe auf dem ersten Bildschirm der App <strong>7-mal schnell</strong> auf eine freie Stelle. Trag im Fenster, das dann erscheint, diese Adresse ein:<div class="adresse"><code>https://api.enten.download</code><button type="button" data-kopie="https://api.enten.download">Kopieren</button></div>Wichtig ist das <strong>https://</strong> davor, sonst hängt die App beim Verbinden.</li>
-      <li><strong>Konto erstellen</strong> mit E-Mail-Adresse und einem guten Passwort. Hast du dein Konto schon am Laptop angelegt, wähle <strong>„Anmelden“</strong>.</li>
-      <li><strong>Bestätigungscode eingeben:</strong> Es kommt <strong>keine Mail</strong>. Den Code schicke ich dir persönlich, per Signal, WhatsApp oder Mail. Er gilt nur kurz. Ist er abgelaufen, tipp auf „Code erneut senden“ und sag mir Bescheid.</li>
-      <li><strong>Wiederherstellungsschlüssel sichern:</strong> Ente zeigt dir 24 Wörter. Heb sie im Passwortmanager oder ausgedruckt auf. Ohne Passwort und diese Wörter kommt niemand mehr an deine Daten, auch ich nicht.</li>
-    </ol>
-    <div class="tipp"><strong>Passwort wird nicht vorgeschlagen?</strong> Hast du es am Laptop im Browser gespeichert, steht es im Passwortmanager unter <code>enten.download</code>. Kopiere es dort und füge es in der App ein.</div>
-  </div>
-  <div class="pfad p-laptop">
-    <ol class="schritte">
-      <li><strong>Seite öffnen:</strong> <a href="https://fotos.enten.download" rel="noopener">fotos.enten.download</a>. Unser Server ist hier schon eingestellt.</li>
-      <li><strong>Konto erstellen:</strong> Klick auf „Sign up“ bzw. „Registrieren“ und gib deine E-Mail-Adresse und ein gutes Passwort ein. Lass den Browser das Passwort speichern.</li>
-      <li><strong>Bestätigungscode eingeben:</strong> Es kommt <strong>keine Mail</strong>. Den Code schicke ich dir persönlich, per Signal, WhatsApp oder Mail. Er gilt nur kurz. Ist er abgelaufen, tipp auf „Code erneut senden“ und sag mir Bescheid.</li>
-      <li><strong>Wiederherstellungsschlüssel sichern:</strong> Ente zeigt dir 24 Wörter. Heb sie im Passwortmanager oder ausgedruckt auf. Ohne Passwort und diese Wörter kommt niemand mehr an deine Daten, auch ich nicht.</li>
-    </ol>
-    <p>Ente Photos gibt es auch als Programm für Windows, Mac und Linux. Dort trägst du den Server ein wie am Handy: 7-mal auf den Startbildschirm klicken und diese Adresse eingeben:</p><div class="adresse"><code>https://api.enten.download</code><button type="button" data-kopie="https://api.enten.download">Kopieren</button></div>
-  </div>
+  <p>Dein Konto legst du <strong>im Browser</strong> an, egal ob am Handy oder am Laptop. Das machst du nur einmal.</p>
+  <ol class="schritte">
+    <li><strong>Seite öffnen:</strong> <a href="https://fotos.enten.download" rel="noopener">fotos.enten.download</a>. Unser Server ist hier schon eingestellt.</li>
+    <li><strong>Konto erstellen:</strong> Klick auf „Sign up“ bzw. „Registrieren“ und gib deine E-Mail-Adresse und ein gutes Passwort ein. Lass den Browser das Passwort speichern.</li>
+    <li><strong>Bestätigungscode eingeben:</strong> Es kommt <strong>keine Mail</strong>. Den Code schicke ich dir persönlich, per Signal, WhatsApp oder Mail. Er gilt nur kurz. Ist er abgelaufen, tipp auf „Code erneut senden“ und sag mir Bescheid.</li>
+    <li><strong>Wiederherstellungsschlüssel sichern:</strong> Ente zeigt dir 24 Wörter. Heb sie im Passwortmanager oder ausgedruckt auf. Ohne Passwort und diese Wörter kommt niemand mehr an deine Daten, auch ich nicht.</li>
+  </ol>
+  <div class="tipp"><strong>Passwort wird in einer App nicht vorgeschlagen?</strong> Es steht im Passwortmanager unter <code>enten.download</code>. Kopiere es dort und füge es in der App ein.</div>
 </section>
 
 <section id="apps">
-  <h2>3. Hol dir die anderen Apps</h2>
-  <p>Locker und Auth funktionieren genauso: 7-mal tippen, Server eintragen, dann mit demselben Konto <strong>anmelden</strong> (nicht neu erstellen).</p>
-  <div class="apps">
-    
-    <div class="app"><strong>Locker</strong> – wichtige Dokumente<br>
-      <a href="https://apps.apple.com/us/app/ente-locker/id6747611956" rel="noopener"><img src="app-store-badge.svg" alt="Ente Locker im App Store laden"></a>
+  <h2>3. So benutzt du es</h2>
+  <p>Überall meldest du dich mit demselben Konto an. Bitte <strong>nicht noch einmal neu erstellen</strong>. Fragt eine App dabei nach einem Bestätigungscode, schicke ich ihn dir.</p>
+  <input class="wahl" type="radio" name="weg" id="w-handy" checked><input class="wahl" type="radio" name="weg" id="w-laptop"><input class="wahl" type="radio" name="weg" id="w-browser">
+  <div class="wahlen"><label for="w-handy">Am Handy</label><label for="w-laptop">Am Laptop</label><label for="w-browser">Im Browser</label></div>
+
+  <div class="pfad p-handy">
+    <p>Das sind die Standard-Apps von ente.</p>
+    <p><strong>Server eintragen, in jeder App:</strong> Tippe auf dem ersten Bildschirm <strong>7-mal schnell</strong> auf eine freie Stelle und trag diese Adresse ein, mit <strong>https://</strong> davor. Danach tippst du auf <strong>„Anmelden“</strong>.</p><div class="adresse"><code>https://api.enten.download</code><button type="button" data-kopie="https://api.enten.download">Kopieren</button></div>
+    <div class="apps">
+      <div class="app"><strong>Photos</strong> – Fotos und Videos<br>
+      <div class="apps"><a href="https://apps.apple.com/app/id1542026904" rel="noopener"><img src="app-store-badge.svg" alt="Ente Photos im App Store laden"></a>
+      <a href="https://play.google.com/store/apps/details?id=io.ente.photos" rel="noopener"><img src="play-store-badge.png" alt="Ente Photos bei Google Play laden"></a></div></div>
+      <div class="app"><strong>Locker</strong> – wichtige Dokumente<br>
+      <div class="apps"><a href="https://apps.apple.com/us/app/ente-locker/id6747611956" rel="noopener"><img src="app-store-badge.svg" alt="Ente Locker im App Store laden"></a>
       <a href="https://play.google.com/store/apps/details?id=io.ente.locker" rel="noopener"><img src="play-store-badge.png" alt="Ente Locker bei Google Play laden"></a></div>
-    <div class="app"><strong>Auth</strong> – Zwei-Faktor-Codes<br>
-      <a href="https://apps.apple.com/app/id6444121398" rel="noopener"><img src="app-store-badge.svg" alt="Ente Auth im App Store laden"></a>
-      <a href="https://play.google.com/store/apps/details?id=io.ente.auth" rel="noopener"><img src="play-store-badge.png" alt="Ente Auth bei Google Play laden"></a></div>
+      <div class="achtung"><strong>Achtung:</strong> Die Handy-App weicht ein gutes Stück von unserer Web-App ab, denn sie hat keine Ordner. Die Ordnerstruktur haben wir selbst entwickelt. Für Locker empfehlen wir <a href="https://locker.enten.download" rel="noopener">unsere Web-App</a>.</div></div>
+      <div class="app"><strong>Auth</strong> – Zwei-Faktor-Codes<br>
+      <div class="apps"><a href="https://apps.apple.com/app/id6444121398" rel="noopener"><img src="app-store-badge.svg" alt="Ente Auth im App Store laden"></a>
+      <a href="https://play.google.com/store/apps/details?id=io.ente.auth" rel="noopener"><img src="play-store-badge.png" alt="Ente Auth bei Google Play laden"></a></div></div>
+    </div>
   </div>
-  <h3>Im Browser</h3>
-  <p>Unser Server ist hier schon eingestellt.</p>
-  <ul>
-    <li><strong>Photos:</strong> <a href="https://fotos.enten.download" rel="noopener">fotos.enten.download</a></li>
-    <li><strong>Locker:</strong> <a href="https://locker.enten.download" rel="noopener">locker.enten.download</a></li>
-    <li><strong>Monitor:</strong> <a href="https://monitor.enten.download" rel="noopener">monitor.enten.download</a> – zeigt, wie ausgelastet unsere Cloud ist.</li>
-  </ul>
-  <p><strong>Unsere Locker-Web-App ist angepasst:</strong> Sie zeigt deine Dokumente in Ordnern und weicht damit bewusst von der Handy-App ab. Am Handy siehst du dieselben Ordner als normale Sammlungen mit dem ganzen Pfad im Namen, zum Beispiel „Steuer / 2026“.</p>
-  <h3>Für Linux</h3>
-  <p><a href="https://ente.com/download/desktop" rel="noopener">Ente Photos für Linux herunterladen</a> (offizielle App von ente). Den Server trägst du ein wie am Handy: 7-mal auf den Startbildschirm klicken, dann <code>https://api.enten.download</code>.</p>
+
+  <div class="pfad p-laptop">
+    <p>Das sind die Standard-Programme von ente für Windows, Mac und Linux.</p>
+    <ul>
+      <li><strong>Photos:</strong> <a href="https://ente.com/download/desktop" rel="noopener">Programm herunterladen</a></li>
+      <li><strong>Auth:</strong> <a href="https://github.com/ente/ente/releases?q=tag%3Aauth-v4" rel="noopener">Programm herunterladen</a></li>
+      <li><strong>Locker:</strong> Dafür gibt es kein Programm. Nimm <a href="https://locker.enten.download" rel="noopener">unsere Web-App</a>.</li>
+    </ul>
+    <p><strong>Server eintragen:</strong> Klick auf dem ersten Bildschirm <strong>7-mal schnell</strong> auf eine freie Stelle und trag diese Adresse ein. Danach meldest du dich an.</p><div class="adresse"><code>https://api.enten.download</code><button type="button" data-kopie="https://api.enten.download">Kopieren</button></div>
+  </div>
+
+  <div class="pfad p-browser">
+    <p>Das sind unsere Web-Apps. Der Server ist schon eingestellt, du musst nichts installieren.</p>
+    <ul>
+      <li><strong>Photos:</strong> <a href="https://fotos.enten.download" rel="noopener">fotos.enten.download</a></li>
+      <li><strong>Locker:</strong> <a href="https://locker.enten.download" rel="noopener">locker.enten.download</a> – unsere eigene Version mit Ordnern, empfohlen. Sie weicht bewusst von der Handy-App ab. Am Handy siehst du dieselben Ordner als normale Sammlungen mit dem ganzen Pfad im Namen, zum Beispiel „Steuer / 2026“.</li>
+      <li><strong>Monitor:</strong> <a href="https://monitor.enten.download" rel="noopener">monitor.enten.download</a> – zeigt, wie ausgelastet unsere Cloud ist.</li>
+    </ul>
+  </div>
 </section>
 
 <section id="wichtig">
