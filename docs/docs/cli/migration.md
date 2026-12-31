@@ -1,6 +1,6 @@
 # Migration
 
-Ente's original CLI was written in Go. The new CLI, written in Rust, was introduced in October 2026 starting with version 0.4.0. The previous CLI (the `cli-v0.3.x` releases) keeps working and stays supported during the transition, but new development happens only in the new CLI. We recommend switching to it.
+Ente's original CLI was written in Go. The new CLI, written in Rust, was introduced in October 2026 starting with version 0.4.0. The previous CLI (the `cli-v0.3.x` releases) still works for now, but it is no longer maintained and gets no further fixes or releases. Please switch to the new CLI.
 
 > [!NOTE]
 >
@@ -113,4 +113,6 @@ Learn more in [Administration](./admin.md).
 
 ## Update scripts that parse output
 
-The previous CLI's output formats are not preserved. Use `--json` and the field names in [Photos](./photos.md#read-as-json), [Auth](./auth.md) and [Administration](./admin.md); check the exit status before parsing; and expect raw bytes from the commands listed in [Automation](./automation.md#commands-that-write-raw-bytes). Add `--no-input` so a script fails instead of waiting for a prompt.
+The output formats have changed. Check the **--json** tab beside your command in [Accounts](./accounts.md), [Photos](./photos.md), [Auth](./auth.md) or [Administration](./admin.md) for the new field names.
+
+Run scripts with `--json --no-input` so they fail instead of waiting for a prompt. [Check the exit status](./automation.md#read-results-safely) before parsing. Some commands [write raw bytes](./automation.md#commands-that-write-raw-bytes) even with `--json`.

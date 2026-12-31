@@ -1,0 +1,270 @@
+import CryptoKit
+import EnteKeychain
+import Foundation
+import Security
+
+enum SpacePushConstants {
+    static let ciphertextField = "notificationCiphertext"
+    static let title = "Ente Space"
+    static let genericBody = "New activity"
+    static let someone = "Someone"
+    static let pushActiveDefaultsKey = "SpacePushActive"
+    static let keychainService = "com.ente.space.push"
+    static let keyAccount = "key"
+    static let namesAccount = "names"
+    static let avatarsDirectoryName = "push-avatars"
+    static let maxAvatarBytes = 65_536
+    static let minCiphertextBytes = 1137
+    static let maxCiphertextBytes = 4096
+    static let maxCiphertextBase64Bytes = 6000
+    static let privateKeyBytes = 32
+    static let publicKeyBytes = 1216
+}
+
+struct StoredPushKey: Codable, Sendable {
+    let loginId: String
+    let mySpaceId: String
+    let privateKey: Data
+    let publicKey: Data
+
+    var isValid: Bool {
+        !loginId.isEmpty && privateKey.count == SpacePushConstants.privateKeyBytes
+            && publicKey.count == SpacePushConstants.publicKeyBytes
+    }
+}
+
+struct StoredPushNames: Codable, Sendable {
+    let loginId: String
+    let names: [String: String]
+    let avatarIds: [String: String]?
+
+    init(loginId: String, names: [String: String], avatarIds: [String: String]? = nil) {
+        self.loginId = loginId
+        self.names = names
+        self.avatarIds = avatarIds
+    }
+}
+
+enum SpacePushKeyLookup: Sendable {
+    case found(StoredPushKey)
+    case absent
+    case locked
+}
+
+struct SpacePushStore: Sendable {
+    let keychainGroup: String
+    let appGroup: String
+
+    static func fromBundle(_ bundle: Bundle = .main) -> Self? {
+        guard let info = bundle.infoDictionary,
+            let keychainGroup = info["PushKeychainGroup"] as? String,
+            let appGroup = info["AccountAppGroup"] as? String,
+            !keychainGroup.isEmpty, !appGroup.isEmpty
+        else { return nil }
+        return Self(keychainGroup: keychainGroup, appGroup: appGroup)
+    }
+
+    private var keyItem: KeychainItem {
+        Keychain(group: keychainGroup, access: .afterFirstUnlock)
+            .item(service: SpacePushConstants.keychainService, key: SpacePushConstants.keyAccount)
+    }
+
+    private var namesItem: KeychainItem {
+        Keychain(group: keychainGroup, access: .afterFirstUnlock)
+            .item(
+                service: SpacePushConstants.keychainService, key: SpacePushConstants.namesAccount)
+    }
+
+    private var defaults: UserDefaults? {
+        UserDefaults(suiteName: appGroup)
+    }
+
+    var isActive: Bool {
+        defaults?.bool(forKey: SpacePushConstants.pushActiveDefaultsKey) == true
+    }
+
+    func setActive(_ active: Bool) {
+        defaults?.set(active, forKey: SpacePushConstants.pushActiveDefaultsKey)
+    }
+
+    func readKey() -> SpacePushKeyLookup {
+        guard isActive else { return .absent }
+        do {
+            guard let data = try keyItem.read() else { return .absent }
+            let key = try JSONDecoder().decode(StoredPushKey.self, from: data)
+            return key.isValid ? .found(key) : .absent
+        } catch KeychainError.status(errSecInteractionNotAllowed) {
+            return .locked
+        } catch {
+            return .absent
+        }
+    }
+
+    func writeKey(_ key: StoredPushKey) throws {
+        guard key.isValid else { throw KeychainError.invalidData }
+        let data = try JSONEncoder().encode(key)
+        try keyItem.write(data)
+        setActive(true)
+    }
+
+    func clearKey() {
+        setActive(false)
+        try? keyItem.remove()
+    }
+
+    static func tokenDigest(_ token: String) -> String {
+        let digest = SHA256.hash(data: Data(token.utf8))
+        return digest.map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func avatarFileName(loginId: String, actorSpaceId: String) -> String {
+        let digest = SHA256.hash(data: Data("\(loginId):\(actorSpaceId)".utf8))
+        return digest.map { String(format: "%02x", $0) }.joined() + ".jpg"
+    }
+
+    private var avatarsDirectory: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
+            .appending(path: SpacePushConstants.avatarsDirectoryName, directoryHint: .isDirectory)
+    }
+
+    func readContacts(loginId: String) -> (names: [String: String], avatarIds: [String: String]) {
+        guard let data = try? namesItem.read(),
+            let record = try? JSONDecoder().decode(StoredPushNames.self, from: data),
+            record.loginId == loginId
+        else { return ([:], [:]) }
+        return (record.names, record.avatarIds ?? [:])
+    }
+
+    func readNames(loginId: String) -> [String: String] {
+        readContacts(loginId: loginId).names
+    }
+
+    func writeContacts(loginId: String, names: [String: String], avatarIds: [String: String]) {
+        let record = StoredPushNames(loginId: loginId, names: names, avatarIds: avatarIds)
+        guard let data = try? JSONEncoder().encode(record) else { return }
+        try? namesItem.write(data)
+    }
+
+    func clearNames() {
+        try? namesItem.remove()
+    }
+
+    func readAvatar(loginId: String, actorSpaceId: String) -> Data? {
+        guard isActive,
+            let url = avatarsDirectory?.appending(
+                path: Self.avatarFileName(loginId: loginId, actorSpaceId: actorSpaceId)),
+            let data = try? Data(contentsOf: url),
+            !data.isEmpty, data.count <= SpacePushConstants.maxAvatarBytes
+        else { return nil }
+        return data
+    }
+
+    @discardableResult
+    func writeAvatar(_ data: Data, loginId: String, actorSpaceId: String) -> Bool {
+        guard !data.isEmpty, data.count <= SpacePushConstants.maxAvatarBytes,
+            var directory = avatarsDirectory
+        else { return false }
+        do {
+            try FileManager.default.createDirectory(
+                at: directory, withIntermediateDirectories: true)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try directory.setResourceValues(values)
+            let url = directory.appending(
+                path: Self.avatarFileName(loginId: loginId, actorSpaceId: actorSpaceId))
+            try data.write(
+                to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    func pruneAvatars(keeping fileNames: Set<String>) {
+        guard let directory = avatarsDirectory,
+            let entries = try? FileManager.default.contentsOfDirectory(
+                at: directory, includingPropertiesForKeys: nil)
+        else { return }
+        for entry in entries where !fileNames.contains(entry.lastPathComponent) {
+            try? FileManager.default.removeItem(at: entry)
+        }
+    }
+
+    func clearAvatars() {
+        guard let directory = avatarsDirectory else { return }
+        try? FileManager.default.removeItem(at: directory)
+    }
+}
+
+extension PushEvent {
+    func displayActor(names: [String: String]) -> String {
+        if let name = names[actorSpaceId], !name.isEmpty { return name }
+        if !actorSlug.isEmpty { return "@\(actorSlug)" }
+        return SpacePushConstants.someone
+    }
+
+    func bodies(mySpaceId: String, actorName: String) -> (full: String, short: String) {
+        switch kind {
+        case .postCreated: ("\(actorName) shared a new post", "Shared a new post")
+        case .postLiked: ("\(actorName) liked your post", "Liked your post")
+        case .comment where postSpaceId == mySpaceId:
+            ("\(actorName) commented on your post", "Commented on your post")
+        case .comment: ("\(actorName) commented on a post", "Commented on a post")
+        case .commentReply: ("\(actorName) replied to your comment", "Replied to your comment")
+        case .commentReaction: ("\(actorName) reacted to your comment", "Reacted to your comment")
+        case .messageSent: ("\(actorName) sent you a message", "Sent you a message")
+        case .postReplied: ("\(actorName) replied to your post", "Replied to your post")
+        case .messageLiked: ("\(actorName) reacted to your message", "Reacted to your message")
+        case .pokeSent: ("\(actorName) poked you", "Poked you")
+        case .friendRequested: ("\(actorName) wants to be friends", "Wants to be friends")
+        case .friendAdded:
+            ("\(actorName) accepted your friend request", "Accepted your friend request")
+        case .unknown: (SpacePushConstants.genericBody, SpacePushConstants.genericBody)
+        }
+    }
+
+    func tap(pokeName: () -> String) -> SpacePushTap {
+        switch target {
+        case .post:
+            if let postSpaceId, let postId {
+                return .post(authorID: postSpaceId, postID: postId)
+            }
+            return .home
+        case .chat:
+            return .chat(friendID: actorSpaceId)
+        case .poke:
+            return .poke(actorID: actorSpaceId, actorName: pokeName())
+        case .friends:
+            return .friends
+        case .home:
+            return .home
+        }
+    }
+
+    var threadIdentifier: String {
+        switch tap(pokeName: { SpacePushConstants.someone }) {
+        case .post(_, let postID): "post:\(postID)"
+        case .chat(let friendID): "chat:\(friendID)"
+        case .poke(let actorID, _): "poke:\(actorID)"
+        case .friends: "friends"
+        case .home: "home"
+        }
+    }
+}
+
+enum SpacePushTap: Equatable, Sendable {
+    case post(authorID: String, postID: Int64)
+    case chat(friendID: String)
+    case poke(actorID: String, actorName: String)
+    case friends
+    case home
+}
+
+func decodePushCiphertext(_ ciphertextB64: String) -> Data? {
+    guard ciphertextB64.utf8.count <= SpacePushConstants.maxCiphertextBase64Bytes,
+        let data = Data(base64Encoded: ciphertextB64, options: .ignoreUnknownCharacters),
+        data.count >= SpacePushConstants.minCiphertextBytes,
+        data.count <= SpacePushConstants.maxCiphertextBytes
+    else { return nil }
+    return data
+}

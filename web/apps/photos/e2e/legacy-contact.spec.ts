@@ -34,8 +34,14 @@ test("warns before inviting a trusted contact and recovers the owner's account",
                 .click();
         }
         let keyLookups = 0;
+        let invitations = 0;
         page.on("request", (request) => {
             const url = new URL(request.url());
+            if (
+                request.method() === "POST" &&
+                url.pathname === "/emergency-contacts/add"
+            )
+                invitations++;
             if (
                 request.method() === "GET" &&
                 url.pathname === "/users/public-key" &&
@@ -55,12 +61,22 @@ test("warns before inviting a trusted contact and recovers the owner's account",
             exact: true,
         });
         await add.click();
-        await page.getByPlaceholder("Enter email").fill(contact.email);
-        const verify = page.getByRole("button", {
-            name: "Verify",
-            exact: true,
-        });
-        await expect(verify).toHaveCount(0);
+        const email = page.getByPlaceholder("Enter email");
+        const fixtureEmail = "verification@example.com";
+        await page.route(
+            (url) =>
+                url.pathname === "/users/public-key" &&
+                url.searchParams.get("email") === fixtureEmail,
+            (route) =>
+                route.fulfill({
+                    json: {
+                        publicKey:
+                            "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+                        pqPublicKey: Buffer.alloc(1216, 2).toString("base64"),
+                    },
+                }),
+        );
+        await email.fill(fixtureEmail);
         for (const days of [7, 30, 14]) {
             const choice = page.getByRole("button", {
                 name: `${days} days`,
@@ -70,7 +86,26 @@ test("warns before inviting a trusted contact and recovers the owner's account",
             await expect(choice).toHaveAttribute("aria-pressed", "true");
         }
         await add.click();
+        const verification = page.getByRole("dialog", {
+            name: "Verification ID",
+        });
         const confirmation = page.getByRole("dialog", { name: "Warning" });
+        const instructions = verification.getByText("long-press their email");
+        await expect(instructions).toBeVisible();
+        const words = verification.getByText(/^([a-z]+ ){23}[a-z]+$/);
+        await expect(words).toHaveText(
+            "clump spring put frozen dinner wonder tragic earn bottom surge demand giggle today frame move olive later wine nominee idea mass secret dice drip",
+        );
+        await verification.getByRole("button", { name: "Cancel" }).click();
+        await expect(email).toHaveValue(fixtureEmail);
+        await email.fill(contact.email);
+        await add.click();
+        await expect(words).toBeVisible();
+        const id = await words.innerText();
+        const continueButton = verification.getByRole("button", {
+            name: "Continue",
+        });
+        await continueButton.click();
         await expect(confirmation).toContainText(contact.email);
         await expect(confirmation).toContainText("14 days");
         await expect(confirmation).toContainText(
@@ -82,11 +117,15 @@ test("warns before inviting a trusted contact and recovers the owner's account",
         await confirmation.getByRole("button", { name: "Close" }).click();
         await expect(confirmation).toBeHidden();
         await add.click();
+        await expect(words).toHaveText(id);
+        await continueButton.click();
         await page.route(
             "**/emergency-contacts/info",
             (route) => route.fulfill({ status: 500, body: "Refresh failed" }),
             { times: 1 },
         );
+        await expect(confirmation).toBeVisible();
+        expect(invitations).toBe(0);
         const added = page.waitForResponse(
             (response) =>
                 response.url().endsWith("/emergency-contacts/add") &&
@@ -95,6 +134,7 @@ test("warns before inviting a trusted contact and recovers the owner's account",
         await confirmation.getByRole("button", { name: "Proceed" }).click();
         const invitation = await added;
         expect(invitation.ok()).toBe(true);
+        expect(invitations).toBe(1);
         expect(keyLookups).toBe(1);
         const retry = page.getByRole("button", { name: "Retry", exact: true });
         await expect(retry).toBeVisible();
@@ -148,18 +188,29 @@ test("warns before inviting a trusted contact and recovers the owner's account",
             return session;
         };
 
-        await startRecovery();
-        await contactPage
-            .getByRole("button", { name: "Cancel recovery" })
-            .click();
-        await contactPage
-            .getByRole("dialog", { name: "Cancel recovery" })
-            .getByRole("button", { name: "Cancel recovery" })
-            .click();
+        const cancelRecovery = async () => {
+            await contactPage
+                .getByRole("button", { name: "Cancel recovery" })
+                .click();
+            await contactPage
+                .getByRole("dialog", { name: "Cancel recovery" })
+                .getByRole("button", { name: "Cancel recovery" })
+                .click();
+        };
 
         await startRecovery();
+        await cancelRecovery();
+
         await page.reload();
         await openLegacy(page, owner.password);
+        await page.getByRole("button", { name: contact.email }).click();
+        await page.getByRole("button", { name: "7 days", exact: true }).click();
+        await startRecovery();
+        await page.getByRole("button", { name: "Save", exact: true }).click();
+        await page
+            .getByRole("dialog", { name: "Recovery in progress" })
+            .getByRole("button", { name: "Close" })
+            .click();
         const warning = page
             .getByRole("alert")
             .filter({ hasText: contact.email });
@@ -171,9 +222,18 @@ test("warns before inviting a trusted contact and recovers the owner's account",
             .click();
         await expect(warning).toBeHidden();
 
-        await contactPage.reload();
-        await openLegacy(contactPage, contact.password);
-        await ownerRow.click();
+        const stopped = contactPage.waitForResponse(
+            "**/emergency-contacts/stop-recovery",
+        );
+        await cancelRecovery();
+        expect((await stopped).status()).toBe(409);
+        await contactPage
+            .getByRole("dialog", { name: "Error" })
+            .getByRole("button", { name: "Close" })
+            .click();
+        await expect(
+            contactPage.getByRole("button", { name: "Cancel recovery" }),
+        ).toBeHidden();
         const session = await startRecovery();
         const ownerHeaders = invitation.request().headers();
         const approved = await page.request.post(

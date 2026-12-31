@@ -15,9 +15,12 @@ members = [
     "bindings/uniffi/auth-watch",
     "bindings/uniffi/cast",
     "bindings/uniffi/ensu",
+    "bindings/uniffi/local-media-unstable",
     "bindings/uniffi/log",
     "bindings/uniffi/notifications",
+    "bindings/uniffi/photos-lab-unstable",
     "bindings/uniffi/space",
+    "bindings/uniffi/space/notifications",
     "bindings/wasm/auth",
     "bindings/wasm/cast",
     "bindings/wasm/ensu",
@@ -43,6 +46,7 @@ members = [
     "crates/image",
     "crates/legacy",
     "crates/live-photo",
+    "crates/local-media-store-unstable",
     "crates/location",
     "crates/lock",
     "crates/locker",
@@ -51,6 +55,7 @@ members = [
     "crates/photobook",
     "crates/photos",
     "crates/photos-export",
+    "crates/push",
     "crates/space",
     "crates/test-support",
     "crates/vecdb",
@@ -85,6 +90,8 @@ ente-frb-log = { path = "bindings/frb/log" }
 ente-image = { path = "crates/image" }
 ente-legacy = { path = "crates/legacy" }
 ente-live-photo = { path = "crates/live-photo" }
+ente-local-media-store-unstable = { path = "crates/local-media-store-unstable" }
+ente-local-media-uniffi-unstable = { path = "bindings/uniffi/local-media-unstable" }
 ente-location = { path = "crates/location" }
 ente-lock = { path = "crates/lock" }
 ente-locker = { path = "crates/locker" }
@@ -93,6 +100,7 @@ ente-paste = { path = "crates/paste" }
 ente-photobook = { path = "crates/photobook", default-features = false }
 ente-photos = { path = "crates/photos" }
 ente-photos-export = { path = "crates/photos-export" }
+ente-push = { path = "crates/push" }
 ente-space = { path = "crates/space" }
 ente-space-native = { path = "apps/space" }
 ente-test-support = { path = "crates/test-support" }

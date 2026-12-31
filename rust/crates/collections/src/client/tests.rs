@@ -98,6 +98,61 @@ async fn diff_rejects_invalid_and_malformed_rows() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn pending_shares_reject_invalid_invitations_before_opening_the_key() -> Result<()> {
+    let session = test_session("http://localhost".into())?;
+    let mut invitation = minimal_collection_json(9, 2, 60);
+    invitation["invitedBy"] = json!({"id": 3, "email": "admin@example.org"});
+
+    for (field, value) in [
+        ("id", json!(0)),
+        ("owner", json!({"id": -1})),
+        ("owner", json!({"id": session.user_id})),
+        ("invitedBy", json!({"id": 0, "email": "admin@example.org"})),
+        (
+            "invitedBy",
+            json!({"id": session.user_id, "email": "me@example.org"}),
+        ),
+        ("invitedBy", json!({"id": 3, "email": " "})),
+        ("isDeleted", json!(true)),
+    ] {
+        let mut invalid = invitation.clone();
+        invalid[field] = value;
+        let share = serde_json::from_value(invalid).expect("valid invitation shape");
+        assert!(matches!(
+            decrypt_pending_share(&session, share),
+            Err(Error::InvalidCollection { .. })
+        ));
+    }
+    Ok(())
+}
+
+#[test]
+fn pending_shares_exclude_active_albums() -> Result<()> {
+    let invitation = |collection_id| DecryptedPendingShare {
+        collection_id,
+        album_name: "Trip".into(),
+        is_favorites: false,
+        owner_id: 2,
+        owner_email: None,
+        inviter_id: 3,
+        inviter_email: "admin@example.org".into(),
+    };
+    let pending = PendingShares {
+        invitations: vec![invitation(43), invitation(42), invitation(41)],
+        unreadable: 1,
+    };
+    let filtered = pending.excluding_active(|id| Ok::<_, Error>(id == 42))?;
+    let ids = filtered.invitations.iter().map(|share| share.collection_id);
+    assert_eq!(ids.collect::<Vec<_>>(), [43, 41]);
+    assert_eq!(filtered.unreadable, 1);
+    assert!(matches!(
+        filtered.excluding_active(|_| Err("lookup failed")),
+        Err("lookup failed")
+    ));
+    Ok(())
+}
+
 #[tokio::test]
 async fn files_diff_rejects_invalid_and_malformed_rows() -> Result<()> {
     let mut server = Server::new_async().await;

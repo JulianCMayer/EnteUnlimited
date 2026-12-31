@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.ente.accounts.ui.AuthenticationPage
@@ -64,7 +65,9 @@ import io.ente.accounts.ui.UnfinishedSignupPage
 import io.ente.space.DraftPost
 import io.ente.space.Load
 import io.ente.space.MediaClips
+import io.ente.space.PostCheckResult
 import io.ente.space.Posting
+import io.ente.space.PushTap
 import io.ente.space.SpaceAccount
 import io.ente.space.SpaceModel
 import io.ente.space.Stage
@@ -72,7 +75,9 @@ import io.ente.space.Strings
 import io.ente.space.bindings.Post
 import io.ente.space.clipFolder
 import io.ente.space.isShowable
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 enum class SpaceTab {
     Wall,
@@ -84,6 +89,7 @@ data class SpaceToast(
     val text: String,
     val tint: Color,
     val chatFriendId: String?,
+    val openComposer: Boolean = false,
 )
 
 class PostRoute(val id: Long, val image: Int)
@@ -125,6 +131,14 @@ class SpaceNav internal constructor(private val newDraft: () -> DraftPost) {
     var wallPerson by mutableStateOf<String?>(null)
     val wallGrid = LazyStaggeredGridState()
     val friendsList = LazyListState()
+
+    suspend fun scrollToTop() {
+        when (tab) {
+            SpaceTab.Wall -> if (wallGrid.canScrollBackward) wallGrid.animateScrollToItem(0)
+            SpaceTab.Friends ->
+                if (friendsList.canScrollBackward) friendsList.animateScrollToItem(0)
+        }
+    }
 
     val canGoBack: Boolean
         get() =
@@ -229,9 +243,10 @@ class SpaceNav internal constructor(private val newDraft: () -> DraftPost) {
         text: String,
         tint: Color = Ink.paper,
         chat: String? = null,
+        openComposer: Boolean = false,
     ) {
         toasts += 1
-        toast = SpaceToast(toasts, text, tint, chat)
+        toast = SpaceToast(toasts, text, tint, chat, openComposer)
     }
 
     fun back() {
@@ -299,6 +314,7 @@ private fun SpaceShell(model: SpaceModel, account: SpaceAccount) {
     }
     val view = LocalView.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var pushTapJob by remember { mutableStateOf<Job?>(null) }
     val now by
         produceState(System.currentTimeMillis()) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -374,6 +390,32 @@ private fun SpaceShell(model: SpaceModel, account: SpaceAccount) {
             nav.jumpToPost(tap.postID, model, tap.image)
         }
     }
+    DisposableEffect(lifecycle, nav.chatFriendId, nav.route?.id, nav.tab) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                nav.chatFriendId?.let(account.push::clearChat)
+                nav.route?.id?.let(account.push::clearPost)
+                if (nav.tab == SpaceTab.Friends) account.push.clearFriends()
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(nav.chatFriendId, nav.route?.id) {
+        account.push.setActiveScreen(nav.chatFriendId, nav.route?.id)
+        nav.chatFriendId?.let(account.push::clearChat)
+        nav.route?.id?.let(account.push::clearPost)
+    }
+    LaunchedEffect(nav.tab) { if (nav.tab == SpaceTab.Friends) account.push.clearFriends() }
+    LaunchedEffect(model.pendingPush, nav.composing, model.opening) {
+        val raw = model.pendingPush ?: return@LaunchedEffect
+        if (model.opening != Load.Ready || nav.composing) return@LaunchedEffect
+        pushTapJob?.cancel()
+        val tap = if (raw is PushTap.Encrypted) account.push.decryptToTap(raw.ciphertext) else raw
+        if (model.pendingPush !== raw || nav.composing) return@LaunchedEffect
+        model.pendingPush = null
+        if (tap != null) pushTapJob = scope.launch { handlePushTap(tap, model, nav) }
+    }
     LaunchedEffect(model.deepLinkSettings, nav.composing) {
         if (model.deepLinkSettings && !nav.composing) {
             model.deepLinkSettings = false
@@ -388,6 +430,7 @@ private fun SpaceShell(model: SpaceModel, account: SpaceAccount) {
 @Composable
 private fun SpaceBar(model: SpaceModel, modifier: Modifier = Modifier) {
     val nav = LocalSpaceNav.current
+    val scope = rememberCoroutineScope()
     val view = LocalView.current
     val waiting = model.unreadCount + model.requests.size
     Row(
@@ -411,7 +454,11 @@ private fun SpaceBar(model: SpaceModel, modifier: Modifier = Modifier) {
                         badge = waiting,
                     ),
                 ),
-            onSelect = { nav.tab = it },
+            onSelect = { tab ->
+                nav.tab = tab
+                if (tab == SpaceTab.Friends) model.refreshPeople()
+            },
+            onReselect = { scope.launch { nav.scrollToTop() } },
             modifier = Modifier.widthIn(max = 260.dp).shadow(16.dp, CircleShape),
         )
         Box(
@@ -448,7 +495,8 @@ private fun ToastPill(toast: SpaceToast, modifier: Modifier = Modifier) {
             .background(Ink.lifted)
             .border(1.dp, toast.tint.edge, CircleShape)
             .clickable {
-                if (chat != null) nav.openChat(chat)
+                if (toast.openComposer && !nav.composing) nav.compose()
+                else if (chat != null) nav.openChat(chat)
                 nav.toast = null
             }
             .padding(horizontal = Gap.lg, vertical = Gap.md),
@@ -464,13 +512,64 @@ private fun ToastPill(toast: SpaceToast, modifier: Modifier = Modifier) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (chat != null) {
+        if (chat != null || toast.openComposer) {
             Icon(
                 Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
                 tint = Ink.dust,
             )
+        }
+    }
+}
+
+private suspend fun handlePushTap(tap: PushTap, model: SpaceModel, nav: SpaceNav) {
+    when (tap) {
+        is PushTap.Post ->
+            when (val result = model.verifyPost(tap.authorId, tap.postId)) {
+                is PostCheckResult.Found -> nav.jumpToPost(result.post.id, model)
+                PostCheckResult.Unavailable -> nav.say(Strings.commonPostGone, Ink.dust)
+                PostCheckResult.Offline -> nav.say(Strings.pushPostOffline, Ink.ember)
+            }
+        is PushTap.Chat -> {
+            if (model.friend(tap.friendId) == null) model.refreshPeopleNow()
+            if (model.friend(tap.friendId) != null) {
+                nav.closePost()
+                nav.openChat(tap.friendId)
+            } else {
+                nav.closePost()
+                nav.closeChat()
+                nav.tab = SpaceTab.Friends
+                nav.say(Strings.chatGone, Ink.dust)
+            }
+        }
+        is PushTap.Poke -> {
+            nav.closePost()
+            nav.closeChat()
+            nav.addingFriend = false
+            nav.widgetStudio = false
+            nav.profile = false
+            nav.tab = SpaceTab.Wall
+            nav.say(Strings.pushPokePrompt(tap.actorName), Ink.violet, openComposer = true)
+        }
+        PushTap.Friends -> {
+            nav.closePost()
+            nav.closeChat()
+            nav.addingFriend = false
+            nav.widgetStudio = false
+            nav.profile = false
+            nav.tab = SpaceTab.Friends
+            model.refreshPeopleNow()
+        }
+        PushTap.Home,
+        is PushTap.Encrypted -> {
+            nav.closePost()
+            nav.closeChat()
+            nav.addingFriend = false
+            nav.widgetStudio = false
+            nav.profile = false
+            nav.tab = SpaceTab.Wall
+            model.refresh()
         }
     }
 }
