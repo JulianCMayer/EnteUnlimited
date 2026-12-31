@@ -23,6 +23,9 @@ tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .rechner input[type=range]{width:100%;accent-color:var(--orange)}
 .rechner input[type=range]{min-height:36px}
 .rechner h3{margin-top:28px}
+.balken{display:flex;height:16px;margin:4px 0 0;background:#f3ecdc;border-radius:8px;overflow:hidden}
+.balken .belegt{background:var(--orange)}
+.balken .frei{background:repeating-linear-gradient(45deg,#ffd9a8 0 5px,#fff4e5 5px 10px)}
 .ergebnis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .box{background:#fff4cc;border-radius:12px;padding:12px;text-align:center}
 .box b{display:block;font-size:1.6rem}

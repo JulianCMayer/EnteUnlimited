@@ -9,7 +9,7 @@
 <meta property="og:title" content="Mitmachen – Meine sichere Cloud für Enten-Familien">
 <meta property="og:description" content="Meine sichere Cloud für Enten-Familien: So machst du mit. App installieren, Server eintragen, Konto anlegen.">
 <link rel="icon" href="logo.svg?v=4" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <nav class="menu" aria-label="Hauptmenü"><ul><li><a href="./">Projekt</a></li><li><a href="mitmachen.html" aria-current="page">Mitmachen</a></li><li><a href="tipps.html">Tipps</a></li></ul></nav>
@@ -27,29 +27,27 @@
 
   <div class="rechner">
     <h3>Was kostet es dich?</h3>
-    <p>Wir teilen die echten Kosten nach belegtem Speicher. Probier es aus. Zum Start: Wir sind fünf Mitglieder, belegen zusammen 1 TB, und du davon 200 GB.</p>
+    <p>Wir teilen die echten Kosten nach belegtem Speicher. Schieb die beiden Regler und probier es aus. Zum Start belegen wir als fünf Mitglieder zusammen 1 TB, und du davon 200 GB.</p>
 
-    <label for="r-groesse">1. Unser Speicher insgesamt: <span id="t-groesse"></span></label>
-    <input type="range" id="r-groesse" min="1" max="5" step="1" value="1">
+    <label for="r-belegt">Das belegen wir alle zusammen: <span id="t-belegt"></span></label>
+    <input type="range" id="r-belegt" min="100" max="5000" step="100" value="1000">
+    <div class="balken" aria-hidden="true"><span class="belegt" id="b-belegt"></span><span class="frei" id="b-frei"></span></div>
+    <p class="hinweis" id="t-balken"></p>
     <div class="box">Das kostet uns alle zusammen im Monat<b id="kosten">–</b></div>
     <table>
       <tr><td>Server und Domain</td><td class="r" id="k-fix"></td></tr>
       <tr><td>Speicher für unsere Daten (Object Storage, <span id="k-os-tb"></span>)</td><td class="r" id="k-os"></td></tr>
       <tr><td>Backup-Box (<span id="k-box-tb"></span>)</td><td class="r" id="k-box"></td></tr>
     </table>
-    <p class="hinweis">Die Backup-Box gibt es nur in festen Größen. Über 1 TB springt sie gleich auf 5 TB, deshalb ist der Schritt von 1 auf 2 TB so groß. Danach bleibt sie bis 5 TB gleich.</p>
+    <p class="hinweis">Die Backup-Box gibt es nur in festen Größen: Über 1 TB springt sie gleich auf 5 TB.</p>
 
-    <label for="r-belegt">2. Davon belegen wir alle zusammen: <span id="t-belegt"></span></label>
-    <input type="range" id="r-belegt" min="100" max="1000" step="100" value="1000">
-    <div class="box">Preis je 100 GB belegtem Speicher im Monat<b id="preis">–</b></div>
-
-    <label for="r-ich">3. Davon belegst du: <span id="t-ich"></span></label>
+    <label for="r-ich">Davon belegst du: <span id="t-ich"></span></label>
     <input type="range" id="r-ich" min="0" max="1000" step="10" value="200">
     <div class="ergebnis">
       <div class="box">Du zahlst im Monat<b id="monat">–</b></div>
       <div class="box">Du zahlst im Jahr<b id="jahr">–</b></div>
     </div>
-    <p class="hinweis">Preise inklusive Mehrwertsteuer, Stand <span id="stand"></span>, 1 TB = 1000 GB. Der Object Storage kostet nach Belegung, das erste TB ist im Grundpreis. Die Größe oben bestimmt die Backup-Box.</p>
+    <p class="hinweis">Preise inklusive Mehrwertsteuer, Stand <span id="stand"></span>, 1 TB = 1000 GB.</p>
     <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt.</p></noscript>
   </div>
   <p class="hinweis"><a href="./#kosten">So werden die Kosten geteilt</a></p>
@@ -153,31 +151,34 @@ document.querySelectorAll('[data-kopie]').forEach(function(b){
   function eur(x){return zahl(x,2)+' €';}
   function menge(gb){return gb<1000?gb+' GB':(gb/1000).toLocaleString('de-DE')+' TB';}
   function rechne(){
-    var tb=+$('r-groesse').value;
     var belegt=$('r-belegt'), ich=$('r-ich');
-    belegt.max=tb*1000;           // der Browser kappt den Wert selbst
-    ich.max=+belegt.value;
-    var alle=+belegt.value, meins=+ich.value;
-    var box=PREISE.box.filter(function(b){return tb<=b[0];})[0];
+    var alle=+belegt.value;
+    ich.max=alle;                 // der Browser kappt den Wert selbst
+    var meins=+ich.value;
+    var box=PREISE.box.filter(function(b){return alle<=b[0]*1000;})[0];
     var fix=PREISE.server+PREISE.domain;
-    var os=PREISE.objektErstesTB+Math.max(0,alle/1000-1)*PREISE.objektJeWeiteresTB; // nach Belegung
+    var os=PREISE.objektErstesTB+Math.max(0,alle/1000-1)*PREISE.objektJeWeiteresTB; // 1 TB ist im Grundpreis
     var kosten=fix+os+box[1];
     var anteil=kosten*meins/alle;
-    $('t-groesse').textContent=tb+' TB';
+    var max=+belegt.max;
+    $('b-belegt').style.width=alle/max*100+'%';
+    $('b-frei').style.width=Math.max(0,1000-alle)/max*100+'%';
+    $('t-balken').textContent=alle<1000
+      ?'Orange: belegt. Gestreift: nicht belegt, aber bezahlt, denn 1 TB zahlen wir immer.'
+      :'Bezahlt wird, was wir belegen, mindestens 1 TB.';
     $('t-belegt').textContent=menge(alle);
     $('t-ich').textContent=menge(meins);
     $('kosten').textContent=eur(kosten);
     $('k-fix').textContent=eur(fix);
-    $('k-os-tb').textContent=menge(alle)+' belegt';
+    $('k-os-tb').textContent=menge(Math.max(alle,1000));
     $('k-os').textContent=eur(os);
     $('k-box-tb').textContent=box[0]+' TB';
     $('k-box').textContent=eur(box[1]);
-    $('preis').textContent=eur(kosten/alle*100);
     $('monat').textContent=eur(anteil);
     $('jahr').textContent=eur(anteil*12);
   }
   $('stand').textContent=PREISE.stand;
-  ['r-groesse','r-belegt','r-ich'].forEach(function(id){$(id).addEventListener('input',rechne);});
+  ['r-belegt','r-ich'].forEach(function(id){$(id).addEventListener('input',rechne);});
   rechne();
 })();
 </script>
