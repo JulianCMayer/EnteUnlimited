@@ -8,7 +8,7 @@ Bei unserer Community-Instanz zahlt niemand ein Abo bei Ente. Wir teilen uns Ser
 
 1. Die echten Hetzner-Rechnungen (Server, Object Storage, Storage Box) und die Domain werden vollständig auf die Konten verteilt.
 2. **Nur der belegte Speicher zählt**, es gibt keinen Grundbeitrag je Konto.
-3. Abgerechnet wird einmal im Jahr, wie beim Strom.
+3. Abgerechnet wird jeden Monat rückwirkend. Überweisen kannst du monatlich oder mehrere Monate zusammen.
 4. Sprungfixe Kosten werden mitgeteilt, jeder nach seinem Anteil.
 
 Dein Anteil = Kosten × dein belegter Speicher ÷ belegter Speicher aller Konten.
