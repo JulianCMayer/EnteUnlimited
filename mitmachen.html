@@ -9,7 +9,7 @@
 <meta property="og:title" content="Mitmachen – Meine sichere Cloud für Enten-Familien">
 <meta property="og:description" content="Meine sichere Cloud für Enten-Familien: So machst du mit. App installieren, Server eintragen, Konto anlegen.">
 <link rel="icon" href="logo.svg?v=4" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <nav class="menu" aria-label="Hauptmenü"><ul><li><a href="./">Projekt</a></li><li><a href="mitmachen.html" aria-current="page">Mitmachen</a></li><li><a href="tipps.html">Tipps</a></li></ul></nav>
@@ -32,6 +32,24 @@
   </table>
   <p><a class="knopf" href="mailto:juliancmayer@gmail.com?subject=Ich%20m%C3%B6chte%20bei%20der%20Familien-Cloud%20mitmachen&amp;body=Hallo%2C%0A%0Aich%20habe%20Interesse%20an%20der%20Familien-Cloud.%20Ich%20w%C3%BCrde%20gern%20mit%20einem%20Speicherbeitrag%20von%20___%20%E2%82%AC%20im%20Monat%20mitmachen.%0A">Schreib mir</a></p>
   <p class="hinweis"><a href="./#kosten">So setzt sich der Preis zusammen</a></p>
+
+  <div class="rechner" id="verbrauch">
+    <h3>Vorschau: Abrechnung nach Verbrauch</h3>
+    <p>So wollen wir später abrechnen: Alle Kosten werden nach belegtem Speicher aufgeteilt. <strong>Noch gilt die Tabelle oben.</strong></p>
+    <label for="v-eigen">Dein belegter Speicher in GB</label>
+    <input type="number" id="v-eigen" min="0" step="any" inputmode="decimal" value="100">
+    <label for="v-gesamt">Alle Konten zusammen in GB (mit deinem)</label>
+    <input type="number" id="v-gesamt" min="1" step="any" inputmode="decimal" value="1000">
+    <p class="achtung" id="v-fehler" role="alert" hidden></p>
+    <div class="ergebnis" id="v-ergebnis" aria-live="polite">
+      <div class="box">Gesamtkosten im Monat<b id="v-kosten">–</b></div>
+      <div class="box">Preis je GB im Monat<b id="v-jegb">–</b></div>
+      <div class="box">Dein Anteil im Monat<b id="v-monat">–</b></div>
+      <div class="box">Dein Anteil im Jahr<b id="v-jahr">–</b></div>
+    </div>
+    <p class="hinweis">Geschätzt mit den Hetzner- und Domain-Preisen, Stand <span id="v-stand"></span>. 1 TB sind 1024 GB.</p>
+    <noscript><p class="hinweis">Für den Rechner wird JavaScript benötigt.</p></noscript>
+  </div>
 </section>
 
 <section id="anmelden">
@@ -73,7 +91,14 @@
       <a href="https://apps.apple.com/app/id6444121398" rel="noopener"><img src="app-store-badge.svg" alt="Ente Auth im App Store laden"></a>
       <a href="https://play.google.com/store/apps/details?id=io.ente.auth" rel="noopener"><img src="play-store-badge.png" alt="Ente Auth bei Google Play laden"></a></div>
   </div>
-  <p>Dokumente kannst du auch im Browser ablegen: <a href="https://locker.enten.download" rel="noopener">locker.enten.download</a></p>
+  <h3>Im Browser</h3>
+  <p>Unser Server ist hier schon eingestellt.</p>
+  <ul>
+    <li><strong>Photos:</strong> <a href="https://fotos.enten.download" rel="noopener">fotos.enten.download</a></li>
+    <li><strong>Locker:</strong> <a href="https://locker.enten.download" rel="noopener">locker.enten.download</a></li>
+  </ul>
+  <h3>Für Linux</h3>
+  <p><a href="https://ente.com/download/desktop" rel="noopener">Ente Photos für Linux herunterladen</a> (offizielle App von ente). Den Server trägst du ein wie am Handy: 7-mal auf den Startbildschirm klicken, dann <code>https://api.enten.download</code>.</p>
 </section>
 
 <section id="wichtig">
@@ -107,6 +132,45 @@ document.querySelectorAll('[data-kopie]').forEach(function(b){
     navigator.clipboard.writeText(b.dataset.kopie).then(function(){ok('Kopiert');},function(){ok('Bitte markieren');});
   });
 });
+</script>
+<script>
+(function(){
+  // Alle Preise in Euro pro Monat, brutto.
+  var PREISE={
+    stand:'20.12.2026',
+    server:8.44,
+    domain:0.40,
+    box:[[1,3.81],[5,12.97],[10,24.75],[20,48.31]], // [bis TB, Preis] Storage Box
+    objektErstesTB:7.72,
+    objektJeWeiteresTB:7.74
+  };
+  var GB_JE_TB=1024;
+  function $(id){return document.getElementById(id);}
+  function zahl(x,stellen){return x.toLocaleString('de-DE',{minimumFractionDigits:stellen,maximumFractionDigits:stellen});}
+  function rechne(){
+    var eigen=$('v-eigen').valueAsNumber, gesamt=$('v-gesamt').valueAsNumber;
+    var stufe=PREISE.box.filter(function(b){return gesamt<=b[0]*GB_JE_TB;})[0];
+    var fehler='';
+    if(!(eigen>=0&&gesamt>0))fehler='Bitte in beide Felder eine Zahl eintragen.';
+    else if(eigen>gesamt)fehler='Alle Konten zusammen können nicht weniger belegen als du allein.';
+    else if(!stufe)fehler='Der Rechner geht nur bis '+PREISE.box[PREISE.box.length-1][0]+' TB.';
+    $('v-fehler').textContent=fehler;
+    $('v-fehler').hidden=!fehler;
+    $('v-ergebnis').hidden=!!fehler;
+    if(fehler)return;
+    var kosten=PREISE.server+PREISE.domain+stufe[1]+PREISE.objektErstesTB
+      +Math.max(0,gesamt-GB_JE_TB)/GB_JE_TB*PREISE.objektJeWeiteresTB;
+    var anteil=kosten*eigen/gesamt;
+    $('v-kosten').textContent=zahl(kosten,2)+' €';
+    $('v-jegb').textContent=zahl(kosten/gesamt*100,2)+' Cent';
+    $('v-monat').textContent=zahl(anteil,2)+' €';
+    $('v-jahr').textContent=zahl(anteil*12,2)+' €';
+  }
+  $('v-stand').textContent=PREISE.stand;
+  $('v-eigen').addEventListener('input',rechne);
+  $('v-gesamt').addEventListener('input',rechne);
+  rechne();
+})();
 </script>
 </body>
 </html>

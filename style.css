@@ -21,6 +21,8 @@ td.r,th.r{text-align:right}
 tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .rechner label{display:block;margin:14px 0 4px;font-weight:600}
 .rechner input[type=range]{width:100%;accent-color:var(--orange)}
+.rechner input[type=number]{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:inherit}
+#verbrauch{margin-top:24px;border-top:1px solid #e6e1d4}
 .ergebnis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .box{background:#fff4cc;border-radius:12px;padding:12px;text-align:center}
 .box b{display:block;font-size:1.6rem}
